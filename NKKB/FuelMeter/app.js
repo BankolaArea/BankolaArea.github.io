@@ -1,7 +1,7 @@
 /**
- * 4-Chamber Fuel Tanker Volume Calculator
+ * 4-Chamber Diesel Bowser Volume Calculator
  * Certified Piecewise Linear Dipstick Interpolation System
- * NKKB Fuel Meter - Bankola Area
+ * NKDB Diesel Bowser - Bankola Area
  */
 
 // Certified calibration data (0 to 5,000 Ltr in 200 L intervals)
@@ -381,13 +381,13 @@ function recalculateAll() {
   document.getElementById('kpi-fill-ratio').innerHTML = `${overallFillPct.toFixed(1)} <span class="unit">%</span>`;
   document.getElementById('kpi-fill-bar').style.width = `${Math.min(overallFillPct, 100)}%`;
 
-  // Tanker overall status badge
+  // Bowser overall status badge
   const tankerBadge = document.getElementById('tanker-overall-status');
   if (totalVolume === 0) {
-    tankerBadge.textContent = 'Tanker Empty';
+    tankerBadge.textContent = 'Bowser Empty';
     tankerBadge.className = 'badge badge-empty';
   } else if (totalVolume >= TOTAL_CAPACITY) {
-    tankerBadge.textContent = 'Tanker Full (100%)';
+    tankerBadge.textContent = 'Bowser Full (100%)';
     tankerBadge.className = 'badge badge-full';
   } else {
     tankerBadge.textContent = `Operating (${overallFillPct.toFixed(1)}% Loaded)`;
@@ -489,8 +489,8 @@ function setupEventListeners() {
 function copySummaryReport() {
   const timestamp = new Date().toLocaleString();
   let text = `=================================================\n`;
-  text += `   FUEL TANKER MEASUREMENT & VOLUME REPORT      \n`;
-  text += `   Bankola Area - NKKB Fuel Meter               \n`;
+  text += `   DIESEL BOWSER MEASUREMENT & VOLUME REPORT    \n`;
+  text += `   Bankola Area - NKDB Diesel Bowser            \n`;
   text += `   Date & Time: ${timestamp}\n`;
   text += `=================================================\n\n`;
 
@@ -516,7 +516,7 @@ function copySummaryReport() {
 
   text += `-------------------------------------------------\n`;
   text += `TOTAL VOLUME:      ${totalVol.toFixed(1)} Liters\n`;
-  text += `TANKER CAPACITY:   ${TOTAL_CAPACITY.toLocaleString()} Liters\n`;
+  text += `BOWSER CAPACITY:   ${TOTAL_CAPACITY.toLocaleString()} Liters\n`;
   text += `AVAILABLE ULLAGE:  ${ullage.toFixed(1)} Liters\n`;
   text += `OVERALL FILL:      ${fillRatio}%\n`;
   text += `=================================================\n`;

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>4-Chamber Fuel Tanker Volume Calculator | NKKB Fuel Meter</title>
-  <meta name="description" content="Piecewise linear dipstick interpolation system for 20,000L fuel tankers (4 x 5,000L chambers).">
+  <title>NKDB Diesel Bowser Volume Calculator | Dipstick Interpolation System</title>
+  <meta name="description" content="Piecewise linear dipstick interpolation system for NKDB Diesel Bowser - 20,000L fuel tanker (4 x 5,000L chambers).">
   <link rel="stylesheet" href="style.css">
 
   <!-- Google Tag Manager -->
@@ -18,7 +18,7 @@
 </head>
 <body>
 <script>
-/* NKKB Fuel Meter — Early view mode detection (prevents layout flash on load) */
+/* NKDB Diesel Bowser — Early view mode detection (prevents layout flash on load) */
 (function () {
   var lock;
   try { lock = localStorage.getItem('nkkb_view_mode'); } catch (e) {}
@@ -36,7 +36,7 @@
           </svg>
         </div>
         <div>
-          <h1>Fuel Tanker Volume Calculator</h1>
+          <h1>NKDB Diesel Bowser Volume Calculator</h1>
           <p class="subtitle">4-Chamber Dipstick Interpolation System &bull; 20,000 L (4 &times; 5,000 L)</p>
         </div>
       </div>
@@ -80,7 +80,7 @@
       </div>
 
       <div class="kpi-card card-fill">
-        <div class="kpi-label">Tanker Fill Ratio</div>
+        <div class="kpi-label">Bowser Fill Ratio</div>
         <div class="kpi-value" id="kpi-fill-ratio">0.0 <span class="unit">%</span></div>
         <div class="kpi-progress-bar">
           <div class="kpi-progress-fill" id="kpi-fill-bar" style="width: 0%;"></div>
@@ -91,8 +91,8 @@
     <!-- Visual Tanker Diagram -->
     <section class="section-tanker-view">
       <div class="section-header">
-        <h2>Tanker Chamber Level Visualization</h2>
-        <span class="badge" id="tanker-overall-status">Tanker Empty</span>
+        <h2>Bowser Chamber Level Visualization</h2>
+        <span class="badge" id="tanker-overall-status">Bowser Empty</span>
       </div>
       <div class="tanker-graphic">
         <div class="tanker-assembly">
@@ -202,7 +202,7 @@
           </tbody>
           <tfoot>
             <tr class="total-row">
-              <td colspan="2"><strong>TOTAL TANKER VOLUME</strong></td>
+              <td colspan="2"><strong>TOTAL BOWSER VOLUME</strong></td>
               <td id="foot-avg-dip"><strong>Avg: 0.0 cm</strong></td>
               <td id="foot-total-vol"><strong>0.0 L</strong></td>
               <td><strong>20,000 L</strong></td>
@@ -277,7 +277,7 @@
           <p>Where [h₁, h₂] is the bounding dipstick interval (cm) from certified calibration data and [V₁, V₂] is the corresponding 200 L volume interval.</p>
         </div>
         <div class="info-card">
-          <h4>2. Tanker Floor Anchor</h4>
+          <h4>2. Bowser Floor Anchor</h4>
           <p>For readings between 0.0 cm and the first 200 L calibration mark, interpolation is strictly anchored at <strong>(0.0 cm, 0 L)</strong> to reflect floor curvature accurately.</p>
         </div>
         <div class="info-card">
@@ -286,7 +286,7 @@
         </div>
         <div class="info-card">
           <h4>4. Sensitivity & Capacity</h4>
-          <p>Average sensitivity is ~<strong>35.7 L/cm</strong> across all 4 chambers, with full tanker capacity verified at exactly <strong>20,000 Liters</strong>.</p>
+          <p>Average sensitivity is ~<strong>35.7 L/cm</strong> across all 4 chambers, with full bowser capacity verified at exactly <strong>20,000 Liters</strong>.</p>
         </div>
       </div>
     </section>
@@ -294,7 +294,7 @@
   </main>
 
   <footer class="app-footer">
-    <p>NKKB Fuel Management System &bull; Certified Dipstick Piecewise Linear Interpolation Calculator</p>
+    <p>NKDB Diesel Bowser Management System &bull; Certified Dipstick Piecewise Linear Interpolation Calculator</p>
   </footer>
 
   <script src="app.js"></script>
