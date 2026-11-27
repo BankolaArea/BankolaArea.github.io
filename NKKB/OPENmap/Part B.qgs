@@ -1,5 +1,5 @@
 <!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>
-<qgis saveUserFull="Arpan Halder" saveUser="Administrator" projectname="" version="3.44.15-Solothurn" saveDateTime="2026-11-13T19:10:00">
+<qgis saveUser="Administrator" projectname="" version="3.44.15-Solothurn" saveDateTime="2026-11-28T00:43:48" saveUserFull="Arpan Halder">
   <homePath path=""/>
   <title></title>
   <transaction mode="Disabled"/>
@@ -30,52 +30,62 @@
       <geographicflag>false</geographicflag>
     </spatialrefsys>
   </verticalCrs>
-  <elevation-shading-renderer edl-is-active="1" light-azimuth="315" hillshading-z-factor="1" combined-method="0" edl-distance="0.5" hillshading-is-active="0" edl-distance-unit="0" is-active="0" edl-strength="1000" hillshading-is-multidirectional="0" light-altitude="45"/>
+  <elevation-shading-renderer edl-distance="0.5" edl-is-active="1" combined-method="0" hillshading-is-multidirectional="0" light-altitude="45" is-active="0" edl-distance-unit="0" light-azimuth="315" hillshading-is-active="0" edl-strength="1000" hillshading-z-factor="1"/>
   <layer-tree-group>
     <customproperties>
       <Option/>
     </customproperties>
-    <layer-tree-layer source="crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://mt1.google.com/vt?lyrs%3Dh@159000000,traffic%7Cseconds_into_week:-1%26style%3D3%26x%3D%7Bx%7D%26y%3D%7By%7D%26z%3D%7Bz%7D&amp;zmax=20&amp;zmin=0" name="Google Traffic" expanded="1" id="Google_Traffic_995bd377_7347_4b3f_9f52_d0234efaace9" legend_split_behavior="0" providerKey="wms" checked="Qt::Checked" patch_size="-1,-1" legend_exp="">
+    <layer-tree-layer name="Google Traffic" providerKey="wms" id="Google_Traffic_995bd377_7347_4b3f_9f52_d0234efaace9" source="crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://mt1.google.com/vt?lyrs%3Dh@159000000,traffic%7Cseconds_into_week:-1%26style%3D3%26x%3D%7Bx%7D%26y%3D%7By%7D%26z%3D%7Bz%7D&amp;zmax=20&amp;zmin=0" checked="Qt::Checked" legend_exp="" patch_size="-1,-1" legend_split_behavior="0" expanded="1">
       <customproperties>
         <Option/>
       </customproperties>
     </layer-tree-layer>
-    <layer-tree-layer source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/11/S2B_45QWG_20261109_0_L2A/TCI.tif" name="S2 [2026-11-09] (1.3% cloud) - TCI" expanded="1" id="S2__2026_11_09___1_3__cloud____TCI_1eea63c9_fd45_4d93_816d_bd706ad83607" legend_split_behavior="0" providerKey="gdal" checked="Qt::Checked" patch_size="-1,-1" legend_exp="">
+    <layer-tree-layer name="S2 [2026-11-26] (0.0% cloud) [Cleanest ⭐] - TCI" providerKey="gdal" id="S2__2026_11_26___0_0__cloud___Cleanest______TCI_fff885dd_1247_4ff8_bc4c_fe3bc4aff9f6" source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/11/S2A_45QWG_20261126_0_L2A/TCI.tif" checked="Qt::Checked" legend_exp="" patch_size="-1,-1" legend_split_behavior="0" expanded="1">
       <customproperties>
         <Option/>
       </customproperties>
     </layer-tree-layer>
-    <layer-tree-layer source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/11/S2A_45QWG_20261106_0_L2A/TCI.tif" name="S2 [2026-11-06] (0.0% cloud) [Cleanest ⭐] - TCI" expanded="1" id="S2__2026_11_06___0_0__cloud___Cleanest______TCI_2378e0fe_73e4_4966_beac_f44ffa53df9e" legend_split_behavior="0" providerKey="gdal" checked="Qt::Checked" patch_size="-1,-1" legend_exp="">
+    <layer-tree-layer name="S2 [2026-11-24] (1.6% cloud) - TCI" providerKey="gdal" id="S2__2026_11_24___1_6__cloud____TCI_220a03de_f0b8_484a_bbe2_ad2ab8770907" source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/11/S2C_45QWG_20261124_0_L2A/TCI.tif" checked="Qt::Checked" legend_exp="" patch_size="-1,-1" legend_split_behavior="0" expanded="1">
       <customproperties>
         <Option/>
       </customproperties>
     </layer-tree-layer>
-    <layer-tree-layer source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/10/S2C_45QWG_20261025_0_L2A/TCI.tif" name="S2 [2026-10-25] (5.8% cloud) - TCI" expanded="1" id="S2__2026_10_25___5_8__cloud____TCI_b2e9390b_ddfa_45cf_babf_dfae1951bfb0" legend_split_behavior="0" providerKey="gdal" checked="Qt::Checked" patch_size="-1,-1" legend_exp="">
+    <layer-tree-layer name="S2 [2026-11-09] (1.3% cloud) - TCI" providerKey="gdal" id="S2__2026_11_09___1_3__cloud____TCI_1eea63c9_fd45_4d93_816d_bd706ad83607" source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/11/S2B_45QWG_20261109_0_L2A/TCI.tif" checked="Qt::Checked" legend_exp="" patch_size="-1,-1" legend_split_behavior="0" expanded="0">
       <customproperties>
         <Option/>
       </customproperties>
     </layer-tree-layer>
-    <layer-tree-layer source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/10/S2B_45QWG_20261020_0_L2A/TCI.tif" name="S2 [2026-10-20] (14.1% cloud) - TCI" expanded="0" id="S2__2026_10_20___14_1__cloud____TCI_8d4b8feb_fc0c_4f4f_9bca_3cfa99dcd10b" legend_split_behavior="0" providerKey="gdal" checked="Qt::Unchecked" patch_size="-1,-1" legend_exp="">
+    <layer-tree-layer name="S2 [2026-11-06] (0.0% cloud) [Cleanest ⭐] - TCI" providerKey="gdal" id="S2__2026_11_06___0_0__cloud___Cleanest______TCI_2378e0fe_73e4_4966_beac_f44ffa53df9e" source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/11/S2A_45QWG_20261106_0_L2A/TCI.tif" checked="Qt::Checked" legend_exp="" patch_size="-1,-1" legend_split_behavior="0" expanded="0">
       <customproperties>
         <Option/>
       </customproperties>
     </layer-tree-layer>
-    <layer-tree-layer source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/10/S2C_45QWG_20261015_0_L2A/TCI.tif" name="S2 [2026-10-15] (Cloud 1.7%) [Cleanest ⭐] - TCI" expanded="0" id="S2__2026_10_15___Cloud_1_7____Cleanest______TCI_37bcc108_89b1_40ca_8e46_6a07c9b9332e" legend_split_behavior="0" providerKey="gdal" checked="Qt::Checked" patch_size="-1,-1" legend_exp="">
+    <layer-tree-layer name="S2 [2026-10-25] (5.8% cloud) - TCI" providerKey="gdal" id="S2__2026_10_25___5_8__cloud____TCI_b2e9390b_ddfa_45cf_babf_dfae1951bfb0" source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/10/S2C_45QWG_20261025_0_L2A/TCI.tif" checked="Qt::Checked" legend_exp="" patch_size="-1,-1" legend_split_behavior="0" expanded="0">
       <customproperties>
         <Option/>
       </customproperties>
     </layer-tree-layer>
-    <layer-tree-layer source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/10/S2C_45QWG_20261005_0_L2A/TCI.tif" name="S2 [2026-10-05] (5.7% cloud) - TCI" expanded="0" id="S2__2026_10_05___5_7__cloud____TCI_e1cfa186_2106_4e4b_8d30_5aee535206ef" legend_split_behavior="0" providerKey="gdal" checked="Qt::Checked" patch_size="-1,-1" legend_exp="">
+    <layer-tree-layer name="S2 [2026-10-20] (14.1% cloud) - TCI" providerKey="gdal" id="S2__2026_10_20___14_1__cloud____TCI_8d4b8feb_fc0c_4f4f_9bca_3cfa99dcd10b" source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/10/S2B_45QWG_20261020_0_L2A/TCI.tif" checked="Qt::Checked" legend_exp="" patch_size="-1,-1" legend_split_behavior="0" expanded="0">
       <customproperties>
         <Option/>
       </customproperties>
     </layer-tree-layer>
-    <layer-tree-layer source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/9/S2A_45QWG_20260927_0_L2A/TCI.tif" name="S2 [2026-09-27] (26.5% cloud) - TCI" expanded="0" id="S2__2026_09_27___26_5__cloud____TCI_4e000894_59d3_4325_abdb_9894dc1594a7" legend_split_behavior="0" providerKey="gdal" checked="Qt::Checked" patch_size="-1,-1" legend_exp="">
+    <layer-tree-layer name="S2 [2026-10-15] (Cloud 1.7%) [Cleanest ⭐] - TCI" providerKey="gdal" id="S2__2026_10_15___Cloud_1_7____Cleanest______TCI_37bcc108_89b1_40ca_8e46_6a07c9b9332e" source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/10/S2C_45QWG_20261015_0_L2A/TCI.tif" checked="Qt::Checked" legend_exp="" patch_size="-1,-1" legend_split_behavior="0" expanded="0">
       <customproperties>
         <Option/>
       </customproperties>
     </layer-tree-layer>
-    <layer-tree-layer source="crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://mt1.google.com/vt/lyrs%3Ds%26x%3D%7Bx%7D%26y%3D%7By%7D%26z%3D%7Bz%7D&amp;zmax=18&amp;zmin=0&amp;http-header:referer=" name="Google Earth" expanded="1" id="_4a83787c_2ed9_4680_bfaf_192cbd84fe17" legend_split_behavior="0" providerKey="wms" checked="Qt::Checked" patch_size="-1,-1" legend_exp="">
+    <layer-tree-layer name="S2 [2026-10-05] (5.7% cloud) - TCI" providerKey="gdal" id="S2__2026_10_05___5_7__cloud____TCI_e1cfa186_2106_4e4b_8d30_5aee535206ef" source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/10/S2C_45QWG_20261005_0_L2A/TCI.tif" checked="Qt::Checked" legend_exp="" patch_size="-1,-1" legend_split_behavior="0" expanded="0">
+      <customproperties>
+        <Option/>
+      </customproperties>
+    </layer-tree-layer>
+    <layer-tree-layer name="S2 [2026-09-27] (26.5% cloud) - TCI" providerKey="gdal" id="S2__2026_09_27___26_5__cloud____TCI_4e000894_59d3_4325_abdb_9894dc1594a7" source="/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/9/S2A_45QWG_20260927_0_L2A/TCI.tif" checked="Qt::Checked" legend_exp="" patch_size="-1,-1" legend_split_behavior="0" expanded="0">
+      <customproperties>
+        <Option/>
+      </customproperties>
+    </layer-tree-layer>
+    <layer-tree-layer name="Google Earth" providerKey="wms" id="_4a83787c_2ed9_4680_bfaf_192cbd84fe17" source="crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://mt1.google.com/vt/lyrs%3Ds%26x%3D%7Bx%7D%26y%3D%7By%7D%26z%3D%7Bz%7D&amp;zmax=18&amp;zmin=0&amp;http-header:referer=" checked="Qt::Checked" legend_exp="" patch_size="-1,-1" legend_split_behavior="0" expanded="1">
       <customproperties>
         <Option/>
       </customproperties>
@@ -90,20 +100,22 @@
       <item>S2__2026_10_25___5_8__cloud____TCI_b2e9390b_ddfa_45cf_babf_dfae1951bfb0</item>
       <item>S2__2026_11_06___0_0__cloud___Cleanest______TCI_2378e0fe_73e4_4966_beac_f44ffa53df9e</item>
       <item>S2__2026_11_09___1_3__cloud____TCI_1eea63c9_fd45_4d93_816d_bd706ad83607</item>
+      <item>S2__2026_11_24___1_6__cloud____TCI_220a03de_f0b8_484a_bbe2_ad2ab8770907</item>
+      <item>S2__2026_11_26___0_0__cloud___Cleanest______TCI_fff885dd_1247_4ff8_bc4c_fe3bc4aff9f6</item>
     </custom-order>
   </layer-tree-group>
-  <snapping-settings mode="2" minScale="0" type="1" intersection-snapping="0" self-snapping="0" scaleDependencyMode="0" unit="1" tolerance="12" maxScale="0" enabled="0">
+  <snapping-settings tolerance="12" mode="2" self-snapping="0" enabled="0" maxScale="0" type="1" scaleDependencyMode="0" intersection-snapping="0" minScale="0" unit="1">
     <individual-layer-settings/>
   </snapping-settings>
   <relations/>
   <polymorphicRelations/>
-  <mapcanvas name="theMapCanvas" annotationsVisible="1">
+  <mapcanvas annotationsVisible="1" name="theMapCanvas">
     <units>degrees</units>
     <extent>
-      <xmin>87.27979247795671824</xmin>
-      <ymin>23.6770577706963401</ymin>
-      <xmax>87.29812509503953777</xmax>
-      <ymax>23.69393654408563421</ymax>
+      <xmin>87.28710986526422744</xmin>
+      <ymin>23.67473246761862526</ymin>
+      <xmax>87.30544248234704696</xmax>
+      <ymax>23.69161124100791938</ymax>
     </extent>
     <rotation>0</rotation>
     <destinationsrs>
@@ -124,54 +136,64 @@
   </mapcanvas>
   <projectModels/>
   <legend updateDrawingOrder="true">
-    <legendlayer name="Google Traffic" showFeatureCount="0" drawingOrder="-1" checked="Qt::Checked" open="true">
+    <legendlayer name="Google Traffic" checked="Qt::Checked" drawingOrder="-1" showFeatureCount="0" open="true">
       <filegroup hidden="false" open="true">
-        <legendlayerfile layerid="Google_Traffic_995bd377_7347_4b3f_9f52_d0234efaace9" isInOverview="0" visible="1"/>
+        <legendlayerfile layerid="Google_Traffic_995bd377_7347_4b3f_9f52_d0234efaace9" visible="1" isInOverview="0"/>
       </filegroup>
     </legendlayer>
-    <legendlayer name="S2 [2026-11-09] (1.3% cloud) - TCI" showFeatureCount="0" drawingOrder="-1" checked="Qt::Checked" open="true">
+    <legendlayer name="S2 [2026-11-26] (0.0% cloud) [Cleanest ⭐] - TCI" checked="Qt::Checked" drawingOrder="-1" showFeatureCount="0" open="true">
       <filegroup hidden="false" open="true">
-        <legendlayerfile layerid="S2__2026_11_09___1_3__cloud____TCI_1eea63c9_fd45_4d93_816d_bd706ad83607" isInOverview="0" visible="1"/>
+        <legendlayerfile layerid="S2__2026_11_26___0_0__cloud___Cleanest______TCI_fff885dd_1247_4ff8_bc4c_fe3bc4aff9f6" visible="1" isInOverview="0"/>
       </filegroup>
     </legendlayer>
-    <legendlayer name="S2 [2026-11-06] (0.0% cloud) [Cleanest ⭐] - TCI" showFeatureCount="0" drawingOrder="-1" checked="Qt::Checked" open="true">
+    <legendlayer name="S2 [2026-11-24] (1.6% cloud) - TCI" checked="Qt::Checked" drawingOrder="-1" showFeatureCount="0" open="true">
       <filegroup hidden="false" open="true">
-        <legendlayerfile layerid="S2__2026_11_06___0_0__cloud___Cleanest______TCI_2378e0fe_73e4_4966_beac_f44ffa53df9e" isInOverview="0" visible="1"/>
+        <legendlayerfile layerid="S2__2026_11_24___1_6__cloud____TCI_220a03de_f0b8_484a_bbe2_ad2ab8770907" visible="1" isInOverview="0"/>
       </filegroup>
     </legendlayer>
-    <legendlayer name="S2 [2026-10-25] (5.8% cloud) - TCI" showFeatureCount="0" drawingOrder="-1" checked="Qt::Checked" open="true">
-      <filegroup hidden="false" open="true">
-        <legendlayerfile layerid="S2__2026_10_25___5_8__cloud____TCI_b2e9390b_ddfa_45cf_babf_dfae1951bfb0" isInOverview="0" visible="1"/>
-      </filegroup>
-    </legendlayer>
-    <legendlayer name="S2 [2026-10-20] (14.1% cloud) - TCI" showFeatureCount="0" drawingOrder="-1" checked="Qt::Unchecked" open="false">
+    <legendlayer name="S2 [2026-11-09] (1.3% cloud) - TCI" checked="Qt::Checked" drawingOrder="-1" showFeatureCount="0" open="false">
       <filegroup hidden="false" open="false">
-        <legendlayerfile layerid="S2__2026_10_20___14_1__cloud____TCI_8d4b8feb_fc0c_4f4f_9bca_3cfa99dcd10b" isInOverview="0" visible="0"/>
+        <legendlayerfile layerid="S2__2026_11_09___1_3__cloud____TCI_1eea63c9_fd45_4d93_816d_bd706ad83607" visible="1" isInOverview="0"/>
       </filegroup>
     </legendlayer>
-    <legendlayer name="S2 [2026-10-15] (Cloud 1.7%) [Cleanest ⭐] - TCI" showFeatureCount="0" drawingOrder="-1" checked="Qt::Checked" open="false">
+    <legendlayer name="S2 [2026-11-06] (0.0% cloud) [Cleanest ⭐] - TCI" checked="Qt::Checked" drawingOrder="-1" showFeatureCount="0" open="false">
       <filegroup hidden="false" open="false">
-        <legendlayerfile layerid="S2__2026_10_15___Cloud_1_7____Cleanest______TCI_37bcc108_89b1_40ca_8e46_6a07c9b9332e" isInOverview="0" visible="1"/>
+        <legendlayerfile layerid="S2__2026_11_06___0_0__cloud___Cleanest______TCI_2378e0fe_73e4_4966_beac_f44ffa53df9e" visible="1" isInOverview="0"/>
       </filegroup>
     </legendlayer>
-    <legendlayer name="S2 [2026-10-05] (5.7% cloud) - TCI" showFeatureCount="0" drawingOrder="-1" checked="Qt::Checked" open="false">
+    <legendlayer name="S2 [2026-10-25] (5.8% cloud) - TCI" checked="Qt::Checked" drawingOrder="-1" showFeatureCount="0" open="false">
       <filegroup hidden="false" open="false">
-        <legendlayerfile layerid="S2__2026_10_05___5_7__cloud____TCI_e1cfa186_2106_4e4b_8d30_5aee535206ef" isInOverview="0" visible="1"/>
+        <legendlayerfile layerid="S2__2026_10_25___5_8__cloud____TCI_b2e9390b_ddfa_45cf_babf_dfae1951bfb0" visible="1" isInOverview="0"/>
       </filegroup>
     </legendlayer>
-    <legendlayer name="S2 [2026-09-27] (26.5% cloud) - TCI" showFeatureCount="0" drawingOrder="-1" checked="Qt::Checked" open="false">
+    <legendlayer name="S2 [2026-10-20] (14.1% cloud) - TCI" checked="Qt::Checked" drawingOrder="-1" showFeatureCount="0" open="false">
       <filegroup hidden="false" open="false">
-        <legendlayerfile layerid="S2__2026_09_27___26_5__cloud____TCI_4e000894_59d3_4325_abdb_9894dc1594a7" isInOverview="0" visible="1"/>
+        <legendlayerfile layerid="S2__2026_10_20___14_1__cloud____TCI_8d4b8feb_fc0c_4f4f_9bca_3cfa99dcd10b" visible="1" isInOverview="0"/>
       </filegroup>
     </legendlayer>
-    <legendlayer name="Google Earth" showFeatureCount="0" drawingOrder="-1" checked="Qt::Checked" open="true">
+    <legendlayer name="S2 [2026-10-15] (Cloud 1.7%) [Cleanest ⭐] - TCI" checked="Qt::Checked" drawingOrder="-1" showFeatureCount="0" open="false">
+      <filegroup hidden="false" open="false">
+        <legendlayerfile layerid="S2__2026_10_15___Cloud_1_7____Cleanest______TCI_37bcc108_89b1_40ca_8e46_6a07c9b9332e" visible="1" isInOverview="0"/>
+      </filegroup>
+    </legendlayer>
+    <legendlayer name="S2 [2026-10-05] (5.7% cloud) - TCI" checked="Qt::Checked" drawingOrder="-1" showFeatureCount="0" open="false">
+      <filegroup hidden="false" open="false">
+        <legendlayerfile layerid="S2__2026_10_05___5_7__cloud____TCI_e1cfa186_2106_4e4b_8d30_5aee535206ef" visible="1" isInOverview="0"/>
+      </filegroup>
+    </legendlayer>
+    <legendlayer name="S2 [2026-09-27] (26.5% cloud) - TCI" checked="Qt::Checked" drawingOrder="-1" showFeatureCount="0" open="false">
+      <filegroup hidden="false" open="false">
+        <legendlayerfile layerid="S2__2026_09_27___26_5__cloud____TCI_4e000894_59d3_4325_abdb_9894dc1594a7" visible="1" isInOverview="0"/>
+      </filegroup>
+    </legendlayer>
+    <legendlayer name="Google Earth" checked="Qt::Checked" drawingOrder="-1" showFeatureCount="0" open="true">
       <filegroup hidden="false" open="true">
-        <legendlayerfile layerid="_4a83787c_2ed9_4680_bfaf_192cbd84fe17" isInOverview="0" visible="1"/>
+        <legendlayerfile layerid="_4a83787c_2ed9_4680_bfaf_192cbd84fe17" visible="1" isInOverview="0"/>
       </filegroup>
     </legendlayer>
   </legend>
   <mapViewDocks/>
-  <main-annotation-layer legendPlaceholderImage="" refreshOnNotifyEnabled="0" minScale="1e+08" styleCategories="AllStyleCategories" autoRefreshMode="Disabled" type="annotation" hasScaleBasedVisibilityFlag="0" refreshOnNotifyMessage="" maxScale="0" autoRefreshTime="0">
+  <main-annotation-layer hasScaleBasedVisibilityFlag="0" refreshOnNotifyEnabled="0" maxScale="0" type="annotation" autoRefreshMode="Disabled" styleCategories="AllStyleCategories" autoRefreshTime="0" legendPlaceholderImage="" refreshOnNotifyMessage="" minScale="1e+08">
     <id>Annotations_e86ebaec_3352_4029_9701_f17484b39328</id>
     <datasource></datasource>
     <layername>Annotations</layername>
@@ -229,7 +251,7 @@
     <paintEffect/>
   </main-annotation-layer>
   <projectlayers>
-    <maplayer legendPlaceholderImage="" refreshOnNotifyEnabled="0" minScale="1e+08" styleCategories="AllStyleCategories" autoRefreshMode="Disabled" type="raster" hasScaleBasedVisibilityFlag="0" refreshOnNotifyMessage="" maxScale="0" autoRefreshTime="0">
+    <maplayer hasScaleBasedVisibilityFlag="0" refreshOnNotifyEnabled="0" maxScale="0" type="raster" autoRefreshMode="Disabled" styleCategories="AllStyleCategories" autoRefreshTime="0" legendPlaceholderImage="" refreshOnNotifyMessage="" minScale="1e+08">
       <extent>
         <xmin>-20037508.34278924390673637</xmin>
         <ymin>-20037508.34278924763202667</ymin>
@@ -287,7 +309,7 @@
       <attribution href="https://www.google.at/permissions/geoguidelines/attr-guide.html">Map data ©2015 Google</attribution>
       <provider>wms</provider>
       <noData>
-        <noDataList bandNo="1" useSrcNoData="0"/>
+        <noDataList useSrcNoData="0" bandNo="1"/>
       </noData>
       <map-layer-style-manager current="default">
         <map-layer-style name="default"/>
@@ -298,13 +320,13 @@
         <Searchable>1</Searchable>
         <Private>0</Private>
       </flags>
-      <temporal mode="0" fetchMode="0" bandNumber="1" enabled="0">
+      <temporal bandNumber="1" mode="0" fetchMode="0" enabled="0">
         <fixedRange>
           <start></start>
           <end></end>
         </fixedRange>
       </temporal>
-      <elevation mode="RepresentsElevationSurface" zscale="1" zoffset="0" band="1" symbology="Line" enabled="0">
+      <elevation symbology="Line" zoffset="0" mode="RepresentsElevationSurface" enabled="0" zscale="1" band="1">
         <data-defined-properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -313,7 +335,7 @@
           </Option>
         </data-defined-properties>
         <profileLineSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="line" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="line" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -321,7 +343,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{ce9cc27f-d678-4f52-9ae1-1bca25885b5c}" pass="0" class="SimpleLine" locked="0" enabled="1">
+            <layer id="{ce9cc27f-d678-4f52-9ae1-1bca25885b5c}" enabled="1" class="SimpleLine" pass="0" locked="0">
               <Option type="Map">
                 <Option name="align_dash_pattern" type="QString" value="0"/>
                 <Option name="capstyle" type="QString" value="square"/>
@@ -362,7 +384,7 @@
           </symbol>
         </profileLineSymbol>
         <profileFillSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -370,7 +392,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{5c0a101b-31a0-47f1-9fdd-fc7ec18e2f6e}" pass="0" class="SimpleFill" locked="0" enabled="1">
+            <layer id="{5c0a101b-31a0-47f1-9fdd-fc7ec18e2f6e}" enabled="1" class="SimpleFill" pass="0" locked="0">
               <Option type="Map">
                 <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
                 <Option name="color" type="QString" value="243,166,178,255,rgb:0.9529412,0.6509804,0.6980392,1"/>
@@ -410,9 +432,9 @@
       </pipe-data-defined-properties>
       <pipe>
         <provider>
-          <resampling zoomedOutResamplingMethod="nearestNeighbour" zoomedInResamplingMethod="nearestNeighbour" maxOversampling="2" enabled="false"/>
+          <resampling enabled="false" maxOversampling="2" zoomedInResamplingMethod="nearestNeighbour" zoomedOutResamplingMethod="nearestNeighbour"/>
         </provider>
-        <rasterrenderer type="singlebandcolordata" nodataColor="" opacity="1" alphaBand="-1" band="1">
+        <rasterrenderer opacity="1" type="singlebandcolordata" alphaBand="-1" nodataColor="" band="1">
           <rasterTransparency/>
           <minMaxOrigin>
             <limits>None</limits>
@@ -423,14 +445,14 @@
             <stdDevFactor>2</stdDevFactor>
           </minMaxOrigin>
         </rasterrenderer>
-        <brightnesscontrast gamma="1" contrast="0" brightness="0"/>
-        <huesaturation invertColors="0" colorizeRed="255" colorizeOn="0" grayscaleMode="0" saturation="0" colorizeBlue="128" colorizeStrength="100" colorizeGreen="128"/>
+        <brightnesscontrast contrast="0" gamma="1" brightness="0"/>
+        <huesaturation grayscaleMode="0" colorizeOn="0" colorizeBlue="128" invertColors="0" colorizeStrength="100" colorizeGreen="128" colorizeRed="255" saturation="0"/>
         <rasterresampler maxOversampling="2"/>
         <resamplingStage>resamplingFilter</resamplingStage>
       </pipe>
       <blendMode>0</blendMode>
     </maplayer>
-    <maplayer legendPlaceholderImage="" refreshOnNotifyEnabled="0" minScale="1e+08" styleCategories="AllStyleCategories" autoRefreshMode="Disabled" type="raster" hasScaleBasedVisibilityFlag="0" refreshOnNotifyMessage="" maxScale="0" autoRefreshTime="0">
+    <maplayer hasScaleBasedVisibilityFlag="0" refreshOnNotifyEnabled="0" maxScale="0" type="raster" autoRefreshMode="Disabled" styleCategories="AllStyleCategories" autoRefreshTime="0" legendPlaceholderImage="" refreshOnNotifyMessage="" minScale="1e+08">
       <extent>
         <xmin>499980</xmin>
         <ymin>2590200</ymin>
@@ -493,7 +515,7 @@
           </spatialrefsys>
         </crs>
         <extent>
-          <spatial miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
+          <spatial maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
           <temporal>
             <period>
               <start></start>
@@ -504,9 +526,9 @@
       </resourceMetadata>
       <provider>gdal</provider>
       <noData>
-        <noDataList bandNo="1" useSrcNoData="1"/>
-        <noDataList bandNo="2" useSrcNoData="1"/>
-        <noDataList bandNo="3" useSrcNoData="1"/>
+        <noDataList useSrcNoData="1" bandNo="1"/>
+        <noDataList useSrcNoData="1" bandNo="2"/>
+        <noDataList useSrcNoData="1" bandNo="3"/>
       </noData>
       <map-layer-style-manager current="default">
         <map-layer-style name="default"/>
@@ -517,13 +539,13 @@
         <Searchable>1</Searchable>
         <Private>0</Private>
       </flags>
-      <temporal mode="0" fetchMode="0" bandNumber="1" enabled="0">
+      <temporal bandNumber="1" mode="0" fetchMode="0" enabled="0">
         <fixedRange>
           <start></start>
           <end></end>
         </fixedRange>
       </temporal>
-      <elevation mode="RepresentsElevationSurface" zscale="1" zoffset="0" band="1" symbology="Line" enabled="0">
+      <elevation symbology="Line" zoffset="0" mode="RepresentsElevationSurface" enabled="0" zscale="1" band="1">
         <data-defined-properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -532,7 +554,7 @@
           </Option>
         </data-defined-properties>
         <profileLineSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="line" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="line" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -540,7 +562,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{821e4f3b-4a07-48e0-b0d8-62c97bf9f7c4}" pass="0" class="SimpleLine" locked="0" enabled="1">
+            <layer id="{821e4f3b-4a07-48e0-b0d8-62c97bf9f7c4}" enabled="1" class="SimpleLine" pass="0" locked="0">
               <Option type="Map">
                 <Option name="align_dash_pattern" type="QString" value="0"/>
                 <Option name="capstyle" type="QString" value="square"/>
@@ -581,7 +603,7 @@
           </symbol>
         </profileLineSymbol>
         <profileFillSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -589,7 +611,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{0d8b04f6-28f5-4fd9-af85-049e7db88147}" pass="0" class="SimpleFill" locked="0" enabled="1">
+            <layer id="{0d8b04f6-28f5-4fd9-af85-049e7db88147}" enabled="1" class="SimpleFill" pass="0" locked="0">
               <Option type="Map">
                 <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
                 <Option name="color" type="QString" value="255,158,23,255,rgb:1,0.6196078,0.0901961,1"/>
@@ -632,9 +654,9 @@
       </pipe-data-defined-properties>
       <pipe>
         <provider>
-          <resampling zoomedOutResamplingMethod="cubic" zoomedInResamplingMethod="cubic" maxOversampling="2" enabled="false"/>
+          <resampling enabled="false" maxOversampling="2" zoomedInResamplingMethod="cubic" zoomedOutResamplingMethod="cubic"/>
         </provider>
-        <rasterrenderer type="multibandcolor" nodataColor="" redBand="1" opacity="1" greenBand="2" blueBand="3" alphaBand="-1">
+        <rasterrenderer greenBand="2" opacity="1" redBand="1" type="multibandcolor" blueBand="3" alphaBand="-1" nodataColor="">
           <rasterTransparency/>
           <minMaxOrigin>
             <limits>MinMax</limits>
@@ -660,14 +682,14 @@
             <algorithm>NoEnhancement</algorithm>
           </blueContrastEnhancement>
         </rasterrenderer>
-        <brightnesscontrast gamma="1" contrast="0" brightness="0"/>
-        <huesaturation invertColors="0" colorizeRed="255" colorizeOn="0" grayscaleMode="0" saturation="0" colorizeBlue="128" colorizeStrength="100" colorizeGreen="128"/>
-        <rasterresampler zoomedInResampler="cubic" zoomedOutResampler="cubic" maxOversampling="2"/>
+        <brightnesscontrast contrast="0" gamma="1" brightness="0"/>
+        <huesaturation grayscaleMode="0" colorizeOn="0" colorizeBlue="128" invertColors="0" colorizeStrength="100" colorizeGreen="128" colorizeRed="255" saturation="0"/>
+        <rasterresampler zoomedOutResampler="cubic" maxOversampling="2" zoomedInResampler="cubic"/>
         <resamplingStage>resamplingFilter</resamplingStage>
       </pipe>
       <blendMode>0</blendMode>
     </maplayer>
-    <maplayer legendPlaceholderImage="" refreshOnNotifyEnabled="0" minScale="1e+08" styleCategories="AllStyleCategories" autoRefreshMode="Disabled" type="raster" hasScaleBasedVisibilityFlag="0" refreshOnNotifyMessage="" maxScale="0" autoRefreshTime="0">
+    <maplayer hasScaleBasedVisibilityFlag="0" refreshOnNotifyEnabled="0" maxScale="0" type="raster" autoRefreshMode="Disabled" styleCategories="AllStyleCategories" autoRefreshTime="0" legendPlaceholderImage="" refreshOnNotifyMessage="" minScale="1e+08">
       <extent>
         <xmin>499980</xmin>
         <ymin>2590200</ymin>
@@ -730,7 +752,7 @@
           </spatialrefsys>
         </crs>
         <extent>
-          <spatial miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
+          <spatial maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
           <temporal>
             <period>
               <start></start>
@@ -741,9 +763,9 @@
       </resourceMetadata>
       <provider>gdal</provider>
       <noData>
-        <noDataList bandNo="1" useSrcNoData="1"/>
-        <noDataList bandNo="2" useSrcNoData="1"/>
-        <noDataList bandNo="3" useSrcNoData="1"/>
+        <noDataList useSrcNoData="1" bandNo="1"/>
+        <noDataList useSrcNoData="1" bandNo="2"/>
+        <noDataList useSrcNoData="1" bandNo="3"/>
       </noData>
       <map-layer-style-manager current="default">
         <map-layer-style name="default"/>
@@ -754,13 +776,13 @@
         <Searchable>1</Searchable>
         <Private>0</Private>
       </flags>
-      <temporal mode="0" fetchMode="0" bandNumber="1" enabled="0">
+      <temporal bandNumber="1" mode="0" fetchMode="0" enabled="0">
         <fixedRange>
           <start></start>
           <end></end>
         </fixedRange>
       </temporal>
-      <elevation mode="RepresentsElevationSurface" zscale="1" zoffset="0" band="1" symbology="Line" enabled="0">
+      <elevation symbology="Line" zoffset="0" mode="RepresentsElevationSurface" enabled="0" zscale="1" band="1">
         <data-defined-properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -769,7 +791,7 @@
           </Option>
         </data-defined-properties>
         <profileLineSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="line" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="line" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -777,7 +799,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{c7f39450-7c04-4b60-8593-9175e2a9c1aa}" pass="0" class="SimpleLine" locked="0" enabled="1">
+            <layer id="{c7f39450-7c04-4b60-8593-9175e2a9c1aa}" enabled="1" class="SimpleLine" pass="0" locked="0">
               <Option type="Map">
                 <Option name="align_dash_pattern" type="QString" value="0"/>
                 <Option name="capstyle" type="QString" value="square"/>
@@ -818,7 +840,7 @@
           </symbol>
         </profileLineSymbol>
         <profileFillSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -826,7 +848,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{76d3cd9d-2b3b-470d-873f-cccae832ed1b}" pass="0" class="SimpleFill" locked="0" enabled="1">
+            <layer id="{76d3cd9d-2b3b-470d-873f-cccae832ed1b}" enabled="1" class="SimpleFill" pass="0" locked="0">
               <Option type="Map">
                 <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
                 <Option name="color" type="QString" value="141,90,153,255,rgb:0.5529412,0.3529412,0.6,1"/>
@@ -869,9 +891,9 @@
       </pipe-data-defined-properties>
       <pipe>
         <provider>
-          <resampling zoomedOutResamplingMethod="cubic" zoomedInResamplingMethod="cubic" maxOversampling="2" enabled="false"/>
+          <resampling enabled="false" maxOversampling="2" zoomedInResamplingMethod="cubic" zoomedOutResamplingMethod="cubic"/>
         </provider>
-        <rasterrenderer type="multibandcolor" nodataColor="" redBand="1" opacity="1" greenBand="2" blueBand="3" alphaBand="-1">
+        <rasterrenderer greenBand="2" opacity="1" redBand="1" type="multibandcolor" blueBand="3" alphaBand="-1" nodataColor="">
           <rasterTransparency/>
           <minMaxOrigin>
             <limits>MinMax</limits>
@@ -897,14 +919,14 @@
             <algorithm>NoEnhancement</algorithm>
           </blueContrastEnhancement>
         </rasterrenderer>
-        <brightnesscontrast gamma="1" contrast="0" brightness="0"/>
-        <huesaturation invertColors="0" colorizeRed="255" colorizeOn="0" grayscaleMode="0" saturation="0" colorizeBlue="128" colorizeStrength="100" colorizeGreen="128"/>
-        <rasterresampler zoomedInResampler="cubic" zoomedOutResampler="cubic" maxOversampling="2"/>
+        <brightnesscontrast contrast="0" gamma="1" brightness="0"/>
+        <huesaturation grayscaleMode="0" colorizeOn="0" colorizeBlue="128" invertColors="0" colorizeStrength="100" colorizeGreen="128" colorizeRed="255" saturation="0"/>
+        <rasterresampler zoomedOutResampler="cubic" maxOversampling="2" zoomedInResampler="cubic"/>
         <resamplingStage>resamplingFilter</resamplingStage>
       </pipe>
       <blendMode>0</blendMode>
     </maplayer>
-    <maplayer legendPlaceholderImage="" refreshOnNotifyEnabled="0" minScale="1e+08" styleCategories="AllStyleCategories" autoRefreshMode="Disabled" type="raster" hasScaleBasedVisibilityFlag="0" refreshOnNotifyMessage="" maxScale="0" autoRefreshTime="0">
+    <maplayer hasScaleBasedVisibilityFlag="0" refreshOnNotifyEnabled="0" maxScale="0" type="raster" autoRefreshMode="Disabled" styleCategories="AllStyleCategories" autoRefreshTime="0" legendPlaceholderImage="" refreshOnNotifyMessage="" minScale="1e+08">
       <extent>
         <xmin>499980</xmin>
         <ymin>2590200</ymin>
@@ -967,7 +989,7 @@
           </spatialrefsys>
         </crs>
         <extent>
-          <spatial miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
+          <spatial maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
           <temporal>
             <period>
               <start></start>
@@ -978,9 +1000,9 @@
       </resourceMetadata>
       <provider>gdal</provider>
       <noData>
-        <noDataList bandNo="1" useSrcNoData="1"/>
-        <noDataList bandNo="2" useSrcNoData="1"/>
-        <noDataList bandNo="3" useSrcNoData="1"/>
+        <noDataList useSrcNoData="1" bandNo="1"/>
+        <noDataList useSrcNoData="1" bandNo="2"/>
+        <noDataList useSrcNoData="1" bandNo="3"/>
       </noData>
       <map-layer-style-manager current="default">
         <map-layer-style name="default"/>
@@ -991,13 +1013,13 @@
         <Searchable>1</Searchable>
         <Private>0</Private>
       </flags>
-      <temporal mode="0" fetchMode="0" bandNumber="1" enabled="0">
+      <temporal bandNumber="1" mode="0" fetchMode="0" enabled="0">
         <fixedRange>
           <start></start>
           <end></end>
         </fixedRange>
       </temporal>
-      <elevation mode="RepresentsElevationSurface" zscale="1" zoffset="0" band="1" symbology="Line" enabled="0">
+      <elevation symbology="Line" zoffset="0" mode="RepresentsElevationSurface" enabled="0" zscale="1" band="1">
         <data-defined-properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -1006,7 +1028,7 @@
           </Option>
         </data-defined-properties>
         <profileLineSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="line" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="line" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -1014,7 +1036,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{c6840dce-1ee7-4fda-8f31-879f550c253a}" pass="0" class="SimpleLine" locked="0" enabled="1">
+            <layer id="{c6840dce-1ee7-4fda-8f31-879f550c253a}" enabled="1" class="SimpleLine" pass="0" locked="0">
               <Option type="Map">
                 <Option name="align_dash_pattern" type="QString" value="0"/>
                 <Option name="capstyle" type="QString" value="square"/>
@@ -1055,7 +1077,7 @@
           </symbol>
         </profileLineSymbol>
         <profileFillSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -1063,7 +1085,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{46230580-18ec-4f43-9e61-ec2a496e2b40}" pass="0" class="SimpleFill" locked="0" enabled="1">
+            <layer id="{46230580-18ec-4f43-9e61-ec2a496e2b40}" enabled="1" class="SimpleFill" pass="0" locked="0">
               <Option type="Map">
                 <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
                 <Option name="color" type="QString" value="133,182,111,255,rgb:0.5215686,0.7137255,0.4352941,1"/>
@@ -1106,9 +1128,9 @@
       </pipe-data-defined-properties>
       <pipe>
         <provider>
-          <resampling zoomedOutResamplingMethod="cubic" zoomedInResamplingMethod="cubic" maxOversampling="10" enabled="false"/>
+          <resampling enabled="false" maxOversampling="10" zoomedInResamplingMethod="cubic" zoomedOutResamplingMethod="cubic"/>
         </provider>
-        <rasterrenderer type="multibandcolor" nodataColor="" redBand="1" opacity="1" greenBand="2" blueBand="3" alphaBand="-1">
+        <rasterrenderer greenBand="2" opacity="1" redBand="1" type="multibandcolor" blueBand="3" alphaBand="-1" nodataColor="">
           <rasterTransparency/>
           <minMaxOrigin>
             <limits>MinMax</limits>
@@ -1134,14 +1156,14 @@
             <algorithm>NoEnhancement</algorithm>
           </blueContrastEnhancement>
         </rasterrenderer>
-        <brightnesscontrast gamma="1" contrast="0" brightness="0"/>
-        <huesaturation invertColors="0" colorizeRed="255" colorizeOn="0" grayscaleMode="0" saturation="0" colorizeBlue="128" colorizeStrength="100" colorizeGreen="128"/>
-        <rasterresampler zoomedInResampler="cubic" zoomedOutResampler="cubic" maxOversampling="10"/>
+        <brightnesscontrast contrast="0" gamma="1" brightness="0"/>
+        <huesaturation grayscaleMode="0" colorizeOn="0" colorizeBlue="128" invertColors="0" colorizeStrength="100" colorizeGreen="128" colorizeRed="255" saturation="0"/>
+        <rasterresampler zoomedOutResampler="cubic" maxOversampling="10" zoomedInResampler="cubic"/>
         <resamplingStage>resamplingFilter</resamplingStage>
       </pipe>
       <blendMode>0</blendMode>
     </maplayer>
-    <maplayer legendPlaceholderImage="" refreshOnNotifyEnabled="0" minScale="1e+08" styleCategories="AllStyleCategories" autoRefreshMode="Disabled" type="raster" hasScaleBasedVisibilityFlag="0" refreshOnNotifyMessage="" maxScale="0" autoRefreshTime="0">
+    <maplayer hasScaleBasedVisibilityFlag="0" refreshOnNotifyEnabled="0" maxScale="0" type="raster" autoRefreshMode="Disabled" styleCategories="AllStyleCategories" autoRefreshTime="0" legendPlaceholderImage="" refreshOnNotifyMessage="" minScale="1e+08">
       <extent>
         <xmin>499980</xmin>
         <ymin>2590200</ymin>
@@ -1204,7 +1226,7 @@
           </spatialrefsys>
         </crs>
         <extent>
-          <spatial miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
+          <spatial maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
           <temporal>
             <period>
               <start></start>
@@ -1215,9 +1237,9 @@
       </resourceMetadata>
       <provider>gdal</provider>
       <noData>
-        <noDataList bandNo="1" useSrcNoData="1"/>
-        <noDataList bandNo="2" useSrcNoData="1"/>
-        <noDataList bandNo="3" useSrcNoData="1"/>
+        <noDataList useSrcNoData="1" bandNo="1"/>
+        <noDataList useSrcNoData="1" bandNo="2"/>
+        <noDataList useSrcNoData="1" bandNo="3"/>
       </noData>
       <map-layer-style-manager current="default">
         <map-layer-style name="default"/>
@@ -1228,13 +1250,13 @@
         <Searchable>1</Searchable>
         <Private>0</Private>
       </flags>
-      <temporal mode="0" fetchMode="0" bandNumber="1" enabled="0">
+      <temporal bandNumber="1" mode="0" fetchMode="0" enabled="0">
         <fixedRange>
           <start></start>
           <end></end>
         </fixedRange>
       </temporal>
-      <elevation mode="RepresentsElevationSurface" zscale="1" zoffset="0" band="1" symbology="Line" enabled="0">
+      <elevation symbology="Line" zoffset="0" mode="RepresentsElevationSurface" enabled="0" zscale="1" band="1">
         <data-defined-properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -1243,7 +1265,7 @@
           </Option>
         </data-defined-properties>
         <profileLineSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="line" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="line" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -1251,7 +1273,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{b05b0e53-8171-486f-82b1-ce597b7b155f}" pass="0" class="SimpleLine" locked="0" enabled="1">
+            <layer id="{b05b0e53-8171-486f-82b1-ce597b7b155f}" enabled="1" class="SimpleLine" pass="0" locked="0">
               <Option type="Map">
                 <Option name="align_dash_pattern" type="QString" value="0"/>
                 <Option name="capstyle" type="QString" value="square"/>
@@ -1292,7 +1314,7 @@
           </symbol>
         </profileLineSymbol>
         <profileFillSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -1300,7 +1322,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{51b61107-290d-419a-a2e2-292eaeffc3fa}" pass="0" class="SimpleFill" locked="0" enabled="1">
+            <layer id="{51b61107-290d-419a-a2e2-292eaeffc3fa}" enabled="1" class="SimpleFill" pass="0" locked="0">
               <Option type="Map">
                 <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
                 <Option name="color" type="QString" value="213,180,60,255,rgb:0.8352941,0.7058824,0.2352941,1"/>
@@ -1343,9 +1365,9 @@
       </pipe-data-defined-properties>
       <pipe>
         <provider>
-          <resampling zoomedOutResamplingMethod="cubic" zoomedInResamplingMethod="cubic" maxOversampling="10" enabled="false"/>
+          <resampling enabled="false" maxOversampling="10" zoomedInResamplingMethod="cubic" zoomedOutResamplingMethod="cubic"/>
         </provider>
-        <rasterrenderer type="multibandcolor" nodataColor="" redBand="1" opacity="1" greenBand="2" blueBand="3" alphaBand="-1">
+        <rasterrenderer greenBand="2" opacity="1" redBand="1" type="multibandcolor" blueBand="3" alphaBand="-1" nodataColor="">
           <rasterTransparency/>
           <minMaxOrigin>
             <limits>MinMax</limits>
@@ -1371,14 +1393,14 @@
             <algorithm>NoEnhancement</algorithm>
           </blueContrastEnhancement>
         </rasterrenderer>
-        <brightnesscontrast gamma="1" contrast="0" brightness="0"/>
-        <huesaturation invertColors="0" colorizeRed="255" colorizeOn="0" grayscaleMode="0" saturation="0" colorizeBlue="128" colorizeStrength="100" colorizeGreen="128"/>
-        <rasterresampler zoomedInResampler="cubic" zoomedOutResampler="cubic" maxOversampling="10"/>
+        <brightnesscontrast contrast="0" gamma="1" brightness="0"/>
+        <huesaturation grayscaleMode="0" colorizeOn="0" colorizeBlue="128" invertColors="0" colorizeStrength="100" colorizeGreen="128" colorizeRed="255" saturation="0"/>
+        <rasterresampler zoomedOutResampler="cubic" maxOversampling="10" zoomedInResampler="cubic"/>
         <resamplingStage>resamplingFilter</resamplingStage>
       </pipe>
       <blendMode>0</blendMode>
     </maplayer>
-    <maplayer legendPlaceholderImage="" refreshOnNotifyEnabled="0" minScale="1e+08" styleCategories="AllStyleCategories" autoRefreshMode="Disabled" type="raster" hasScaleBasedVisibilityFlag="0" refreshOnNotifyMessage="" maxScale="0" autoRefreshTime="0">
+    <maplayer hasScaleBasedVisibilityFlag="0" refreshOnNotifyEnabled="0" maxScale="0" type="raster" autoRefreshMode="Disabled" styleCategories="AllStyleCategories" autoRefreshTime="0" legendPlaceholderImage="" refreshOnNotifyMessage="" minScale="1e+08">
       <extent>
         <xmin>499980</xmin>
         <ymin>2590200</ymin>
@@ -1441,7 +1463,7 @@
           </spatialrefsys>
         </crs>
         <extent>
-          <spatial miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
+          <spatial maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
           <temporal>
             <period>
               <start></start>
@@ -1452,9 +1474,9 @@
       </resourceMetadata>
       <provider>gdal</provider>
       <noData>
-        <noDataList bandNo="1" useSrcNoData="1"/>
-        <noDataList bandNo="2" useSrcNoData="1"/>
-        <noDataList bandNo="3" useSrcNoData="1"/>
+        <noDataList useSrcNoData="1" bandNo="1"/>
+        <noDataList useSrcNoData="1" bandNo="2"/>
+        <noDataList useSrcNoData="1" bandNo="3"/>
       </noData>
       <map-layer-style-manager current="default">
         <map-layer-style name="default"/>
@@ -1465,13 +1487,13 @@
         <Searchable>1</Searchable>
         <Private>0</Private>
       </flags>
-      <temporal mode="0" fetchMode="0" bandNumber="1" enabled="0">
+      <temporal bandNumber="1" mode="0" fetchMode="0" enabled="0">
         <fixedRange>
           <start></start>
           <end></end>
         </fixedRange>
       </temporal>
-      <elevation mode="RepresentsElevationSurface" zscale="1" zoffset="0" band="1" symbology="Line" enabled="0">
+      <elevation symbology="Line" zoffset="0" mode="RepresentsElevationSurface" enabled="0" zscale="1" band="1">
         <data-defined-properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -1480,7 +1502,7 @@
           </Option>
         </data-defined-properties>
         <profileLineSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="line" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="line" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -1488,7 +1510,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{2a30c70a-dd39-470f-b20d-822e0d5b09af}" pass="0" class="SimpleLine" locked="0" enabled="1">
+            <layer id="{2a30c70a-dd39-470f-b20d-822e0d5b09af}" enabled="1" class="SimpleLine" pass="0" locked="0">
               <Option type="Map">
                 <Option name="align_dash_pattern" type="QString" value="0"/>
                 <Option name="capstyle" type="QString" value="square"/>
@@ -1529,7 +1551,7 @@
           </symbol>
         </profileLineSymbol>
         <profileFillSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -1537,7 +1559,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{5741c581-9fec-4f99-a275-87d0f5ae54e5}" pass="0" class="SimpleFill" locked="0" enabled="1">
+            <layer id="{5741c581-9fec-4f99-a275-87d0f5ae54e5}" enabled="1" class="SimpleFill" pass="0" locked="0">
               <Option type="Map">
                 <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
                 <Option name="color" type="QString" value="232,113,141,255,rgb:0.9098039,0.4431373,0.5529412,1"/>
@@ -1580,9 +1602,9 @@
       </pipe-data-defined-properties>
       <pipe>
         <provider>
-          <resampling zoomedOutResamplingMethod="cubic" zoomedInResamplingMethod="cubic" maxOversampling="10" enabled="false"/>
+          <resampling enabled="false" maxOversampling="10" zoomedInResamplingMethod="cubic" zoomedOutResamplingMethod="cubic"/>
         </provider>
-        <rasterrenderer type="multibandcolor" nodataColor="" redBand="1" opacity="1" greenBand="2" blueBand="3" alphaBand="-1">
+        <rasterrenderer greenBand="2" opacity="1" redBand="1" type="multibandcolor" blueBand="3" alphaBand="-1" nodataColor="">
           <rasterTransparency/>
           <minMaxOrigin>
             <limits>MinMax</limits>
@@ -1608,14 +1630,14 @@
             <algorithm>NoEnhancement</algorithm>
           </blueContrastEnhancement>
         </rasterrenderer>
-        <brightnesscontrast gamma="1" contrast="0" brightness="0"/>
-        <huesaturation invertColors="0" colorizeRed="255" colorizeOn="0" grayscaleMode="0" saturation="0" colorizeBlue="128" colorizeStrength="100" colorizeGreen="128"/>
-        <rasterresampler zoomedInResampler="cubic" zoomedOutResampler="cubic" maxOversampling="10"/>
+        <brightnesscontrast contrast="0" gamma="1" brightness="0"/>
+        <huesaturation grayscaleMode="0" colorizeOn="0" colorizeBlue="128" invertColors="0" colorizeStrength="100" colorizeGreen="128" colorizeRed="255" saturation="0"/>
+        <rasterresampler zoomedOutResampler="cubic" maxOversampling="10" zoomedInResampler="cubic"/>
         <resamplingStage>resamplingFilter</resamplingStage>
       </pipe>
       <blendMode>0</blendMode>
     </maplayer>
-    <maplayer legendPlaceholderImage="" refreshOnNotifyEnabled="0" minScale="1e+08" styleCategories="AllStyleCategories" autoRefreshMode="Disabled" type="raster" hasScaleBasedVisibilityFlag="0" refreshOnNotifyMessage="" maxScale="0" autoRefreshTime="0">
+    <maplayer hasScaleBasedVisibilityFlag="0" refreshOnNotifyEnabled="0" maxScale="0" type="raster" autoRefreshMode="Disabled" styleCategories="AllStyleCategories" autoRefreshTime="0" legendPlaceholderImage="" refreshOnNotifyMessage="" minScale="1e+08">
       <extent>
         <xmin>499980</xmin>
         <ymin>2590200</ymin>
@@ -1678,7 +1700,7 @@
           </spatialrefsys>
         </crs>
         <extent>
-          <spatial miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
+          <spatial maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
           <temporal>
             <period>
               <start></start>
@@ -1689,9 +1711,9 @@
       </resourceMetadata>
       <provider>gdal</provider>
       <noData>
-        <noDataList bandNo="1" useSrcNoData="1"/>
-        <noDataList bandNo="2" useSrcNoData="1"/>
-        <noDataList bandNo="3" useSrcNoData="1"/>
+        <noDataList useSrcNoData="1" bandNo="1"/>
+        <noDataList useSrcNoData="1" bandNo="2"/>
+        <noDataList useSrcNoData="1" bandNo="3"/>
       </noData>
       <map-layer-style-manager current="default">
         <map-layer-style name="default"/>
@@ -1702,13 +1724,13 @@
         <Searchable>1</Searchable>
         <Private>0</Private>
       </flags>
-      <temporal mode="0" fetchMode="0" bandNumber="1" enabled="0">
+      <temporal bandNumber="1" mode="0" fetchMode="0" enabled="0">
         <fixedRange>
           <start></start>
           <end></end>
         </fixedRange>
       </temporal>
-      <elevation mode="RepresentsElevationSurface" zscale="1" zoffset="0" band="1" symbology="Line" enabled="0">
+      <elevation symbology="Line" zoffset="0" mode="RepresentsElevationSurface" enabled="0" zscale="1" band="1">
         <data-defined-properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -1717,7 +1739,7 @@
           </Option>
         </data-defined-properties>
         <profileLineSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="line" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="line" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -1725,7 +1747,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{2f69e6c8-592b-470a-a59b-b5624412340e}" pass="0" class="SimpleLine" locked="0" enabled="1">
+            <layer id="{2f69e6c8-592b-470a-a59b-b5624412340e}" enabled="1" class="SimpleLine" pass="0" locked="0">
               <Option type="Map">
                 <Option name="align_dash_pattern" type="QString" value="0"/>
                 <Option name="capstyle" type="QString" value="square"/>
@@ -1766,7 +1788,7 @@
           </symbol>
         </profileLineSymbol>
         <profileFillSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -1774,7 +1796,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{4a12c24f-f230-4f95-8e08-d2a4fedce952}" pass="0" class="SimpleFill" locked="0" enabled="1">
+            <layer id="{4a12c24f-f230-4f95-8e08-d2a4fedce952}" enabled="1" class="SimpleFill" pass="0" locked="0">
               <Option type="Map">
                 <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
                 <Option name="color" type="QString" value="190,178,151,255,rgb:0.745098,0.6980392,0.5921569,1"/>
@@ -1817,9 +1839,9 @@
       </pipe-data-defined-properties>
       <pipe>
         <provider>
-          <resampling zoomedOutResamplingMethod="cubic" zoomedInResamplingMethod="cubic" maxOversampling="20" enabled="false"/>
+          <resampling enabled="false" maxOversampling="20" zoomedInResamplingMethod="cubic" zoomedOutResamplingMethod="cubic"/>
         </provider>
-        <rasterrenderer type="multibandcolor" nodataColor="" redBand="1" opacity="1" greenBand="2" blueBand="3" alphaBand="-1">
+        <rasterrenderer greenBand="2" opacity="1" redBand="1" type="multibandcolor" blueBand="3" alphaBand="-1" nodataColor="">
           <rasterTransparency/>
           <minMaxOrigin>
             <limits>MinMax</limits>
@@ -1845,14 +1867,14 @@
             <algorithm>NoEnhancement</algorithm>
           </blueContrastEnhancement>
         </rasterrenderer>
-        <brightnesscontrast gamma="1" contrast="0" brightness="0"/>
-        <huesaturation invertColors="0" colorizeRed="255" colorizeOn="0" grayscaleMode="0" saturation="0" colorizeBlue="128" colorizeStrength="100" colorizeGreen="128"/>
-        <rasterresampler zoomedInResampler="cubic" zoomedOutResampler="cubic" maxOversampling="20"/>
+        <brightnesscontrast contrast="0" gamma="1" brightness="0"/>
+        <huesaturation grayscaleMode="0" colorizeOn="0" colorizeBlue="128" invertColors="0" colorizeStrength="100" colorizeGreen="128" colorizeRed="255" saturation="0"/>
+        <rasterresampler zoomedOutResampler="cubic" maxOversampling="20" zoomedInResampler="cubic"/>
         <resamplingStage>resamplingFilter</resamplingStage>
       </pipe>
       <blendMode>0</blendMode>
     </maplayer>
-    <maplayer legendPlaceholderImage="" refreshOnNotifyEnabled="0" minScale="1e+08" styleCategories="AllStyleCategories" autoRefreshMode="Disabled" type="raster" hasScaleBasedVisibilityFlag="0" refreshOnNotifyMessage="" maxScale="0" autoRefreshTime="0">
+    <maplayer hasScaleBasedVisibilityFlag="0" refreshOnNotifyEnabled="0" maxScale="0" type="raster" autoRefreshMode="Disabled" styleCategories="AllStyleCategories" autoRefreshTime="0" legendPlaceholderImage="" refreshOnNotifyMessage="" minScale="1e+08">
       <extent>
         <xmin>499980</xmin>
         <ymin>2590200</ymin>
@@ -1915,7 +1937,7 @@
           </spatialrefsys>
         </crs>
         <extent>
-          <spatial miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
+          <spatial maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
           <temporal>
             <period>
               <start></start>
@@ -1926,9 +1948,9 @@
       </resourceMetadata>
       <provider>gdal</provider>
       <noData>
-        <noDataList bandNo="1" useSrcNoData="1"/>
-        <noDataList bandNo="2" useSrcNoData="1"/>
-        <noDataList bandNo="3" useSrcNoData="1"/>
+        <noDataList useSrcNoData="1" bandNo="1"/>
+        <noDataList useSrcNoData="1" bandNo="2"/>
+        <noDataList useSrcNoData="1" bandNo="3"/>
       </noData>
       <map-layer-style-manager current="default">
         <map-layer-style name="default"/>
@@ -1939,13 +1961,13 @@
         <Searchable>1</Searchable>
         <Private>0</Private>
       </flags>
-      <temporal mode="0" fetchMode="0" bandNumber="1" enabled="0">
+      <temporal bandNumber="1" mode="0" fetchMode="0" enabled="0">
         <fixedRange>
           <start></start>
           <end></end>
         </fixedRange>
       </temporal>
-      <elevation mode="RepresentsElevationSurface" zscale="1" zoffset="0" band="1" symbology="Line" enabled="0">
+      <elevation symbology="Line" zoffset="0" mode="RepresentsElevationSurface" enabled="0" zscale="1" band="1">
         <data-defined-properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -1954,7 +1976,7 @@
           </Option>
         </data-defined-properties>
         <profileLineSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="line" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="line" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -1962,7 +1984,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{31415178-757c-4f6b-808d-baffa9f50f39}" pass="0" class="SimpleLine" locked="0" enabled="1">
+            <layer id="{31415178-757c-4f6b-808d-baffa9f50f39}" enabled="1" class="SimpleLine" pass="0" locked="0">
               <Option type="Map">
                 <Option name="align_dash_pattern" type="QString" value="0"/>
                 <Option name="capstyle" type="QString" value="square"/>
@@ -2003,7 +2025,7 @@
           </symbol>
         </profileLineSymbol>
         <profileFillSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -2011,7 +2033,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{bca06285-9ead-4eba-a513-d5549a60f2a5}" pass="0" class="SimpleFill" locked="0" enabled="1">
+            <layer id="{bca06285-9ead-4eba-a513-d5549a60f2a5}" enabled="1" class="SimpleFill" pass="0" locked="0">
               <Option type="Map">
                 <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
                 <Option name="color" type="QString" value="196,60,57,255,rgb:0.7686275,0.2352941,0.2235294,1"/>
@@ -2054,9 +2076,9 @@
       </pipe-data-defined-properties>
       <pipe>
         <provider>
-          <resampling zoomedOutResamplingMethod="cubic" zoomedInResamplingMethod="cubic" maxOversampling="20" enabled="false"/>
+          <resampling enabled="false" maxOversampling="20" zoomedInResamplingMethod="cubic" zoomedOutResamplingMethod="cubic"/>
         </provider>
-        <rasterrenderer type="multibandcolor" nodataColor="" redBand="1" opacity="1" greenBand="2" blueBand="3" alphaBand="-1">
+        <rasterrenderer greenBand="2" opacity="1" redBand="1" type="multibandcolor" blueBand="3" alphaBand="-1" nodataColor="">
           <rasterTransparency/>
           <minMaxOrigin>
             <limits>MinMax</limits>
@@ -2082,14 +2104,488 @@
             <algorithm>NoEnhancement</algorithm>
           </blueContrastEnhancement>
         </rasterrenderer>
-        <brightnesscontrast gamma="1" contrast="0" brightness="0"/>
-        <huesaturation invertColors="0" colorizeRed="255" colorizeOn="0" grayscaleMode="0" saturation="0" colorizeBlue="128" colorizeStrength="100" colorizeGreen="128"/>
-        <rasterresampler zoomedInResampler="cubic" zoomedOutResampler="cubic" maxOversampling="20"/>
+        <brightnesscontrast contrast="0" gamma="1" brightness="0"/>
+        <huesaturation grayscaleMode="0" colorizeOn="0" colorizeBlue="128" invertColors="0" colorizeStrength="100" colorizeGreen="128" colorizeRed="255" saturation="0"/>
+        <rasterresampler zoomedOutResampler="cubic" maxOversampling="20" zoomedInResampler="cubic"/>
         <resamplingStage>resamplingFilter</resamplingStage>
       </pipe>
       <blendMode>0</blendMode>
     </maplayer>
-    <maplayer legendPlaceholderImage="" refreshOnNotifyEnabled="0" minScale="1e+08" styleCategories="AllStyleCategories" autoRefreshMode="Disabled" type="raster" hasScaleBasedVisibilityFlag="0" refreshOnNotifyMessage="" maxScale="0" autoRefreshTime="0">
+    <maplayer hasScaleBasedVisibilityFlag="0" refreshOnNotifyEnabled="0" maxScale="0" type="raster" autoRefreshMode="Disabled" styleCategories="AllStyleCategories" autoRefreshTime="0" legendPlaceholderImage="" refreshOnNotifyMessage="" minScale="1e+08">
+      <extent>
+        <xmin>499980</xmin>
+        <ymin>2590200</ymin>
+        <xmax>609780</xmax>
+        <ymax>2700000</ymax>
+      </extent>
+      <wgs84extent>
+        <xmin>86.99980272924680946</xmin>
+        <ymin>23.41797633627620101</ymin>
+        <xmax>88.0827434066394801</xmax>
+        <ymax>24.41342790709536459</ymax>
+      </wgs84extent>
+      <id>S2__2026_11_24___1_6__cloud____TCI_220a03de_f0b8_484a_bbe2_ad2ab8770907</id>
+      <datasource>/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/11/S2C_45QWG_20261124_0_L2A/TCI.tif</datasource>
+      <layername>S2 [2026-11-24] (1.6% cloud) - TCI</layername>
+      <srs>
+        <spatialrefsys nativeFormat="Wkt">
+          <wkt>PROJCRS["WGS 84 / UTM zone 45N",BASEGEOGCRS["WGS 84",ENSEMBLE["World Geodetic System 1984 ensemble",MEMBER["World Geodetic System 1984 (Transit)"],MEMBER["World Geodetic System 1984 (G730)"],MEMBER["World Geodetic System 1984 (G873)"],MEMBER["World Geodetic System 1984 (G1150)"],MEMBER["World Geodetic System 1984 (G1674)"],MEMBER["World Geodetic System 1984 (G1762)"],MEMBER["World Geodetic System 1984 (G2139)"],MEMBER["World Geodetic System 1984 (G2296)"],ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]],ENSEMBLEACCURACY[2.0]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]],CONVERSION["UTM zone 45N",METHOD["Transverse Mercator",ID["EPSG",9807]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",87,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["Scale factor at natural origin",0.9996,SCALEUNIT["unity",1],ID["EPSG",8805]],PARAMETER["False easting",500000,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["(E)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["(N)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["Navigation and medium accuracy spatial referencing."],AREA["Between 84°E and 90°E, northern hemisphere between equator and 84°N, onshore and offshore. Bangladesh. Bhutan. China. India. Kazakhstan. Mongolia. Nepal. Russian Federation."],BBOX[0,84,84,90]],ID["EPSG",32645]]</wkt>
+          <proj4>+proj=utm +zone=45 +datum=WGS84 +units=m +no_defs</proj4>
+          <srsid>3129</srsid>
+          <srid>32645</srid>
+          <authid>EPSG:32645</authid>
+          <description>WGS 84 / UTM zone 45N</description>
+          <projectionacronym>utm</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <resourceMetadata>
+        <identifier></identifier>
+        <parentidentifier></parentidentifier>
+        <language></language>
+        <type>dataset</type>
+        <title></title>
+        <abstract></abstract>
+        <contact>
+          <name></name>
+          <organization></organization>
+          <position></position>
+          <voice></voice>
+          <fax></fax>
+          <email></email>
+          <role></role>
+        </contact>
+        <links/>
+        <dates/>
+        <fees></fees>
+        <encoding></encoding>
+        <crs>
+          <spatialrefsys nativeFormat="Wkt">
+            <wkt>PROJCRS["WGS 84 / UTM zone 45N",BASEGEOGCRS["WGS 84",ENSEMBLE["World Geodetic System 1984 ensemble",MEMBER["World Geodetic System 1984 (Transit)"],MEMBER["World Geodetic System 1984 (G730)"],MEMBER["World Geodetic System 1984 (G873)"],MEMBER["World Geodetic System 1984 (G1150)"],MEMBER["World Geodetic System 1984 (G1674)"],MEMBER["World Geodetic System 1984 (G1762)"],MEMBER["World Geodetic System 1984 (G2139)"],MEMBER["World Geodetic System 1984 (G2296)"],ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]],ENSEMBLEACCURACY[2.0]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]],CONVERSION["UTM zone 45N",METHOD["Transverse Mercator",ID["EPSG",9807]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",87,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["Scale factor at natural origin",0.9996,SCALEUNIT["unity",1],ID["EPSG",8805]],PARAMETER["False easting",500000,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["(E)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["(N)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["Navigation and medium accuracy spatial referencing."],AREA["Between 84°E and 90°E, northern hemisphere between equator and 84°N, onshore and offshore. Bangladesh. Bhutan. China. India. Kazakhstan. Mongolia. Nepal. Russian Federation."],BBOX[0,84,84,90]],ID["EPSG",32645]]</wkt>
+            <proj4>+proj=utm +zone=45 +datum=WGS84 +units=m +no_defs</proj4>
+            <srsid>3129</srsid>
+            <srid>32645</srid>
+            <authid>EPSG:32645</authid>
+            <description>WGS 84 / UTM zone 45N</description>
+            <projectionacronym>utm</projectionacronym>
+            <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+            <geographicflag>false</geographicflag>
+          </spatialrefsys>
+        </crs>
+        <extent>
+          <spatial maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
+          <temporal>
+            <period>
+              <start></start>
+              <end></end>
+            </period>
+          </temporal>
+        </extent>
+      </resourceMetadata>
+      <provider>gdal</provider>
+      <noData>
+        <noDataList useSrcNoData="1" bandNo="1"/>
+        <noDataList useSrcNoData="1" bandNo="2"/>
+        <noDataList useSrcNoData="1" bandNo="3"/>
+      </noData>
+      <map-layer-style-manager current="default">
+        <map-layer-style name="default"/>
+      </map-layer-style-manager>
+      <flags>
+        <Identifiable>1</Identifiable>
+        <Removable>1</Removable>
+        <Searchable>1</Searchable>
+        <Private>0</Private>
+      </flags>
+      <temporal bandNumber="1" mode="0" fetchMode="0" enabled="0">
+        <fixedRange>
+          <start></start>
+          <end></end>
+        </fixedRange>
+      </temporal>
+      <elevation symbology="Line" zoffset="0" mode="RepresentsElevationSurface" enabled="0" zscale="1" band="1">
+        <data-defined-properties>
+          <Option type="Map">
+            <Option name="name" type="QString" value=""/>
+            <Option name="properties"/>
+            <Option name="type" type="QString" value="collection"/>
+          </Option>
+        </data-defined-properties>
+        <profileLineSymbol>
+          <symbol name="" alpha="1" force_rhr="0" type="line" frame_rate="10" is_animated="0" clip_to_extent="1">
+            <data_defined_properties>
+              <Option type="Map">
+                <Option name="name" type="QString" value=""/>
+                <Option name="properties"/>
+                <Option name="type" type="QString" value="collection"/>
+              </Option>
+            </data_defined_properties>
+            <layer id="{5da93338-55af-49a9-8aa8-812cb1a56130}" enabled="1" class="SimpleLine" pass="0" locked="0">
+              <Option type="Map">
+                <Option name="align_dash_pattern" type="QString" value="0"/>
+                <Option name="capstyle" type="QString" value="square"/>
+                <Option name="customdash" type="QString" value="5;2"/>
+                <Option name="customdash_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="customdash_unit" type="QString" value="MM"/>
+                <Option name="dash_pattern_offset" type="QString" value="0"/>
+                <Option name="dash_pattern_offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="dash_pattern_offset_unit" type="QString" value="MM"/>
+                <Option name="draw_inside_polygon" type="QString" value="0"/>
+                <Option name="joinstyle" type="QString" value="bevel"/>
+                <Option name="line_color" type="QString" value="141,90,153,255,rgb:0.5529412,0.3529412,0.6,1"/>
+                <Option name="line_style" type="QString" value="solid"/>
+                <Option name="line_width" type="QString" value="0.6"/>
+                <Option name="line_width_unit" type="QString" value="MM"/>
+                <Option name="offset" type="QString" value="0"/>
+                <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="offset_unit" type="QString" value="MM"/>
+                <Option name="ring_filter" type="QString" value="0"/>
+                <Option name="trim_distance_end" type="QString" value="0"/>
+                <Option name="trim_distance_end_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="trim_distance_end_unit" type="QString" value="MM"/>
+                <Option name="trim_distance_start" type="QString" value="0"/>
+                <Option name="trim_distance_start_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="trim_distance_start_unit" type="QString" value="MM"/>
+                <Option name="tweak_dash_pattern_on_corners" type="QString" value="0"/>
+                <Option name="use_custom_dash" type="QString" value="0"/>
+                <Option name="width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+              </Option>
+              <data_defined_properties>
+                <Option type="Map">
+                  <Option name="name" type="QString" value=""/>
+                  <Option name="properties"/>
+                  <Option name="type" type="QString" value="collection"/>
+                </Option>
+              </data_defined_properties>
+            </layer>
+          </symbol>
+        </profileLineSymbol>
+        <profileFillSymbol>
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
+            <data_defined_properties>
+              <Option type="Map">
+                <Option name="name" type="QString" value=""/>
+                <Option name="properties"/>
+                <Option name="type" type="QString" value="collection"/>
+              </Option>
+            </data_defined_properties>
+            <layer id="{dfea7169-bcf3-4376-a713-cb3a9aced442}" enabled="1" class="SimpleFill" pass="0" locked="0">
+              <Option type="Map">
+                <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="color" type="QString" value="141,90,153,255,rgb:0.5529412,0.3529412,0.6,1"/>
+                <Option name="joinstyle" type="QString" value="bevel"/>
+                <Option name="offset" type="QString" value="0,0"/>
+                <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="offset_unit" type="QString" value="MM"/>
+                <Option name="outline_color" type="QString" value="35,35,35,255,rgb:0.1372549,0.1372549,0.1372549,1"/>
+                <Option name="outline_style" type="QString" value="no"/>
+                <Option name="outline_width" type="QString" value="0.26"/>
+                <Option name="outline_width_unit" type="QString" value="MM"/>
+                <Option name="style" type="QString" value="solid"/>
+              </Option>
+              <data_defined_properties>
+                <Option type="Map">
+                  <Option name="name" type="QString" value=""/>
+                  <Option name="properties"/>
+                  <Option name="type" type="QString" value="collection"/>
+                </Option>
+              </data_defined_properties>
+            </layer>
+          </symbol>
+        </profileFillSymbol>
+      </elevation>
+      <customproperties>
+        <Option type="Map">
+          <Option name="WMSBackgroundLayer" type="bool" value="false"/>
+          <Option name="WMSPublishDataSourceUrl" type="bool" value="false"/>
+          <Option name="embeddedWidgets/count" type="int" value="0"/>
+          <Option name="identify/format" type="QString" value="Value"/>
+        </Option>
+      </customproperties>
+      <mapTip enabled="1"></mapTip>
+      <pipe-data-defined-properties>
+        <Option type="Map">
+          <Option name="name" type="QString" value=""/>
+          <Option name="properties"/>
+          <Option name="type" type="QString" value="collection"/>
+        </Option>
+      </pipe-data-defined-properties>
+      <pipe>
+        <provider>
+          <resampling enabled="false" maxOversampling="20" zoomedInResamplingMethod="cubic" zoomedOutResamplingMethod="cubic"/>
+        </provider>
+        <rasterrenderer greenBand="2" opacity="1" redBand="1" type="multibandcolor" blueBand="3" alphaBand="-1" nodataColor="">
+          <rasterTransparency/>
+          <minMaxOrigin>
+            <limits>MinMax</limits>
+            <extent>WholeRaster</extent>
+            <statAccuracy>Estimated</statAccuracy>
+            <cumulativeCutLower>0.02</cumulativeCutLower>
+            <cumulativeCutUpper>0.98</cumulativeCutUpper>
+            <stdDevFactor>2</stdDevFactor>
+          </minMaxOrigin>
+          <redContrastEnhancement>
+            <minValue>2</minValue>
+            <maxValue>255</maxValue>
+            <algorithm>NoEnhancement</algorithm>
+          </redContrastEnhancement>
+          <greenContrastEnhancement>
+            <minValue>1</minValue>
+            <maxValue>255</maxValue>
+            <algorithm>NoEnhancement</algorithm>
+          </greenContrastEnhancement>
+          <blueContrastEnhancement>
+            <minValue>1</minValue>
+            <maxValue>255</maxValue>
+            <algorithm>NoEnhancement</algorithm>
+          </blueContrastEnhancement>
+        </rasterrenderer>
+        <brightnesscontrast contrast="0" gamma="1" brightness="0"/>
+        <huesaturation grayscaleMode="0" colorizeOn="0" colorizeBlue="128" invertColors="0" colorizeStrength="100" colorizeGreen="128" colorizeRed="255" saturation="0"/>
+        <rasterresampler zoomedOutResampler="cubic" maxOversampling="20" zoomedInResampler="cubic"/>
+        <resamplingStage>resamplingFilter</resamplingStage>
+      </pipe>
+      <blendMode>0</blendMode>
+    </maplayer>
+    <maplayer hasScaleBasedVisibilityFlag="0" refreshOnNotifyEnabled="0" maxScale="0" type="raster" autoRefreshMode="Disabled" styleCategories="AllStyleCategories" autoRefreshTime="0" legendPlaceholderImage="" refreshOnNotifyMessage="" minScale="1e+08">
+      <extent>
+        <xmin>499980</xmin>
+        <ymin>2590200</ymin>
+        <xmax>609780</xmax>
+        <ymax>2700000</ymax>
+      </extent>
+      <wgs84extent>
+        <xmin>86.99980272924680946</xmin>
+        <ymin>23.41797633627620101</ymin>
+        <xmax>88.0827434066394801</xmax>
+        <ymax>24.41342790709536459</ymax>
+      </wgs84extent>
+      <id>S2__2026_11_26___0_0__cloud___Cleanest______TCI_fff885dd_1247_4ff8_bc4c_fe3bc4aff9f6</id>
+      <datasource>/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/45/Q/WG/2026/11/S2A_45QWG_20261126_0_L2A/TCI.tif</datasource>
+      <layername>S2 [2026-11-26] (0.0% cloud) [Cleanest ⭐] - TCI</layername>
+      <srs>
+        <spatialrefsys nativeFormat="Wkt">
+          <wkt>PROJCRS["WGS 84 / UTM zone 45N",BASEGEOGCRS["WGS 84",ENSEMBLE["World Geodetic System 1984 ensemble",MEMBER["World Geodetic System 1984 (Transit)"],MEMBER["World Geodetic System 1984 (G730)"],MEMBER["World Geodetic System 1984 (G873)"],MEMBER["World Geodetic System 1984 (G1150)"],MEMBER["World Geodetic System 1984 (G1674)"],MEMBER["World Geodetic System 1984 (G1762)"],MEMBER["World Geodetic System 1984 (G2139)"],MEMBER["World Geodetic System 1984 (G2296)"],ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]],ENSEMBLEACCURACY[2.0]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]],CONVERSION["UTM zone 45N",METHOD["Transverse Mercator",ID["EPSG",9807]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",87,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["Scale factor at natural origin",0.9996,SCALEUNIT["unity",1],ID["EPSG",8805]],PARAMETER["False easting",500000,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["(E)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["(N)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["Navigation and medium accuracy spatial referencing."],AREA["Between 84°E and 90°E, northern hemisphere between equator and 84°N, onshore and offshore. Bangladesh. Bhutan. China. India. Kazakhstan. Mongolia. Nepal. Russian Federation."],BBOX[0,84,84,90]],ID["EPSG",32645]]</wkt>
+          <proj4>+proj=utm +zone=45 +datum=WGS84 +units=m +no_defs</proj4>
+          <srsid>3129</srsid>
+          <srid>32645</srid>
+          <authid>EPSG:32645</authid>
+          <description>WGS 84 / UTM zone 45N</description>
+          <projectionacronym>utm</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <resourceMetadata>
+        <identifier></identifier>
+        <parentidentifier></parentidentifier>
+        <language></language>
+        <type>dataset</type>
+        <title></title>
+        <abstract></abstract>
+        <contact>
+          <name></name>
+          <organization></organization>
+          <position></position>
+          <voice></voice>
+          <fax></fax>
+          <email></email>
+          <role></role>
+        </contact>
+        <links/>
+        <dates/>
+        <fees></fees>
+        <encoding></encoding>
+        <crs>
+          <spatialrefsys nativeFormat="Wkt">
+            <wkt>PROJCRS["WGS 84 / UTM zone 45N",BASEGEOGCRS["WGS 84",ENSEMBLE["World Geodetic System 1984 ensemble",MEMBER["World Geodetic System 1984 (Transit)"],MEMBER["World Geodetic System 1984 (G730)"],MEMBER["World Geodetic System 1984 (G873)"],MEMBER["World Geodetic System 1984 (G1150)"],MEMBER["World Geodetic System 1984 (G1674)"],MEMBER["World Geodetic System 1984 (G1762)"],MEMBER["World Geodetic System 1984 (G2139)"],MEMBER["World Geodetic System 1984 (G2296)"],ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]],ENSEMBLEACCURACY[2.0]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]],CONVERSION["UTM zone 45N",METHOD["Transverse Mercator",ID["EPSG",9807]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",87,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["Scale factor at natural origin",0.9996,SCALEUNIT["unity",1],ID["EPSG",8805]],PARAMETER["False easting",500000,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["(E)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["(N)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["Navigation and medium accuracy spatial referencing."],AREA["Between 84°E and 90°E, northern hemisphere between equator and 84°N, onshore and offshore. Bangladesh. Bhutan. China. India. Kazakhstan. Mongolia. Nepal. Russian Federation."],BBOX[0,84,84,90]],ID["EPSG",32645]]</wkt>
+            <proj4>+proj=utm +zone=45 +datum=WGS84 +units=m +no_defs</proj4>
+            <srsid>3129</srsid>
+            <srid>32645</srid>
+            <authid>EPSG:32645</authid>
+            <description>WGS 84 / UTM zone 45N</description>
+            <projectionacronym>utm</projectionacronym>
+            <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+            <geographicflag>false</geographicflag>
+          </spatialrefsys>
+        </crs>
+        <extent>
+          <spatial maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" crs="EPSG:32645" miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" minz="0" maxz="0"/>
+          <temporal>
+            <period>
+              <start></start>
+              <end></end>
+            </period>
+          </temporal>
+        </extent>
+      </resourceMetadata>
+      <provider>gdal</provider>
+      <noData>
+        <noDataList useSrcNoData="1" bandNo="1"/>
+        <noDataList useSrcNoData="1" bandNo="2"/>
+        <noDataList useSrcNoData="1" bandNo="3"/>
+      </noData>
+      <map-layer-style-manager current="default">
+        <map-layer-style name="default"/>
+      </map-layer-style-manager>
+      <flags>
+        <Identifiable>1</Identifiable>
+        <Removable>1</Removable>
+        <Searchable>1</Searchable>
+        <Private>0</Private>
+      </flags>
+      <temporal bandNumber="1" mode="0" fetchMode="0" enabled="0">
+        <fixedRange>
+          <start></start>
+          <end></end>
+        </fixedRange>
+      </temporal>
+      <elevation symbology="Line" zoffset="0" mode="RepresentsElevationSurface" enabled="0" zscale="1" band="1">
+        <data-defined-properties>
+          <Option type="Map">
+            <Option name="name" type="QString" value=""/>
+            <Option name="properties"/>
+            <Option name="type" type="QString" value="collection"/>
+          </Option>
+        </data-defined-properties>
+        <profileLineSymbol>
+          <symbol name="" alpha="1" force_rhr="0" type="line" frame_rate="10" is_animated="0" clip_to_extent="1">
+            <data_defined_properties>
+              <Option type="Map">
+                <Option name="name" type="QString" value=""/>
+                <Option name="properties"/>
+                <Option name="type" type="QString" value="collection"/>
+              </Option>
+            </data_defined_properties>
+            <layer id="{fbdc8b59-0b83-43ee-b603-54581339c876}" enabled="1" class="SimpleLine" pass="0" locked="0">
+              <Option type="Map">
+                <Option name="align_dash_pattern" type="QString" value="0"/>
+                <Option name="capstyle" type="QString" value="square"/>
+                <Option name="customdash" type="QString" value="5;2"/>
+                <Option name="customdash_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="customdash_unit" type="QString" value="MM"/>
+                <Option name="dash_pattern_offset" type="QString" value="0"/>
+                <Option name="dash_pattern_offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="dash_pattern_offset_unit" type="QString" value="MM"/>
+                <Option name="draw_inside_polygon" type="QString" value="0"/>
+                <Option name="joinstyle" type="QString" value="bevel"/>
+                <Option name="line_color" type="QString" value="114,155,111,255,rgb:0.4470588,0.6078431,0.4352941,1"/>
+                <Option name="line_style" type="QString" value="solid"/>
+                <Option name="line_width" type="QString" value="0.6"/>
+                <Option name="line_width_unit" type="QString" value="MM"/>
+                <Option name="offset" type="QString" value="0"/>
+                <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="offset_unit" type="QString" value="MM"/>
+                <Option name="ring_filter" type="QString" value="0"/>
+                <Option name="trim_distance_end" type="QString" value="0"/>
+                <Option name="trim_distance_end_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="trim_distance_end_unit" type="QString" value="MM"/>
+                <Option name="trim_distance_start" type="QString" value="0"/>
+                <Option name="trim_distance_start_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="trim_distance_start_unit" type="QString" value="MM"/>
+                <Option name="tweak_dash_pattern_on_corners" type="QString" value="0"/>
+                <Option name="use_custom_dash" type="QString" value="0"/>
+                <Option name="width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+              </Option>
+              <data_defined_properties>
+                <Option type="Map">
+                  <Option name="name" type="QString" value=""/>
+                  <Option name="properties"/>
+                  <Option name="type" type="QString" value="collection"/>
+                </Option>
+              </data_defined_properties>
+            </layer>
+          </symbol>
+        </profileLineSymbol>
+        <profileFillSymbol>
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
+            <data_defined_properties>
+              <Option type="Map">
+                <Option name="name" type="QString" value=""/>
+                <Option name="properties"/>
+                <Option name="type" type="QString" value="collection"/>
+              </Option>
+            </data_defined_properties>
+            <layer id="{e17a4e1f-6f5a-4f75-a4af-accbd1243418}" enabled="1" class="SimpleFill" pass="0" locked="0">
+              <Option type="Map">
+                <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="color" type="QString" value="114,155,111,255,rgb:0.4470588,0.6078431,0.4352941,1"/>
+                <Option name="joinstyle" type="QString" value="bevel"/>
+                <Option name="offset" type="QString" value="0,0"/>
+                <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="offset_unit" type="QString" value="MM"/>
+                <Option name="outline_color" type="QString" value="35,35,35,255,rgb:0.1372549,0.1372549,0.1372549,1"/>
+                <Option name="outline_style" type="QString" value="no"/>
+                <Option name="outline_width" type="QString" value="0.26"/>
+                <Option name="outline_width_unit" type="QString" value="MM"/>
+                <Option name="style" type="QString" value="solid"/>
+              </Option>
+              <data_defined_properties>
+                <Option type="Map">
+                  <Option name="name" type="QString" value=""/>
+                  <Option name="properties"/>
+                  <Option name="type" type="QString" value="collection"/>
+                </Option>
+              </data_defined_properties>
+            </layer>
+          </symbol>
+        </profileFillSymbol>
+      </elevation>
+      <customproperties>
+        <Option type="Map">
+          <Option name="WMSBackgroundLayer" type="bool" value="false"/>
+          <Option name="WMSPublishDataSourceUrl" type="bool" value="false"/>
+          <Option name="embeddedWidgets/count" type="int" value="0"/>
+          <Option name="identify/format" type="QString" value="Value"/>
+        </Option>
+      </customproperties>
+      <mapTip enabled="1"></mapTip>
+      <pipe-data-defined-properties>
+        <Option type="Map">
+          <Option name="name" type="QString" value=""/>
+          <Option name="properties"/>
+          <Option name="type" type="QString" value="collection"/>
+        </Option>
+      </pipe-data-defined-properties>
+      <pipe>
+        <provider>
+          <resampling enabled="false" maxOversampling="20" zoomedInResamplingMethod="cubic" zoomedOutResamplingMethod="cubic"/>
+        </provider>
+        <rasterrenderer greenBand="2" opacity="1" redBand="1" type="multibandcolor" blueBand="3" alphaBand="-1" nodataColor="">
+          <rasterTransparency/>
+          <minMaxOrigin>
+            <limits>MinMax</limits>
+            <extent>WholeRaster</extent>
+            <statAccuracy>Estimated</statAccuracy>
+            <cumulativeCutLower>0.02</cumulativeCutLower>
+            <cumulativeCutUpper>0.98</cumulativeCutUpper>
+            <stdDevFactor>2</stdDevFactor>
+          </minMaxOrigin>
+          <redContrastEnhancement>
+            <minValue>15</minValue>
+            <maxValue>255</maxValue>
+            <algorithm>NoEnhancement</algorithm>
+          </redContrastEnhancement>
+          <greenContrastEnhancement>
+            <minValue>25</minValue>
+            <maxValue>255</maxValue>
+            <algorithm>NoEnhancement</algorithm>
+          </greenContrastEnhancement>
+          <blueContrastEnhancement>
+            <minValue>3</minValue>
+            <maxValue>218</maxValue>
+            <algorithm>NoEnhancement</algorithm>
+          </blueContrastEnhancement>
+        </rasterrenderer>
+        <brightnesscontrast contrast="0" gamma="1" brightness="0"/>
+        <huesaturation grayscaleMode="0" colorizeOn="0" colorizeBlue="128" invertColors="0" colorizeStrength="100" colorizeGreen="128" colorizeRed="255" saturation="0"/>
+        <rasterresampler zoomedOutResampler="cubic" maxOversampling="20" zoomedInResampler="cubic"/>
+        <resamplingStage>resamplingFilter</resamplingStage>
+      </pipe>
+      <blendMode>0</blendMode>
+    </maplayer>
+    <maplayer hasScaleBasedVisibilityFlag="0" refreshOnNotifyEnabled="0" maxScale="0" type="raster" autoRefreshMode="Disabled" styleCategories="AllStyleCategories" autoRefreshTime="0" legendPlaceholderImage="" refreshOnNotifyMessage="" minScale="1e+08">
       <extent>
         <xmin>-20037508.34278924390673637</xmin>
         <ymin>-20037508.34278924763202667</ymin>
@@ -2146,7 +2642,7 @@
       </resourceMetadata>
       <provider>wms</provider>
       <noData>
-        <noDataList bandNo="1" useSrcNoData="0"/>
+        <noDataList useSrcNoData="0" bandNo="1"/>
       </noData>
       <map-layer-style-manager current="default">
         <map-layer-style name="default"/>
@@ -2157,13 +2653,13 @@
         <Searchable>1</Searchable>
         <Private>0</Private>
       </flags>
-      <temporal mode="0" fetchMode="0" bandNumber="1" enabled="0">
+      <temporal bandNumber="1" mode="0" fetchMode="0" enabled="0">
         <fixedRange>
           <start></start>
           <end></end>
         </fixedRange>
       </temporal>
-      <elevation mode="RepresentsElevationSurface" zscale="1" zoffset="0" band="1" symbology="Line" enabled="0">
+      <elevation symbology="Line" zoffset="0" mode="RepresentsElevationSurface" enabled="0" zscale="1" band="1">
         <data-defined-properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -2172,7 +2668,7 @@
           </Option>
         </data-defined-properties>
         <profileLineSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="line" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="line" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -2180,7 +2676,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{30768204-7c76-4efd-ab90-07ef246a7435}" pass="0" class="SimpleLine" locked="0" enabled="1">
+            <layer id="{30768204-7c76-4efd-ab90-07ef246a7435}" enabled="1" class="SimpleLine" pass="0" locked="0">
               <Option type="Map">
                 <Option name="align_dash_pattern" type="QString" value="0"/>
                 <Option name="capstyle" type="QString" value="square"/>
@@ -2221,7 +2717,7 @@
           </symbol>
         </profileLineSymbol>
         <profileFillSymbol>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -2229,7 +2725,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{f579eef7-9d92-486e-b128-d709fef8ece3}" pass="0" class="SimpleFill" locked="0" enabled="1">
+            <layer id="{f579eef7-9d92-486e-b128-d709fef8ece3}" enabled="1" class="SimpleFill" pass="0" locked="0">
               <Option type="Map">
                 <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
                 <Option name="color" type="QString" value="229,182,54,255,rgb:0.8980392,0.7137255,0.2117647,1"/>
@@ -2269,9 +2765,9 @@
       </pipe-data-defined-properties>
       <pipe>
         <provider>
-          <resampling zoomedOutResamplingMethod="nearestNeighbour" zoomedInResamplingMethod="nearestNeighbour" maxOversampling="2" enabled="false"/>
+          <resampling enabled="false" maxOversampling="2" zoomedInResamplingMethod="nearestNeighbour" zoomedOutResamplingMethod="nearestNeighbour"/>
         </provider>
-        <rasterrenderer type="singlebandcolordata" nodataColor="" opacity="1" alphaBand="-1" band="1">
+        <rasterrenderer opacity="1" type="singlebandcolordata" alphaBand="-1" nodataColor="" band="1">
           <rasterTransparency/>
           <minMaxOrigin>
             <limits>None</limits>
@@ -2282,8 +2778,8 @@
             <stdDevFactor>2</stdDevFactor>
           </minMaxOrigin>
         </rasterrenderer>
-        <brightnesscontrast gamma="1" contrast="0" brightness="0"/>
-        <huesaturation invertColors="0" colorizeRed="255" colorizeOn="0" grayscaleMode="0" saturation="0" colorizeBlue="128" colorizeStrength="100" colorizeGreen="128"/>
+        <brightnesscontrast contrast="0" gamma="1" brightness="0"/>
+        <huesaturation grayscaleMode="0" colorizeOn="0" colorizeBlue="128" invertColors="0" colorizeStrength="100" colorizeGreen="128" colorizeRed="255" saturation="0"/>
         <rasterresampler maxOversampling="2"/>
         <resamplingStage>resamplingFilter</resamplingStage>
       </pipe>
@@ -2300,6 +2796,8 @@
     <layer id="S2__2026_10_25___5_8__cloud____TCI_b2e9390b_ddfa_45cf_babf_dfae1951bfb0"/>
     <layer id="S2__2026_11_06___0_0__cloud___Cleanest______TCI_2378e0fe_73e4_4966_beac_f44ffa53df9e"/>
     <layer id="S2__2026_11_09___1_3__cloud____TCI_1eea63c9_fd45_4d93_816d_bd706ad83607"/>
+    <layer id="S2__2026_11_24___1_6__cloud____TCI_220a03de_f0b8_484a_bbe2_ad2ab8770907"/>
+    <layer id="S2__2026_11_26___0_0__cloud___Cleanest______TCI_fff885dd_1247_4ff8_bc4c_fe3bc4aff9f6"/>
   </layerorder>
   <labelEngineSettings/>
   <properties>
@@ -2376,11 +2874,11 @@
   </projectMetadata>
   <Annotations/>
   <Layouts>
-    <Layout name="partb" worldFileMap="" printResolution="300" units="mm">
-      <Snapper snapToGuides="1" snapToItems="1" snapToGrid="0" tolerance="5"/>
-      <Grid resolution="10" resUnits="mm" offsetY="0" offsetUnits="mm" offsetX="0"/>
+    <Layout name="partb" worldFileMap="" units="mm" printResolution="300">
+      <Snapper snapToGrid="0" tolerance="5" snapToItems="1" snapToGuides="1"/>
+      <Grid resUnits="mm" resolution="10" offsetX="0" offsetUnits="mm" offsetY="0"/>
       <PageCollection>
-        <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+        <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
           <data_defined_properties>
             <Option type="Map">
               <Option name="name" type="QString" value=""/>
@@ -2388,7 +2886,7 @@
               <Option name="type" type="QString" value="collection"/>
             </Option>
           </data_defined_properties>
-          <layer id="{a2ed7f43-aa1c-4268-a83e-0d1dfb740ad0}" pass="0" class="SimpleFill" locked="0" enabled="1">
+          <layer id="{a2ed7f43-aa1c-4268-a83e-0d1dfb740ad0}" enabled="1" class="SimpleFill" pass="0" locked="0">
             <Option type="Map">
               <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
               <Option name="color" type="QString" value="255,255,255,255,rgb:1,1,1,1"/>
@@ -2411,9 +2909,9 @@
             </data_defined_properties>
           </layer>
         </symbol>
-        <LayoutItem excludeFromExports="0" zValue="0" frame="false" uuid="{80e156ad-cae1-40cc-af02-c4f49d3e9796}" type="65638" frameJoinStyle="miter" background="true" visibility="1" positionLock="false" itemRotation="0" position="0,0,mm" templateUuid="{80e156ad-cae1-40cc-af02-c4f49d3e9796}" size="297,210,mm" positionOnPage="0,0,mm" groupUuid="" outlineWidthM="0.3,mm" blendMode="0" id="" opacity="1" referencePoint="0">
-          <FrameColor alpha="255" red="0" green="0" blue="0"/>
-          <BackgroundColor alpha="255" red="255" green="255" blue="255"/>
+        <LayoutItem size="297,210,mm" referencePoint="0" type="65638" positionOnPage="0,0,mm" position="0,0,mm" uuid="{80e156ad-cae1-40cc-af02-c4f49d3e9796}" positionLock="false" id="" templateUuid="{80e156ad-cae1-40cc-af02-c4f49d3e9796}" itemRotation="0" frameJoinStyle="miter" groupUuid="" outlineWidthM="0.3,mm" opacity="1" zValue="0" blendMode="0" frame="false" visibility="1" background="true" excludeFromExports="0">
+          <FrameColor alpha="255" blue="0" green="0" red="0"/>
+          <BackgroundColor alpha="255" blue="255" green="255" red="255"/>
           <LayoutObject>
             <dataDefinedProperties>
               <Option type="Map">
@@ -2426,7 +2924,7 @@
               <Option/>
             </customproperties>
           </LayoutObject>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -2434,7 +2932,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{b309c016-6e14-4264-8f06-12249390ca01}" pass="0" class="SimpleFill" locked="0" enabled="1">
+            <layer id="{b309c016-6e14-4264-8f06-12249390ca01}" enabled="1" class="SimpleFill" pass="0" locked="0">
               <Option type="Map">
                 <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
                 <Option name="color" type="QString" value="255,255,255,255,rgb:1,1,1,1"/>
@@ -2466,13 +2964,13 @@
           <Option name="singleFile" type="bool" value="true"/>
         </Option>
       </customproperties>
-      <Atlas pageNameExpression="" coverageLayer="" sortFeatures="0" filenamePattern="'output_'||@atlas_featurenumber" hideCoverage="0" filterFeatures="0" enabled="0"/>
+      <Atlas filenamePattern="'output_'||@atlas_featurenumber" sortFeatures="0" coverageLayer="" enabled="0" pageNameExpression="" filterFeatures="0" hideCoverage="0"/>
     </Layout>
-    <Layout name="mapsentinel" worldFileMap="" printResolution="300" units="mm">
-      <Snapper snapToGuides="1" snapToItems="1" snapToGrid="0" tolerance="5"/>
-      <Grid resolution="10" resUnits="mm" offsetY="0" offsetUnits="mm" offsetX="0"/>
+    <Layout name="mapsentinel" worldFileMap="" units="mm" printResolution="300">
+      <Snapper snapToGrid="0" tolerance="5" snapToItems="1" snapToGuides="1"/>
+      <Grid resUnits="mm" resolution="10" offsetX="0" offsetUnits="mm" offsetY="0"/>
       <PageCollection>
-        <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+        <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
           <data_defined_properties>
             <Option type="Map">
               <Option name="name" type="QString" value=""/>
@@ -2480,7 +2978,7 @@
               <Option name="type" type="QString" value="collection"/>
             </Option>
           </data_defined_properties>
-          <layer id="{c0c22c8a-fa98-4666-ae9b-6cf26d06cdc5}" pass="0" class="SimpleFill" locked="0" enabled="1">
+          <layer id="{c0c22c8a-fa98-4666-ae9b-6cf26d06cdc5}" enabled="1" class="SimpleFill" pass="0" locked="0">
             <Option type="Map">
               <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
               <Option name="color" type="QString" value="255,255,255,255,rgb:1,1,1,1"/>
@@ -2503,9 +3001,9 @@
             </data_defined_properties>
           </layer>
         </symbol>
-        <LayoutItem excludeFromExports="0" zValue="0" frame="false" uuid="{12209c8a-8362-4c67-9edd-f9bdc4a5a26e}" type="65638" frameJoinStyle="miter" background="true" visibility="1" positionLock="false" itemRotation="0" position="0,0,mm" templateUuid="{12209c8a-8362-4c67-9edd-f9bdc4a5a26e}" size="297,210,mm" positionOnPage="0,0,mm" groupUuid="" outlineWidthM="0.3,mm" blendMode="0" id="" opacity="1" referencePoint="0">
-          <FrameColor alpha="255" red="0" green="0" blue="0"/>
-          <BackgroundColor alpha="255" red="255" green="255" blue="255"/>
+        <LayoutItem size="297,210,mm" referencePoint="0" type="65638" positionOnPage="0,0,mm" position="0,0,mm" uuid="{12209c8a-8362-4c67-9edd-f9bdc4a5a26e}" positionLock="false" id="" templateUuid="{12209c8a-8362-4c67-9edd-f9bdc4a5a26e}" itemRotation="0" frameJoinStyle="miter" groupUuid="" outlineWidthM="0.3,mm" opacity="1" zValue="0" blendMode="0" frame="false" visibility="1" background="true" excludeFromExports="0">
+          <FrameColor alpha="255" blue="0" green="0" red="0"/>
+          <BackgroundColor alpha="255" blue="255" green="255" red="255"/>
           <LayoutObject>
             <dataDefinedProperties>
               <Option type="Map">
@@ -2518,7 +3016,7 @@
               <Option/>
             </customproperties>
           </LayoutObject>
-          <symbol clip_to_extent="1" frame_rate="10" name="" alpha="1" type="fill" force_rhr="0" is_animated="0">
+          <symbol name="" alpha="1" force_rhr="0" type="fill" frame_rate="10" is_animated="0" clip_to_extent="1">
             <data_defined_properties>
               <Option type="Map">
                 <Option name="name" type="QString" value=""/>
@@ -2526,7 +3024,7 @@
                 <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="{ef43b3f2-0012-4ab9-928c-a22c8424c799}" pass="0" class="SimpleFill" locked="0" enabled="1">
+            <layer id="{ef43b3f2-0012-4ab9-928c-a22c8424c799}" enabled="1" class="SimpleFill" pass="0" locked="0">
               <Option type="Map">
                 <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
                 <Option name="color" type="QString" value="255,255,255,255,rgb:1,1,1,1"/>
@@ -2552,9 +3050,9 @@
         </LayoutItem>
         <GuideCollection visible="1"/>
       </PageCollection>
-      <LayoutItem excludeFromExports="0" pictureRotation="0" zValue="1" frame="false" anchorPoint="0" uuid="{89120eb2-1926-4738-8666-64c09782d5e0}" type="65640" frameJoinStyle="miter" background="false" pictureHeight="23.7016" northMode="0" visibility="1" positionLock="false" file=":/images/north_arrows/layout_default_north_arrow.svg" itemRotation="0" northOffset="0" position="270.443,7.20529,mm" resizeMode="0" templateUuid="{89120eb2-1926-4738-8666-64c09782d5e0}" size="18.7766,24.0605,mm" positionOnPage="270.443,7.20529,mm" groupUuid="" outlineWidthM="0.3,mm" blendMode="0" svgBorderColor="0,0,0,255,rgb:0,0,0,1" id="North Arrow" svgFillColor="255,255,255,255,rgb:1,1,1,1" mode="2" svgBorderWidth="0.2" mapUuid="" opacity="1" pictureWidth="18.7766" referencePoint="0">
-        <FrameColor alpha="255" red="0" green="0" blue="0"/>
-        <BackgroundColor alpha="255" red="255" green="255" blue="255"/>
+      <LayoutItem size="18.7766,24.0605,mm" referencePoint="0" type="65640" positionOnPage="270.443,7.20529,mm" pictureRotation="0" northMode="0" position="270.443,7.20529,mm" uuid="{89120eb2-1926-4738-8666-64c09782d5e0}" file=":/images/north_arrows/layout_default_north_arrow.svg" mapUuid="" svgBorderColor="0,0,0,255,rgb:0,0,0,1" positionLock="false" pictureWidth="18.7766" id="North Arrow" templateUuid="{89120eb2-1926-4738-8666-64c09782d5e0}" itemRotation="0" frameJoinStyle="miter" groupUuid="" outlineWidthM="0.3,mm" svgFillColor="255,255,255,255,rgb:1,1,1,1" resizeMode="0" opacity="1" zValue="1" blendMode="0" anchorPoint="0" frame="false" svgBorderWidth="0.2" mode="2" visibility="1" background="false" northOffset="0" excludeFromExports="0" pictureHeight="23.7016">
+        <FrameColor alpha="255" blue="0" green="0" red="0"/>
+        <BackgroundColor alpha="255" blue="255" green="255" red="255"/>
         <LayoutObject>
           <dataDefinedProperties>
             <Option type="Map">
@@ -2574,7 +3072,7 @@
           <Option name="singleFile" type="bool" value="true"/>
         </Option>
       </customproperties>
-      <Atlas pageNameExpression="" coverageLayer="" sortFeatures="0" filenamePattern="'output_'||@atlas_featurenumber" hideCoverage="0" filterFeatures="0" enabled="0"/>
+      <Atlas filenamePattern="'output_'||@atlas_featurenumber" sortFeatures="0" coverageLayer="" enabled="0" pageNameExpression="" filterFeatures="0" hideCoverage="0"/>
     </Layout>
   </Layouts>
   <mapViewDocks3D/>
@@ -2582,7 +3080,7 @@
   <Sensors/>
   <ProjectViewSettings rotation="0" UseProjectScales="0">
     <Scales/>
-    <DefaultViewExtent xmin="87.27305566474983323" xmax="87.30486190824642279" ymax="23.69393654408563421" ymin="23.6770577706963401">
+    <DefaultViewExtent ymin="23.67473246761862526" xmin="87.28037305205734242" xmax="87.31217929555393198" ymax="23.69161124100791938">
       <spatialrefsys nativeFormat="Wkt">
         <wkt>GEOGCRS["WGS 84",ENSEMBLE["World Geodetic System 1984 ensemble",MEMBER["World Geodetic System 1984 (Transit)"],MEMBER["World Geodetic System 1984 (G730)"],MEMBER["World Geodetic System 1984 (G873)"],MEMBER["World Geodetic System 1984 (G1150)"],MEMBER["World Geodetic System 1984 (G1674)"],MEMBER["World Geodetic System 1984 (G1762)"],MEMBER["World Geodetic System 1984 (G2139)"],MEMBER["World Geodetic System 1984 (G2296)"],ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]],ENSEMBLEACCURACY[2.0]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["Horizontal component of 3D system."],AREA["World."],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
         <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
@@ -2596,10 +3094,10 @@
       </spatialrefsys>
     </DefaultViewExtent>
   </ProjectViewSettings>
-  <ProjectStyleSettings iccProfileId="attachment:///QGIS3-qmcXay" colorModel="Rgb" DefaultSymbolOpacity="1" projectStyleId="attachment:///XFiyVO_styles.db" RandomizeDefaultSymbolColor="1">
+  <ProjectStyleSettings projectStyleId="attachment:///XFiyVO_styles.db" RandomizeDefaultSymbolColor="1" colorModel="Rgb" iccProfileId="attachment:///QGIS3-qmcXay" DefaultSymbolOpacity="1">
     <databases/>
   </ProjectStyleSettings>
-  <ProjectTimeSettings timeStepUnit="h" cumulativeTemporalRange="0" timeStep="1" frameRate="1" totalMovieFrames="100"/>
+  <ProjectTimeSettings timeStep="1" cumulativeTemporalRange="0" frameRate="1" totalMovieFrames="100" timeStepUnit="h"/>
   <ElevationProperties FilterInvertSlider="0">
     <terrainProvider type="flat">
       <TerrainProvider offset="0" scale="1"/>
@@ -2647,7 +3145,7 @@
       </spatialrefsys>
     </CoordinateCustomCrs>
   </ProjectDisplaySettings>
-  <ProjectGpsSettings destinationFollowsActiveLayer="1" autoAddTrackVertices="0" destinationLayer="" autoCommitFeatures="0">
+  <ProjectGpsSettings autoCommitFeatures="0" destinationFollowsActiveLayer="1" autoAddTrackVertices="0" destinationLayer="">
     <timeStampFields/>
   </ProjectGpsSettings>
 </qgis>
