@@ -172,6 +172,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Start with blank/zero inputs if no previous values exist
     loadValues(['', '', '', '']);
   }
+
+  // Initialize client-side measurement session tracker after initial state is loaded
+  MeasurementTracker.init();
 });
 
 /**
@@ -434,8 +437,17 @@ function setupEventListeners() {
   // Live input recalculations
   for (let i = 0; i < 4; i++) {
     const input = document.getElementById(`dip-input-${i}`);
-    input.addEventListener('input', recalculateAll);
-    input.addEventListener('change', recalculateAll);
+    input.addEventListener('input', () => {
+      recalculateAll();
+      MeasurementTracker.onChamberEdit(i);
+    });
+    input.addEventListener('change', () => {
+      recalculateAll();
+      MeasurementTracker.onChamberEdit(i);
+    });
+    input.addEventListener('blur', () => {
+      MeasurementTracker.onInputBlur(i);
+    });
   }
 
   // Stepper buttons (+/- 0.1 cm, Shift for 1.0 cm)
@@ -451,26 +463,33 @@ function setupEventListeners() {
       next = Math.max(0, Math.min(next, MAX_DIPS[idx]));
       input.value = (Math.round(next * 10) / 10).toFixed(1);
       recalculateAll();
+      MeasurementTracker.onChamberEdit(idx);
     });
   });
 
-  // Preset buttons
+  // Preset buttons (tracked as interactions, not manual calculations)
   document.getElementById('btn-sample').addEventListener('click', () => {
     loadValues(DEFAULT_SAMPLES);
+    MeasurementTracker.onPresetOrReset('sample_dips', { total_l: 12310 });
     showToast('Loaded certified sample dip values (12,310 L).');
   });
 
   document.getElementById('btn-clear').addEventListener('click', () => {
     loadValues(['', '', '', '']);
+    MeasurementTracker.onPresetOrReset('reset', {});
     showToast('Reset all dip values.');
   });
 
   document.getElementById('btn-full').addEventListener('click', () => {
     loadValues(MAX_DIPS);
+    MeasurementTracker.onPresetOrReset('preset_full', { total_l: TOTAL_CAPACITY });
     showToast('Loaded 100% full capacity dips (20,000 L).');
   });
 
-  document.getElementById('btn-copy-report').addEventListener('click', copySummaryReport);
+  document.getElementById('btn-copy-report').addEventListener('click', () => {
+    copySummaryReport();
+    MeasurementTracker.onExplicitInteraction('copy_report', {});
+  });
 
   // Collapsible calibration accordion
   const calibToggle = document.getElementById('calibration-toggle');
@@ -478,8 +497,9 @@ function setupEventListeners() {
   const arrow = document.getElementById('accordion-arrow');
 
   calibToggle.addEventListener('click', () => {
-    calibBody.classList.toggle('open');
+    const isOpen = calibBody.classList.toggle('open');
     arrow.classList.toggle('open');
+    MeasurementTracker.onExplicitInteraction('calibration_toggle', { open: isOpen });
   });
 }
 
@@ -609,8 +629,19 @@ function setupMobileCardListeners() {
   for (let i = 0; i < 4; i++) {
     const mobInput = document.getElementById(`mob-dip-input-${i}`);
     if (!mobInput) continue;
-    mobInput.addEventListener('input', () => { syncToDesktop(i); recalculateAll(); });
-    mobInput.addEventListener('change', () => { syncToDesktop(i); recalculateAll(); });
+    mobInput.addEventListener('input', () => {
+      syncToDesktop(i);
+      recalculateAll();
+      MeasurementTracker.onChamberEdit(i);
+    });
+    mobInput.addEventListener('change', () => {
+      syncToDesktop(i);
+      recalculateAll();
+      MeasurementTracker.onChamberEdit(i);
+    });
+    mobInput.addEventListener('blur', () => {
+      MeasurementTracker.onInputBlur(i);
+    });
   }
 
   document.querySelectorAll('.mob-step').forEach(btn => {
@@ -626,6 +657,7 @@ function setupMobileCardListeners() {
       mobInput.value = (Math.round(next * 10) / 10).toFixed(1);
       syncToDesktop(idx);
       recalculateAll();
+      MeasurementTracker.onChamberEdit(idx);
     });
   });
 }
@@ -754,6 +786,13 @@ const ViewModeController = {
       ? `Switched to ${this.currentLock === 'mobile' ? 'Mobile' : 'Desktop'} view (locked).`
       : `Auto view mode — ${this.getAutoDetected()} detected.`;
     showToast(label);
+
+    if (typeof MeasurementTracker !== 'undefined') {
+      MeasurementTracker.onExplicitInteraction('view_mode_toggle', {
+        mode: this.getEffectiveMode(),
+        locked: Boolean(this.currentLock),
+      });
+    }
   },
 
   /** Add/remove body classes to trigger the CSS mode rules */
@@ -789,4 +828,197 @@ const ViewModeController = {
     btn.title = `Layout: ${mode} (${isAuto ? 'auto-detected' : 'locked'}) — ${nextAction}`;
   }
 };
+
+/* ==========================================================================
+   CLIENT-SIDE MEASUREMENT SESSION TRACKER
+   Keeps all dirty-checking, scroll/blur detection, and deduplication on the
+   client, sending at most 1 clean `calculation` event per completed measurement.
+   ========================================================================== */
+
+const MeasurementTracker = {
+  baselineDips: ['', '', '', ''],
+  dirtyChambers: new Set(),
+  sessionStartTime: null,
+  checkedSummary: false,
+  lastScrollY: 0,
+  settleTimer: null,
+  lastSentSignature: null,
+
+  init() {
+    this.baselineDips = this.readCurrentDips();
+    this.lastSentSignature = this.baselineDips.join('|');
+    this.lastScrollY = window.scrollY || 0;
+
+    if (window.SiteTracker) {
+      window.SiteTracker.trackPageView({
+        view_mode: ViewModeController.getEffectiveMode(),
+      });
+    }
+
+    // Detect scrolling up toward KPI summary after editing chambers
+    window.addEventListener('scroll', () => {
+      const currentY = window.scrollY || 0;
+      if (this.dirtyChambers.size > 0 && currentY < this.lastScrollY - 40) {
+        this.checkedSummary = true;
+        if (this.dirtyChambers.size === 4 && this.areAllDirtyValid()) {
+          this.scheduleFlush(1000, 'full_4_chambers');
+        }
+      }
+      this.lastScrollY = currentY;
+    }, { passive: true });
+
+    // Flush pending calculation if user leaves/switches app after checking total
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && this.dirtyChambers.size > 0) {
+        this.flush('exit_flush');
+      }
+    });
+  },
+
+  readCurrentDips() {
+    const dips = [];
+    for (let i = 0; i < 4; i++) {
+      const el = document.getElementById(`dip-input-${i}`);
+      dips.push(el ? el.value.trim() : '');
+    }
+    return dips;
+  },
+
+  areAllDirtyValid() {
+    for (const idx of this.dirtyChambers) {
+      const el = document.getElementById(`dip-input-${idx}`);
+      const raw = el ? el.value.trim() : '';
+      if (raw === '' || isNaN(raw)) return false;
+      const res = calculateChamberVolume(idx, Number(raw));
+      if (!res.isValid || res.volume === null) return false;
+    }
+    return this.dirtyChambers.size > 0;
+  },
+
+  onChamberEdit(chamberIndex) {
+    const current = this.readCurrentDips();
+    if (current[chamberIndex] === this.baselineDips[chamberIndex]) {
+      return;
+    }
+
+    if (this.dirtyChambers.size === 0) {
+      this.sessionStartTime = Date.now();
+      this.checkedSummary = false;
+    }
+    this.dirtyChambers.add(chamberIndex);
+
+    if (this.dirtyChambers.size === 4 && this.areAllDirtyValid()) {
+      // All 4 chambers updated — wait briefly for final check/scroll
+      this.scheduleFlush(2500, 'full_4_chambers');
+    } else if (this.dirtyChambers.size > 0) {
+      // Partial update — longer idle window so pausing between chambers doesn't fire
+      this.scheduleFlush(9000, 'partial');
+    }
+  },
+
+  onInputBlur(chamberIndex) {
+    if (
+      this.dirtyChambers.size === 4 &&
+      this.dirtyChambers.has(chamberIndex) &&
+      this.areAllDirtyValid()
+    ) {
+      this.scheduleFlush(1000, 'full_4_chambers');
+    }
+  },
+
+  onPresetOrReset(actionName, details) {
+    clearTimeout(this.settleTimer);
+    this.dirtyChambers.clear();
+    this.sessionStartTime = null;
+    this.checkedSummary = false;
+    this.baselineDips = this.readCurrentDips();
+    this.lastSentSignature = this.baselineDips.join('|');
+
+    if (window.SiteTracker) {
+      window.SiteTracker.trackInteraction(actionName, details || {});
+    }
+  },
+
+  onExplicitInteraction(actionName, details) {
+    if (window.SiteTracker) {
+      window.SiteTracker.trackInteraction(actionName, details || {});
+    }
+  },
+
+  scheduleFlush(delayMs, completionType) {
+    clearTimeout(this.settleTimer);
+    this.settleTimer = setTimeout(() => {
+      this.flush(completionType);
+    }, delayMs);
+  },
+
+  flush(completionType) {
+    clearTimeout(this.settleTimer);
+    if (this.dirtyChambers.size === 0) return;
+
+    const currentDips = this.readCurrentDips();
+    const signature = currentDips.join('|');
+    if (signature === this.lastSentSignature) {
+      this.dirtyChambers.clear();
+      return;
+    }
+
+    const inputs = {};
+    const outputs = {};
+    let totalVol = 0;
+    let activeChambers = 0;
+
+    for (let i = 0; i < 4; i++) {
+      const raw = currentDips[i];
+      const numDip = raw !== '' && !isNaN(raw) ? Number(raw) : null;
+      const res = calculateChamberVolume(i, numDip);
+      inputs[`ch${i + 1}_cm`] = numDip;
+      if (res.isValid && res.volume !== null) {
+        outputs[`ch${i + 1}_l`] = res.volume;
+        totalVol += res.volume;
+        activeChambers++;
+      } else {
+        outputs[`ch${i + 1}_l`] = null;
+      }
+    }
+
+    // Do not send empty/all-invalid calculations
+    if (activeChambers === 0) {
+      this.dirtyChambers.clear();
+      return;
+    }
+
+    const ullage = Math.max(TOTAL_CAPACITY - totalVol, 0);
+    const fillPct = Math.round(((totalVol / TOTAL_CAPACITY) * 100) * 10) / 10;
+
+    outputs.total_l = Math.round(totalVol * 10) / 10;
+    outputs.ullage_l = Math.round(ullage * 10) / 10;
+    outputs.fill_pct = fillPct;
+    outputs.active_chambers = activeChambers;
+
+    const durationSec = this.sessionStartTime
+      ? Math.max(1, Math.round((Date.now() - this.sessionStartTime) / 1000))
+      : 0;
+
+    const meta = {
+      completion_type: completionType || (this.dirtyChambers.size === 4 ? 'full_4_chambers' : 'partial'),
+      chambers_modified: this.dirtyChambers.size,
+      checked_summary: this.checkedSummary,
+      duration_sec: durationSec,
+      view_mode: ViewModeController.getEffectiveMode(),
+    };
+
+    if (window.SiteTracker) {
+      window.SiteTracker.trackCalculation('bowser_dip_calculation', inputs, outputs, meta, 0);
+    }
+
+    // Update baseline & reset session so further scrolling sends 0 requests
+    this.baselineDips = currentDips;
+    this.lastSentSignature = signature;
+    this.dirtyChambers.clear();
+    this.sessionStartTime = null;
+    this.checkedSummary = false;
+  },
+};
+
 
