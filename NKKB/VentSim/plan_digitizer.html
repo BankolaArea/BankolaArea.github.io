@@ -36,6 +36,8 @@
       border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-weight: 500;
     }
     .btn:hover { background: #30363d; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
     .btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -75,6 +77,25 @@
     }
     .muted { color: var(--muted); font-size: 11px; line-height: 1.4; }
     .hidden { display: none !important; }
+    .toast-container {
+      position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; gap: 6px; z-index: 40; pointer-events: none;
+    }
+    .toast {
+      background: #161b22f2; border: 1px solid var(--primary); color: var(--text);
+      padding: 7px 14px; border-radius: 8px; font-size: 12px; box-shadow: 0 8px 24px #0008;
+    }
+    .toast.ok { border-color: var(--accent); color: #7ee787; }
+    .toast.err { border-color: var(--danger); color: #ffa198; }
+    .scale-popover {
+      position: absolute; top: 52px; left: 12px; z-index: 30;
+      background: #161b22f5; border: 1px solid var(--primary); border-radius: 8px;
+      padding: 10px 12px; box-shadow: 0 10px 28px #0009; width: 260px;
+    }
+    .scale-popover h4 { margin: 0 0 6px; font-size: 12px; }
+    .canvas-controls {
+      position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; z-index: 20;
+    }
   </style>
 </head>
 <body>
@@ -85,12 +106,15 @@
       <span>Raster Mine Plan Digitizer</span>
     </div>
     <div class="toolbar">
-      <button class="btn mode-btn active" data-mode="junction">+ Junction (Click)</button>
-      <button class="btn mode-btn" data-mode="edge">Connect Edge (Drag)</button>
-      <button class="btn mode-btn" data-mode="select">Select / Edit</button>
-      <button class="btn mode-btn" data-mode="scale">Calibrate Scale (2-pt)</button>
+      <button class="btn mode-btn active" data-mode="junction" title="Shortcut: J">+ Junction</button>
+      <button class="btn mode-btn" data-mode="edge" title="Shortcut: E">Connect Edge</button>
+      <button class="btn mode-btn" data-mode="select" title="Shortcut: S">Select / Move</button>
+      <button class="btn mode-btn" data-mode="scale" title="Shortcut: C">Calibrate Scale</button>
       <span style="color:var(--border)">|</span>
-      <label class="muted">Edge Type:</label>
+      <button id="btn-undo" class="btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+      <button id="btn-redo" class="btn" title="Redo (Ctrl+Y)" disabled>Redo</button>
+      <span style="color:var(--border)">|</span>
+      <label class="muted">Edge:</label>
       <select id="default-edge-type">
         <option value="intake">intake</option>
         <option value="working" selected>working</option>
@@ -101,7 +125,8 @@
         <option value="other">other</option>
       </select>
       <span style="color:var(--border)">|</span>
-      <button id="btn-export-xlsx" class="btn btn-accent">Export Excel (.xlsx)</button>
+      <button id="btn-export-xlsx" class="btn btn-secondary">Export .xlsx</button>
+      <button id="btn-send-studio" class="btn btn-accent" title="Send network directly to MineVent3D Studio">Send to MineVent3D</button>
     </div>
   </header>
 
@@ -133,6 +158,10 @@
         <div class="field">
           <label>Image Opacity</label>
           <input id="layer-opacity" type="range" min="0.1" max="1" step="0.05" value="0.85" />
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1;"><label>Image Offset X (px)</label><input id="layer-ox" type="number" step="5" value="0" /></div>
+          <div class="field" style="flex:1;"><label>Image Offset Y (px)</label><input id="layer-oy" type="number" step="5" value="0" /></div>
         </div>
         <label class="row" style="font-size:12px; cursor:pointer;">
           <input id="chk-ghost-layers" type="checkbox" checked /> Show ghost of other layers
@@ -170,8 +199,24 @@
     <section class="canvas-wrap">
       <canvas id="plan-canvas"></canvas>
       <div class="status-pill" id="status-pill">Mode: + Junction (Click on raster plan to place)</div>
+      <div class="canvas-controls">
+        <button id="btn-fit-view" class="btn" title="Fit network / image to screen">Fit View</button>
+        <button id="btn-save-proj" class="btn" title="Download digitizer project (.json)">Save Project</button>
+        <label class="btn" title="Load digitizer project (.json)">Load Project<input id="proj-file-input" type="file" accept=".json" hidden /></label>
+        <button id="btn-clear-all" class="btn btn-danger" title="Clear all junctions and branches">Clear</button>
+      </div>
+      <div id="scale-popover" class="scale-popover hidden">
+        <h4>Calibrate Distance</h4>
+        <div class="muted" id="scale-px-info" style="margin-bottom:6px;">Measured: 0 px</div>
+        <div class="row">
+          <input id="scale-real-m" type="number" step="0.1" min="0.1" value="100" style="flex:1;" placeholder="Meters" />
+          <button id="scale-apply" class="btn btn-primary">Apply</button>
+          <button id="scale-cancel" class="btn">Cancel</button>
+        </div>
+      </div>
+      <div id="toast-container" class="toast-container"></div>
       <div class="hud">
-        Scroll: Zoom · Right-Drag or Middle-Drag: Pan · Click/Drag according to active mode
+        Scroll: Zoom · Right/Middle-Drag: Pan · Shortcuts: J (Junction), E (Edge), S (Select/Move), C (Scale), Del (Delete), Ctrl+Z/Y (Undo/Redo)
       </div>
     </section>
 
@@ -253,10 +298,11 @@ const TYPE_COLORS = {
   return: '#fb923c', exhaust: '#f43f5e', stopping: '#eab308', other: '#94a3b8'
 };
 
+const STORAGE_KEY = 'mv3d_digitizer_session_v1';
 const state = {
   layers: [
-    { id: 'L1', name: 'Seam 1 (Upper)', z: -120, image: null, opacity: 0.85 },
-    { id: 'L2', name: 'Seam 2 (Lower)', z: -240, image: null, opacity: 0.85 },
+    { id: 'L1', name: 'Seam 1 (Upper)', z: -120, image: null, opacity: 0.85, ox: 0, oy: 0 },
+    { id: 'L2', name: 'Seam 2 (Lower)', z: -240, image: null, opacity: 0.85, ox: 0, oy: 0 },
   ],
   activeLayerId: 'L1',
   metersPerPixel: 1.0,
@@ -266,11 +312,86 @@ const state = {
   selected: null,   // { kind: 'junction'|'branch', id }
   dragStartJ: null,
   dragMouse: null,
+  draggingJ: null,
+  dragMoved: false,
   scalePts: [],
   cam: { x: 80, y: 80, zoom: 1.0 },
   panning: false,
   panLast: null,
+  undoStack: [],
+  redoStack: [],
 };
+
+function showToast(msg, kind = '') {
+  const wrap = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind ? ` ${kind}` : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function snapshotData() {
+  return JSON.stringify({
+    layers: state.layers.map(l => ({ id: l.id, name: l.name, z: l.z, opacity: l.opacity, ox: l.ox || 0, oy: l.oy || 0 })),
+    activeLayerId: state.activeLayerId,
+    metersPerPixel: state.metersPerPixel,
+    junctions: state.junctions,
+    branches: state.branches,
+  });
+}
+
+function pushHistory() {
+  state.undoStack.push(snapshotData());
+  if (state.undoStack.length > 50) state.undoStack.shift();
+  state.redoStack = [];
+  updateHistoryButtons();
+}
+
+function applySnapshot(jsonStr) {
+  const data = JSON.parse(jsonStr);
+  const imgMap = new Map(state.layers.map(l => [l.id, l.image]));
+  state.layers = data.layers.map(l => ({ ...l, image: imgMap.get(l.id) || null }));
+  state.activeLayerId = data.activeLayerId;
+  state.metersPerPixel = data.metersPerPixel;
+  state.junctions = data.junctions;
+  state.branches = data.branches;
+  state.selected = null;
+  document.getElementById('scale-readout').textContent = `${state.metersPerPixel.toFixed(4)} m/px`;
+  refreshUI(false);
+}
+
+function undo() {
+  if (!state.undoStack.length) return;
+  state.redoStack.push(snapshotData());
+  applySnapshot(state.undoStack.pop());
+  updateHistoryButtons();
+  showToast('Undone');
+}
+
+function redo() {
+  if (!state.redoStack.length) return;
+  state.undoStack.push(snapshotData());
+  applySnapshot(state.redoStack.pop());
+  updateHistoryButtons();
+  showToast('Redone');
+}
+
+function updateHistoryButtons() {
+  document.getElementById('btn-undo').disabled = state.undoStack.length === 0;
+  document.getElementById('btn-redo').disabled = state.redoStack.length === 0;
+}
+
+function saveSession() {
+  try { localStorage.setItem(STORAGE_KEY, snapshotData()); } catch {}
+}
+
+function restoreSession() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) applySnapshot(raw);
+  } catch {}
+}
 
 const canvas = document.getElementById('plan-canvas');
 const ctx = canvas.getContext('2d');
@@ -339,7 +460,7 @@ function draw() {
     if (layer.id !== curLayer.id && !showGhost) continue;
     ctx.save();
     ctx.globalAlpha = layer.id === curLayer.id ? layer.opacity : 0.2;
-    const p = worldToScreen(0, 0);
+    const p = worldToScreen(layer.ox || 0, layer.oy || 0);
     ctx.drawImage(layer.image, p.x, p.y, layer.image.width * state.cam.zoom, layer.image.height * state.cam.zoom);
     ctx.restore();
   }
@@ -364,6 +485,18 @@ function draw() {
     ctx.moveTo(p1.x, p1.y);
     ctx.lineTo(p2.x, p2.y);
     ctx.stroke();
+
+    // Direction arrow at midpoint
+    const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+    const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+    const sz = 6;
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.beginPath();
+    ctx.moveTo(mx + Math.cos(ang) * sz, my + Math.sin(ang) * sz);
+    ctx.lineTo(mx + Math.cos(ang + 2.5) * sz, my + Math.sin(ang + 2.5) * sz);
+    ctx.lineTo(mx + Math.cos(ang - 2.5) * sz, my + Math.sin(ang - 2.5) * sz);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 
@@ -404,7 +537,17 @@ function draw() {
     ctx.restore();
   }
 
-  // Scale calibration points
+  // Scale calibration points & caliper line
+  if (state.scalePts.length === 2) {
+    const a = worldToScreen(state.scalePts[0].wx, state.scalePts[0].wy);
+    const b = worldToScreen(state.scalePts[1].wx, state.scalePts[1].wy);
+    ctx.save();
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.restore();
+  }
   for (const pt of state.scalePts) {
     const p = worldToScreen(pt.wx, pt.wy);
     ctx.fillStyle = '#f43f5e';
@@ -416,6 +559,7 @@ function draw() {
 
 function addBranchBetween(j1, j2, airwayType) {
   if (!j1 || !j2 || j1.id === j2.id) return;
+  pushHistory();
   const id = `B_${state.branches.length + 1}`;
   const dx = j2.x - j1.x, dy = j2.y - j1.y, dz = j2.z - j1.z;
   const len = Math.max(1, Math.round(Math.hypot(dx, dy, dz) * 100) / 100);
@@ -459,6 +603,7 @@ canvas.addEventListener('pointerdown', e => {
   const w = screenToWorld(sx, sy);
 
   if (state.mode === 'junction') {
+    pushHistory();
     const layer = activeLayer();
     const id = `J_${layer.id}_${state.junctions.length + 1}`;
     const j = {
@@ -481,25 +626,21 @@ canvas.addEventListener('pointerdown', e => {
     const hitJ = findNearestJunction(sx, sy, false);
     if (hitJ) {
       state.selected = { kind: 'junction', id: hitJ.id };
+      state.draggingJ = hitJ;
+      state.dragMoved = false;
     } else {
       const hitB = findNearestBranch(sx, sy);
       state.selected = hitB ? { kind: 'branch', id: hitB.id } : null;
     }
     refreshUI();
   } else if (state.mode === 'scale') {
+    if (state.scalePts.length >= 2) state.scalePts = [];
     state.scalePts.push({ wx: w.x, wy: w.y });
     if (state.scalePts.length === 2) {
       const pxDist = Math.hypot(state.scalePts[1].wx - state.scalePts[0].wx, state.scalePts[1].wy - state.scalePts[0].wy);
-      const realM = Number(prompt('Enter real-world distance between the 2 points (meters):', '100'));
-      if (realM > 0 && pxDist > 1) {
-        state.metersPerPixel = realM / pxDist;
-        for (const j of state.junctions) {
-          j.x = Number((j.wx * state.metersPerPixel).toFixed(2));
-          j.y = Number((-j.wy * state.metersPerPixel).toFixed(2));
-        }
-        document.getElementById('scale-readout').textContent = `${state.metersPerPixel.toFixed(4)} m/px`;
-      }
-      state.scalePts = [];
+      document.getElementById('scale-px-info').textContent = `Measured: ${pxDist.toFixed(1)} px`;
+      document.getElementById('scale-popover').classList.remove('hidden');
+      document.getElementById('scale-real-m').focus();
     }
     draw();
   }
@@ -518,10 +659,34 @@ window.addEventListener('pointermove', e => {
     state.dragMouse = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     draw();
   }
+  if (state.mode === 'select' && state.draggingJ) {
+    if (!state.dragMoved) { pushHistory(); state.dragMoved = true; }
+    const rect = canvas.getBoundingClientRect();
+    const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const j = state.draggingJ;
+    j.wx = w.x; j.wy = w.y;
+    j.x = Number((w.x * state.metersPerPixel).toFixed(2));
+    j.y = Number((-w.y * state.metersPerPixel).toFixed(2));
+    const jMap = new Map(state.junctions.map(n => [n.id, n]));
+    for (const b of state.branches) {
+      if (b.from_junction === j.id || b.to_junction === j.id) {
+        const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
+        if (u && v) b.length_m = Math.max(1, Math.round(Math.hypot(v.x - u.x, v.y - u.y, v.z - u.z) * 100) / 100);
+      }
+    }
+    renderInspector();
+    draw();
+  }
 });
 
 window.addEventListener('pointerup', e => {
   if (state.panning) { state.panning = false; state.panLast = null; return; }
+  if (state.draggingJ) {
+    if (state.dragMoved) saveSession();
+    state.draggingJ = null;
+    state.dragMoved = false;
+    return;
+  }
   if (state.mode === 'edge' && state.dragStartJ) {
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
@@ -536,24 +701,59 @@ window.addEventListener('pointerup', e => {
 });
 
 // UI Wiring
+function setMode(mode) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  state.mode = mode;
+  const labels = {
+    junction: 'Mode: + Junction (Click on raster plan to place)',
+    edge: 'Mode: Connect Edge (Drag from Junction A to Junction B)',
+    select: 'Mode: Select / Move (Click or drag junction, click branch)',
+    scale: 'Mode: Calibrate Scale (Click 2 known points on raster plan)',
+  };
+  statusPill.textContent = labels[state.mode];
+}
+
 document.querySelectorAll('.mode-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.mode = btn.dataset.mode;
-    const labels = {
-      junction: 'Mode: + Junction (Click on raster plan to place)',
-      edge: 'Mode: Connect Edge (Drag from Junction A to Junction B)',
-      select: 'Mode: Select / Edit (Click junction or branch)',
-      scale: 'Mode: Calibrate Scale (Click 2 known points on raster plan)',
-    };
-    statusPill.textContent = labels[state.mode];
-  });
+  btn.addEventListener('click', () => setMode(btn.dataset.mode));
+});
+
+document.getElementById('btn-undo').addEventListener('click', undo);
+document.getElementById('btn-redo').addEventListener('click', redo);
+
+document.getElementById('scale-apply').addEventListener('click', () => {
+  if (state.scalePts.length !== 2) return;
+  const pxDist = Math.hypot(state.scalePts[1].wx - state.scalePts[0].wx, state.scalePts[1].wy - state.scalePts[0].wy);
+  const realM = Number(document.getElementById('scale-real-m').value);
+  if (realM > 0 && pxDist > 1) {
+    pushHistory();
+    state.metersPerPixel = realM / pxDist;
+    for (const j of state.junctions) {
+      j.x = Number((j.wx * state.metersPerPixel).toFixed(2));
+      j.y = Number((-j.wy * state.metersPerPixel).toFixed(2));
+    }
+    const jMap = new Map(state.junctions.map(n => [n.id, n]));
+    for (const b of state.branches) {
+      const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
+      if (u && v) b.length_m = Math.max(1, Math.round(Math.hypot(v.x - u.x, v.y - u.y, v.z - u.z) * 100) / 100);
+    }
+    document.getElementById('scale-readout').textContent = `${state.metersPerPixel.toFixed(4)} m/px`;
+    showToast(`Scale calibrated: ${state.metersPerPixel.toFixed(4)} m/px`, 'ok');
+    refreshUI();
+  }
+  state.scalePts = [];
+  document.getElementById('scale-popover').classList.add('hidden');
+  draw();
+});
+document.getElementById('scale-cancel').addEventListener('click', () => {
+  state.scalePts = [];
+  document.getElementById('scale-popover').classList.add('hidden');
+  draw();
 });
 
 document.getElementById('btn-add-layer').addEventListener('click', () => {
+  pushHistory();
   const n = state.layers.length + 1;
-  const layer = { id: `L${n}`, name: `Seam ${n}`, z: -120 * n, image: null, opacity: 0.85 };
+  const layer = { id: `L${n}`, name: `Seam ${n}`, z: -120 * n, image: null, opacity: 0.85, ox: 0, oy: 0 };
   state.layers.push(layer);
   state.activeLayerId = layer.id;
   refreshUI();
@@ -562,14 +762,26 @@ document.getElementById('btn-add-layer').addEventListener('click', () => {
 document.getElementById('layer-name').addEventListener('input', e => {
   activeLayer().name = e.target.value;
   renderLayerList();
+  saveSession();
 });
 document.getElementById('layer-z').addEventListener('change', e => {
   activeLayer().z = Number(e.target.value) || 0;
   renderLayerList();
+  saveSession();
   draw();
 });
 document.getElementById('layer-opacity').addEventListener('input', e => {
   activeLayer().opacity = Number(e.target.value);
+  draw();
+});
+document.getElementById('layer-ox').addEventListener('input', e => {
+  activeLayer().ox = Number(e.target.value) || 0;
+  saveSession();
+  draw();
+});
+document.getElementById('layer-oy').addEventListener('input', e => {
+  activeLayer().oy = Number(e.target.value) || 0;
+  saveSession();
   draw();
 });
 document.getElementById('chk-ghost-layers').addEventListener('change', draw);
@@ -596,22 +808,28 @@ document.getElementById('btn-cross-connect').addEventListener('click', () => {
 document.getElementById('ij-save').addEventListener('click', () => {
   const j = state.junctions.find(x => x.id === state.selected?.id);
   if (!j) return;
+  pushHistory();
   j.x = Number(document.getElementById('ij-x').value);
   j.y = Number(document.getElementById('ij-y').value);
   j.z = Number(document.getElementById('ij-z').value);
   j.is_surface = document.getElementById('ij-surf').checked;
   refreshUI();
+  showToast(`Updated ${j.id}`, 'ok');
 });
 document.getElementById('ij-del').addEventListener('click', () => {
   const id = state.selected?.id;
+  if (!id) return;
+  pushHistory();
   state.junctions = state.junctions.filter(x => x.id !== id);
   state.branches = state.branches.filter(b => b.from_junction !== id && b.to_junction !== id);
   state.selected = null;
   refreshUI();
+  showToast(`Deleted ${id}`);
 });
 document.getElementById('ib-save').addEventListener('click', () => {
   const b = state.branches.find(x => x.id === state.selected?.id);
   if (!b) return;
+  pushHistory();
   b.airway_type = document.getElementById('ib-type').value;
   b.length_m = Number(document.getElementById('ib-len').value) || b.length_m;
   b.area_m2 = Number(document.getElementById('ib-area').value) || b.area_m2;
@@ -621,18 +839,139 @@ document.getElementById('ib-save').addEventListener('click', () => {
   b.resistance_override = ro === '' ? null : Number(ro);
   b.fan_id = document.getElementById('ib-fan').value.trim();
   refreshUI();
+  showToast(`Updated ${b.id}`, 'ok');
 });
 document.getElementById('ib-del').addEventListener('click', () => {
   const id = state.selected?.id;
+  if (!id) return;
+  pushHistory();
   state.branches = state.branches.filter(b => b.id !== id);
   state.selected = null;
   refreshUI();
+  showToast(`Deleted ${id}`);
+});
+
+// Fit View, Save/Load Project, Clear
+document.getElementById('btn-fit-view').addEventListener('click', () => {
+  const pts = state.junctions.map(j => ({ x: j.wx, y: j.wy }));
+  const layer = activeLayer();
+  if (layer.image) {
+    const ox = layer.ox || 0, oy = layer.oy || 0;
+    pts.push({ x: ox, y: oy }, { x: ox + layer.image.width, y: oy + layer.image.height });
+  }
+  if (!pts.length) { state.cam = { x: 80, y: 80, zoom: 1.0 }; draw(); return; }
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const w = Math.max(100, maxX - minX), h = Math.max(100, maxY - minY);
+  const pad = 60;
+  state.cam.zoom = Math.max(0.1, Math.min(5, Math.min((canvas.width - pad * 2) / w, (canvas.height - pad * 2) / h)));
+  state.cam.x = (canvas.width - w * state.cam.zoom) / 2 - minX * state.cam.zoom;
+  state.cam.y = (canvas.height - h * state.cam.zoom) / 2 - minY * state.cam.zoom;
+  draw();
+});
+
+document.getElementById('btn-save-proj').addEventListener('click', () => {
+  const blob = new Blob([snapshotData()], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'digitizer_project.json';
+  a.click();
+  showToast('Project saved', 'ok');
+});
+
+document.getElementById('proj-file-input').addEventListener('change', async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    pushHistory();
+    applySnapshot(await file.text());
+    saveSession();
+    showToast(`Loaded ${file.name}`, 'ok');
+  } catch (err) {
+    showToast(`Invalid project file: ${err.message}`, 'err');
+  }
+  e.target.value = '';
+});
+
+document.getElementById('btn-clear-all').addEventListener('click', () => {
+  if (!state.junctions.length && !state.branches.length) return;
+  pushHistory();
+  state.junctions = [];
+  state.branches = [];
+  state.selected = null;
+  refreshUI();
+  showToast('Cleared junctions and branches');
+});
+
+// Keyboard Shortcuts
+window.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  const k = e.key.toLowerCase();
+  if (k === 'j') setMode('junction');
+  else if (k === 'e') setMode('edge');
+  else if (k === 's') setMode('select');
+  else if (k === 'c') setMode('scale');
+  else if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (state.selected?.kind === 'junction') document.getElementById('ij-del').click();
+    else if (state.selected?.kind === 'branch') document.getElementById('ib-del').click();
+  } else if (e.key === 'Escape') {
+    state.dragStartJ = null; state.dragMouse = null; state.scalePts = [];
+    document.getElementById('scale-popover').classList.add('hidden');
+    state.selected = null;
+    refreshUI(false);
+  }
+});
+
+// Build canonical .mv3d.json & Send to MineVent3D Studio
+function buildMv3dJson() {
+  const fanId = document.getElementById('fan-id').value.trim() || 'FAN_MAIN';
+  const fanPts = document.getElementById('fan-pts').value.split(',').map(pair => {
+    const [q, p] = pair.split(':').map(Number);
+    return [q, p];
+  }).filter(([q, p]) => Number.isFinite(q) && Number.isFinite(p));
+  const fans = fanPts.length >= 2 ? [{ id: fanId, name: fanId, curve: fanPts.map(([flow_m3s, pressure_pa]) => ({ flow_m3s, pressure_pa })) }] : [];
+  return {
+    schema_version: '1.0',
+    metadata: { name: 'Digitized Mine Network', source: 'Raster Mine Plan Digitizer' },
+    junctions: state.junctions.map(j => ({
+      id: j.id, x: j.x, y: j.y, z: j.z,
+      is_surface: Boolean(j.is_surface), temperature_c: 22.0, relative_humidity: 0.6,
+    })),
+    branches: state.branches.map(b => ({
+      id: b.id, from_junction: b.from_junction, to_junction: b.to_junction,
+      length_m: b.length_m, area_m2: b.area_m2, friction_k: b.friction_k,
+      resistance_override: b.resistance_override ?? null,
+      shock_loss_factor: 0.0, regulator_resistance: b.regulator_resistance || 0,
+      fan_id: b.fan_id || null, airway_type: b.airway_type,
+    })),
+    fans,
+  };
+}
+
+document.getElementById('btn-send-studio').addEventListener('click', () => {
+  if (state.junctions.length < 2 || state.branches.length < 1) {
+    showToast('Place at least 2 junctions and 1 branch first.', 'err');
+    return;
+  }
+  const mv3d = buildMv3dJson();
+  try {
+    localStorage.setItem('mv3d_handoff_network', JSON.stringify(mv3d));
+    const bc = new BroadcastChannel('mv3d_handoff');
+    bc.postMessage({ type: 'load_network', network: mv3d });
+    bc.close();
+  } catch {}
+  window.open('./index.html?handoff=1', '_blank');
+  showToast('Sent network to MineVent3D Studio!', 'ok');
 });
 
 // Excel Export
 document.getElementById('btn-export-xlsx').addEventListener('click', () => {
   if (state.junctions.length < 2 || state.branches.length < 1) {
-    alert('Please place at least 2 junctions and 1 branch before exporting.');
+    showToast('Place at least 2 junctions and 1 branch before exporting.', 'err');
     return;
   }
   const wb = XLSX.utils.book_new();
@@ -673,6 +1012,8 @@ function renderLayerList() {
   document.getElementById('layer-name').value = cur.name;
   document.getElementById('layer-z').value = cur.z;
   document.getElementById('layer-opacity').value = cur.opacity;
+  document.getElementById('layer-ox').value = cur.ox || 0;
+  document.getElementById('layer-oy').value = cur.oy || 0;
 }
 
 function renderInspector() {
@@ -710,7 +1051,7 @@ function renderInspector() {
   none.classList.remove('hidden');
 }
 
-function refreshUI() {
+function refreshUI(save = true) {
   renderLayerList();
   renderInspector();
   document.getElementById('cnt-j').textContent = state.junctions.length;
@@ -719,11 +1060,14 @@ function refreshUI() {
   const ct = document.getElementById('cross-to');
   const opts = state.junctions.map(j => `<option value="${j.id}">${j.id} (Z=${j.z}m)</option>`).join('');
   cf.innerHTML = opts; ct.innerHTML = opts;
+  if (save) saveSession();
   draw();
 }
 
+restoreSession();
 resizeCanvas();
-refreshUI();
+refreshUI(false);
+updateHistoryButtons();
 </script>
 </body>
 </html>
