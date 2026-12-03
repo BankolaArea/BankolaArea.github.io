@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MineVent3D Studio</title>
+  <script type="module" crossorigin src="./assets/index-G0AvIqfp.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CRteAh_G.css">
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Toolbar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>MineVent3D</span>
+        <span class="badge" id="engine-badge">Detecting Engine...</span>
+      </div>
+
+      <div class="toolbar-actions">
+        <a href="./plan_digitizer.html" target="_blank" class="btn btn-secondary" style="text-decoration:none;">Plan Digitizer</a>
+        <button id="btn-open-generator" class="btn">Generate .mv3d.json</button>
+        <label class="btn btn-secondary file-btn">
+          Open .mv3d.json
+          <input type="file" id="file-input" accept=".json,.mv3d.json" hidden />
+        </label>
+        <button id="btn-solve" class="btn btn-primary">Solve Airflow</button>
+        <button id="btn-settings" class="btn btn-secondary">Settings</button>
+        <button id="btn-tutorial" class="btn btn-accent">Tutorial Guide</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Sidebar: Network Explorer -->
+      <aside class="panel left-panel">
+        <div class="panel-section">
+          <h3>Network Summary</h3>
+          <div id="network-summary" class="kv-grid">
+            <span>Mine</span><strong id="sum-mine">—</strong>
+            <span>Junctions</span><strong id="sum-junctions">0</strong>
+            <span>Branches</span><strong id="sum-branches">0</strong>
+            <span>Total Intake</span><strong id="sum-intake">—</strong>
+            <span>Solver Status</span><strong id="sum-status">Not Loaded</strong>
+          </div>
+        </div>
+
+        <div class="panel-section list-section">
+          <h3>Airways (Branches)</h3>
+          <ul id="branch-list" class="entity-list"></ul>
+        </div>
+      </aside>
+
+      <!-- Center 3D Viewport -->
+      <section class="viewport-wrap">
+        <div id="viewport3d"></div>
+        <div id="viewport-tooltip" class="viewport-tooltip hidden"></div>
+
+        <!-- Empty State Prompt (shown until a network is loaded) -->
+        <div id="empty-state" class="empty-state">
+          <h3>No Mine Network Loaded</h3>
+          <p>Open an existing <code>.mv3d.json</code> file, generate one from Excel or CAD DXF, or open the Tutorial Guide to try sample mines.</p>
+          <div class="empty-actions">
+            <a href="./plan_digitizer.html" target="_blank" class="btn btn-secondary" style="text-decoration:none;">Plan Digitizer</a>
+            <button id="empty-btn-generate" class="btn btn-primary">Generate .mv3d.json</button>
+            <button id="empty-btn-tutorial" class="btn btn-accent">Tutorial Guide</button>
+          </div>
+        </div>
+
+        <!-- Viewport HUD Legend -->
+        <div class="hud-legend">
+          <div><span class="swatch intake"></span>Intake / Shaft</div>
+          <div><span class="swatch working"></span>Working Panel</div>
+          <div><span class="swatch return"></span>Return / Exhaust</div>
+          <div><span class="swatch stopping"></span>Stopping (Leakage)</div>
+          <div><span class="swatch fan"></span>Main Fan</div>
+          <div class="hud-hint">Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · Click: Inspect</div>
+        </div>
+
+        <!-- Interactive Step-by-Step Tutorial Overlay (samples live here only) -->
+        <div id="tutorial-card" class="tutorial-card hidden">
+          <div class="tutorial-header">
+            <span id="tut-step-badge" class="tut-badge">Step 1 / 6</span>
+            <button id="tut-close" class="icon-btn" title="Close Tutorial">&times;</button>
+          </div>
+          <h4 id="tut-title">Welcome</h4>
+          <p id="tut-body"></p>
+          <div class="tut-sample-bar">
+            <select id="sample-select" title="Tutorial Sample Mine">
+              <option value="./samples/simple_split_fan.mv3d.json">Sample 1: Parallel Split + Fan</option>
+              <option value="./samples/multilevel_mine.mv3d.json">Sample 2: Multi-Level Mine</option>
+            </select>
+            <button id="btn-load-sample" class="btn btn-secondary">Load Sample</button>
+          </div>
+          <div class="tutorial-footer">
+            <button id="tut-prev" class="btn btn-secondary">Back</button>
+            <button id="tut-action" class="btn btn-accent">Do It For Me</button>
+            <button id="tut-next" class="btn btn-primary">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Property Inspector -->
+      <aside class="panel right-panel">
+        <div class="panel-section">
+          <h3>Property Inspector</h3>
+          <div id="inspector-empty" class="muted">
+            Click any airway or junction in the 3D scene (or list) to inspect and edit its parameters.
+          </div>
+          <form id="inspector-form" class="inspector-form hidden">
+            <div class="field">
+              <label>ID</label>
+              <input id="insp-id" type="text" readonly />
+            </div>
+            <div class="field">
+              <label>Type</label>
+              <input id="insp-type" type="text" readonly />
+            </div>
+            <div class="field">
+              <label>Length (m)</label>
+              <input id="insp-length" type="number" step="1" min="1" />
+            </div>
+            <div class="field">
+              <label>Area (m²)</label>
+              <input id="insp-area" type="number" step="0.5" min="0.5" />
+            </div>
+            <div class="field">
+              <label>Friction Factor k (N·s²/m⁴)</label>
+              <input id="insp-k" type="number" step="0.001" min="0" />
+            </div>
+            <div class="field">
+              <label>Shock Loss Factor X</label>
+              <input id="insp-shock" type="number" step="0.1" min="0" />
+            </div>
+            <div class="field">
+              <label>Resistance Override (N·s²/m⁸) <span class="muted">(blank = auto from L &amp; A)</span></label>
+              <input id="insp-resistance" type="number" step="0.01" min="0" placeholder="Auto (Atkinson)" />
+            </div>
+            <div class="field">
+              <label>Regulator Resistance (N·s²/m⁸)</label>
+              <input id="insp-regulator" type="number" step="0.05" min="0" />
+            </div>
+            <div class="field readonly-box">
+              <label>Effective Resistance R (N·s²/m⁸)</label>
+              <strong id="insp-eff-r">—</strong>
+            </div>
+            <div class="field readonly-box">
+              <label>Solved Airflow Q (m³/s)</label>
+              <strong id="insp-flow">—</strong>
+            </div>
+            <div class="field readonly-box">
+              <label>Pressure Drop ΔP (Pa)</label>
+              <strong id="insp-dp">—</strong>
+            </div>
+            <div class="gen-row">
+              <button type="submit" class="btn btn-primary" style="flex:1;">Apply &amp; Re-Solve</button>
+              <button type="button" id="btn-focus-branch" class="btn btn-secondary" title="Center camera on this airway">Focus 3D</button>
+            </div>
+          </form>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- .mv3d.json Generator Modal -->
+  <div id="generator-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Generate Canonical <code>.mv3d.json</code></h3>
+        <button id="gen-close" class="icon-btn" title="Close">&times;</button>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="excel">From Excel (.xlsx)</button>
+        <button class="tab-btn" data-tab="dxf">From CAD DXF (.dxf)</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field">
+          <label>Project Name</label>
+          <input id="gen-project-name" type="text" value="My Mine Network" />
+        </div>
+
+        <!-- Excel Tab -->
+        <div id="tab-excel" class="tab-pane">
+          <p class="muted">
+            Upload an Excel workbook with <code>Junctions</code> and <code>Branches</code> sheets (plus optional <code>Fans</code>).
+          </p>
+          <div class="gen-row">
+            <button id="btn-dl-xlsx-template" class="btn btn-secondary">Download Excel Template (.xlsx)</button>
+            <label class="btn btn-primary file-btn">
+              Select .xlsx File
+              <input type="file" id="gen-xlsx-input" accept=".xlsx,.xls" hidden />
+            </label>
+          </div>
+        </div>
+
+        <!-- DXF Tab -->
+        <div id="tab-dxf" class="tab-pane hidden">
+          <p class="muted">
+            Upload an ASCII <code>.dxf</code> file containing 3D <code>LINE</code>, <code>LWPOLYLINE</code>, or <code>POLYLINE</code> centerlines.
+          </p>
+          <div class="gen-grid">
+            <div class="field">
+              <label>Endpoint Snap Tolerance (m)</label>
+              <input id="gen-dxf-snap" type="number" step="0.1" min="0.01" value="0.5" />
+            </div>
+            <div class="field">
+              <label>Default Airway Area (m²)</label>
+              <input id="gen-dxf-area" type="number" step="1" min="1" value="12" />
+            </div>
+          </div>
+          <div class="gen-row">
+            <label class="btn btn-primary file-btn">
+              Select ASCII .dxf File
+              <input type="file" id="gen-dxf-input" accept=".dxf" hidden />
+            </label>
+          </div>
+        </div>
+
+        <!-- Output Preview & Upload into VentSim -->
+        <div id="gen-result" class="gen-result hidden">
+          <div id="gen-status" class="gen-status"></div>
+          <textarea id="gen-preview" rows="8" readonly></textarea>
+          <div class="gen-row">
+            <button id="btn-gen-download" class="btn btn-secondary">Download .mv3d.json</button>
+            <button id="btn-gen-upload" class="btn btn-accent">Upload into MineVent3D &amp; Solve</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Physics & Solver Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Configuration</h3>
+        <button id="set-close" class="icon-btn" title="Close">&times;</button>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn set-tab-btn active" data-set-tab="physics">Physics &amp; Resistance</button>
+        <button class="tab-btn set-tab-btn" data-set-tab="solver">Numerical Solver</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: Physics & Resistance -->
+        <div id="set-tab-physics" class="tab-pane">
+          <div class="field" style="margin-bottom:10px;">
+            <label>Resistance Formula Mode</label>
+            <select id="set-formula-mode">
+              <option value="atkinson">Atkinson Law: R = (k_scale · k · P · L / A^m) · (ρ/ρ₀) + Shock + R_reg</option>
+              <option value="custom">Custom Empirical Formula (JS Expression)</option>
+            </select>
+          </div>
+
+          <div id="set-atkinson-box" class="gen-grid">
+            <div class="field">
+              <label>Global k Multiplier (k_scale)</label>
+              <input id="set-k-scale" type="number" step="0.05" min="0.01" value="1.0" />
+            </div>
+            <div class="field">
+              <label>Perimeter Factor c (P = c·√A)</label>
+              <input id="set-perim-c" type="number" step="0.1" min="1.0" value="4.0" />
+            </div>
+            <div class="field">
+              <label>Area Exponent m (A^m)</label>
+              <input id="set-area-exp" type="number" step="0.05" min="1.0" value="3.0" />
+            </div>
+            <div class="field">
+              <label>Flow Exponent n (ΔP = R·|Q|^n)</label>
+              <input id="set-flow-exp" type="number" step="0.05" min="1.0" max="3.0" value="2.0" />
+            </div>
+          </div>
+
+          <div id="set-custom-box" class="field hidden" style="margin-bottom:10px;">
+            <label>Empirical Formula for R (variables: <code>k, P, L, A, rho, X, R_reg, Math</code>)</label>
+            <input id="set-custom-expr" type="text" value="(k * P * L) / Math.pow(A, 3) * (rho / 1.2) + (X * rho) / (2 * A * A) + R_reg" />
+            <div class="gen-row" style="margin-top:6px;">
+              <button id="btn-test-formula" type="button" class="btn btn-secondary">Test Formula</button>
+              <span id="set-formula-test-out" class="muted"></span>
+            </div>
+          </div>
+
+          <div class="gen-grid">
+            <div class="field">
+              <label>Air Density ρ (kg/m³)</label>
+              <input id="set-rho" type="number" step="0.01" min="0.2" value="1.2" />
+            </div>
+            <div class="field">
+              <label>Reference Density ρ₀ (kg/m³)</label>
+              <input id="set-rho-ref" type="number" step="0.01" min="0.2" value="1.2" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Numerical Solver (Hardy-Cross / Nodal Newton-Raphson) -->
+        <div id="set-tab-solver" class="tab-pane hidden">
+          <p class="muted" style="margin-top:0;">
+            Controls convergence of the Nodal Newton-Raphson / Hardy-Cross network solver.
+          </p>
+          <div class="gen-grid">
+            <div class="field">
+              <label>Max Solver Iterations</label>
+              <input id="set-max-iter" type="number" step="10" min="10" value="200" />
+            </div>
+            <div class="field">
+              <label>Mass Balance Tolerance (m³/s)</label>
+              <input id="set-tol" type="number" step="1e-7" min="1e-12" value="1e-7" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Newton Damping Factor (0.1 – 1.0)</label>
+            <input id="set-damping" type="number" step="0.05" min="0.1" max="1.0" value="0.8" />
+          </div>
+        </div>
+
+        <div class="gen-row" style="justify-content:space-between; margin-top:6px; border-top:1px solid var(--panel-border); padding-top:12px;">
+          <button id="btn-set-reset" type="button" class="btn btn-secondary">Reset Defaults</button>
+          <button id="btn-set-save" type="button" class="btn btn-primary">Save &amp; Re-Solve</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

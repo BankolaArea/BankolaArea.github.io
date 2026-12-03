@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "metadata": {
+    "name": "Sample 1: Simple Parallel Split + Main Fan",
+    "mine_name": "Tutorial Mine A",
+    "crs": "LOCAL",
+    "utm_origin": [0.0, 0.0, 0.0],
+    "air_density_default": 1.2,
+    "units": "SI"
+  },
+  "junctions": [
+    { "id": "J_INTAKE_SURF", "x": 0.0, "y": 0.0, "z": 0.0, "is_surface": true, "temperature_c": 18.0, "relative_humidity": 0.5 },
+    { "id": "J_SPLIT_IN", "x": 0.0, "y": 0.0, "z": -150.0, "is_surface": false, "temperature_c": 22.0, "relative_humidity": 0.6 },
+    { "id": "J_SPLIT_OUT", "x": 260.0, "y": 0.0, "z": -150.0, "is_surface": false, "temperature_c": 25.0, "relative_humidity": 0.7 },
+    { "id": "J_EXHAUST_SURF", "x": 260.0, "y": 0.0, "z": 0.0, "is_surface": true, "temperature_c": 24.0, "relative_humidity": 0.75 }
+  ],
+  "fans": [
+    {
+      "id": "FAN_MAIN",
+      "name": "Surface Main Exhaust Fan",
+      "points": [
+        { "flow_m3s": 0.0, "pressure_pa": 2400.0 },
+        { "flow_m3s": 40.0, "pressure_pa": 2000.0 },
+        { "flow_m3s": 80.0, "pressure_pa": 1200.0 },
+        { "flow_m3s": 110.0, "pressure_pa": 200.0 }
+      ]
+    }
+  ],
+  "branches": [
+    { "id": "B_INTAKE_SHAFT", "from_junction": "J_INTAKE_SURF", "to_junction": "J_SPLIT_IN", "length_m": 150.0, "area_m2": 16.0, "friction_k": 0.012, "resistance_override": 0.08, "airway_type": "shaft" },
+    { "id": "B_PANEL_NORTH", "from_junction": "J_SPLIT_IN", "to_junction": "J_SPLIT_OUT", "length_m": 280.0, "area_m2": 12.0, "friction_k": 0.015, "resistance_override": 0.35, "airway_type": "working" },
+    { "id": "B_PANEL_SOUTH", "from_junction": "J_SPLIT_IN", "to_junction": "J_SPLIT_OUT", "length_m": 300.0, "area_m2": 12.0, "friction_k": 0.015, "resistance_override": 0.50, "regulator_resistance": 0.15, "airway_type": "working", "visual_waypoints": [[0, 0, -150], [130, 80, -150], [260, 0, -150]] },
+    { "id": "B_EXHAUST_SHAFT", "from_junction": "J_SPLIT_OUT", "to_junction": "J_EXHAUST_SURF", "length_m": 150.0, "area_m2": 16.0, "friction_k": 0.012, "resistance_override": 0.10, "fan_id": "FAN_MAIN", "airway_type": "exhaust" }
+  ],
+  "fires": [],
+  "measurements": []
+}
+

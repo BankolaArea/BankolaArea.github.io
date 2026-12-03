@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "metadata": {
+    "name": "Sample 2: Multi-Level Decline & Dual Panels",
+    "mine_name": "Tutorial Mine B",
+    "crs": "LOCAL",
+    "utm_origin": [0.0, 0.0, 0.0],
+    "air_density_default": 1.2,
+    "units": "SI"
+  },
+  "junctions": [
+    { "id": "SURF_PORTAL", "x": -180.0, "y": -60.0, "z": 0.0, "is_surface": true, "temperature_c": 16.0, "relative_humidity": 0.45 },
+    { "id": "SURF_SHAFT_TOP", "x": 0.0, "y": 0.0, "z": 0.0, "is_surface": true, "temperature_c": 16.0, "relative_humidity": 0.45 },
+    { "id": "L1_IN", "x": 0.0, "y": 0.0, "z": -120.0, "is_surface": false, "temperature_c": 21.0, "relative_humidity": 0.55 },
+    { "id": "L1_OUT", "x": 240.0, "y": 0.0, "z": -120.0, "is_surface": false, "temperature_c": 24.0, "relative_humidity": 0.65 },
+    { "id": "L2_IN", "x": 0.0, "y": 40.0, "z": -240.0, "is_surface": false, "temperature_c": 25.0, "relative_humidity": 0.65 },
+    { "id": "L2_OUT", "x": 240.0, "y": 40.0, "z": -240.0, "is_surface": false, "temperature_c": 28.0, "relative_humidity": 0.75 },
+    { "id": "EXH_COLLAR", "x": 240.0, "y": 0.0, "z": 0.0, "is_surface": true, "temperature_c": 26.0, "relative_humidity": 0.75 }
+  ],
+  "fans": [
+    {
+      "id": "FAN_EXHAUST_PRIMARY",
+      "name": "Primary Exhaust Axial Fan",
+      "points": [
+        { "flow_m3s": 0.0, "pressure_pa": 3200.0 },
+        { "flow_m3s": 50.0, "pressure_pa": 2700.0 },
+        { "flow_m3s": 100.0, "pressure_pa": 1800.0 },
+        { "flow_m3s": 140.0, "pressure_pa": 600.0 }
+      ]
+    }
+  ],
+  "branches": [
+    { "id": "DECLINE_UPPER", "from_junction": "SURF_PORTAL", "to_junction": "L1_IN", "length_m": 220.0, "area_m2": 20.0, "friction_k": 0.014, "resistance_override": 0.12, "airway_type": "intake" },
+    { "id": "INTAKE_SHAFT_L1", "from_junction": "SURF_SHAFT_TOP", "to_junction": "L1_IN", "length_m": 120.0, "area_m2": 18.0, "friction_k": 0.010, "resistance_override": 0.06, "airway_type": "shaft" },
+    { "id": "DECLINE_LOWER", "from_junction": "L1_IN", "to_junction": "L2_IN", "length_m": 160.0, "area_m2": 18.0, "friction_k": 0.014, "resistance_override": 0.11, "airway_type": "intake" },
+    { "id": "L1_PANEL_MAIN", "from_junction": "L1_IN", "to_junction": "L1_OUT", "length_m": 250.0, "area_m2": 12.0, "friction_k": 0.015, "resistance_override": 0.30, "regulator_resistance": 0.25, "airway_type": "working" },
+    { "id": "L1_PANEL_BYPASS", "from_junction": "L1_IN", "to_junction": "L1_OUT", "length_m": 270.0, "area_m2": 11.0, "friction_k": 0.016, "resistance_override": 0.45, "airway_type": "working", "visual_waypoints": [[0, 0, -120], [120, -75, -120], [240, 0, -120]] },
+    { "id": "L2_PANEL_DEEP", "from_junction": "L2_IN", "to_junction": "L2_OUT", "length_m": 260.0, "area_m2": 12.0, "friction_k": 0.015, "resistance_override": 0.28, "airway_type": "working" },
+    { "id": "L2_PANEL_EAST", "from_junction": "L2_IN", "to_junction": "L2_OUT", "length_m": 290.0, "area_m2": 12.0, "friction_k": 0.015, "resistance_override": 0.42, "airway_type": "working", "visual_waypoints": [[0, 40, -240], [120, 110, -240], [240, 40, -240]] },
+    { "id": "RETURN_RAISE_L2_L1", "from_junction": "L2_OUT", "to_junction": "L1_OUT", "length_m": 125.0, "area_m2": 14.0, "friction_k": 0.012, "resistance_override": 0.09, "airway_type": "return" },
+    { "id": "EXHAUST_SHAFT_MAIN", "from_junction": "L1_OUT", "to_junction": "EXH_COLLAR", "length_m": 120.0, "area_m2": 18.0, "friction_k": 0.011, "resistance_override": 0.07, "fan_id": "FAN_EXHAUST_PRIMARY", "airway_type": "exhaust" }
+  ],
+  "fires": [],
+  "measurements": []
+}
+
