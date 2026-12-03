@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,1176 +17,2107 @@
       --accent: #2ea043;
       --danger: #f85149;
     }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0; height: 100%;
-      background: var(--bg); color: var(--text);
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 13px; overflow: hidden;
+      font-size: 13px;
+      overflow: hidden;
     }
-    .app { display: flex; flex-direction: column; height: 100vh; }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
     .topbar {
-      height: 48px; background: var(--panel); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 10px;
+      height: 48px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-    .toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .btn {
-      background: #21262d; color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-weight: 500;
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 500;
     }
-    .btn:hover { background: #30363d; }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
-    .btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn-danger { background: #3b1c1c; border-color: var(--danger); color: #ffa198; }
-    select, input {
-      background: #0d1117; color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 4px 7px; font-size: 12px;
+
+    .btn:hover {
+      background: #30363d;
     }
-    .main { flex: 1; display: grid; grid-template-columns: 290px 1fr 290px; min-height: 0; }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #3b1c1c;
+      border-color: var(--danger);
+      color: #ffa198;
+    }
+
+    select,
+    input {
+      background: #0d1117;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 12px;
+    }
+
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 290px 1fr 290px;
+      min-height: 0;
+    }
+
     .sidebar {
-      background: var(--panel); border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; overflow-y: auto; min-height: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      min-height: 0;
     }
-    .sidebar.right { border-right: none; border-left: 1px solid var(--border); }
-    .sec { padding: 11px 12px; border-bottom: 1px solid var(--border); }
-    .sec h3 { margin: 0 0 8px 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
-    .field label { font-size: 11px; color: var(--muted); }
-    .row { display: flex; gap: 6px; align-items: center; }
+
+    .sidebar.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    .sec {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sec h3 {
+      margin: 0 0 8px 0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 8px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
     .layer-item {
-      padding: 6px 8px; border-radius: 6px; border: 1px solid transparent;
-      cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
       background: #0d1117;
     }
-    .layer-item.active { border-color: var(--primary); background: rgba(47,129,247,0.14); }
-    .canvas-wrap { position: relative; background: #090c10; overflow: hidden; }
-    canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    .layer-item.active {
+      border-color: var(--primary);
+      background: rgba(47, 129, 247, 0.14);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      background: #090c10;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
     .hud {
-      position: absolute; left: 12px; bottom: 12px; background: rgba(14,17,22,0.88);
-      border: 1px solid var(--border); border-radius: 8px; padding: 7px 11px; font-size: 11px; color: var(--muted);
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(14, 17, 22, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 11px;
+      color: var(--muted);
       pointer-events: none;
     }
+
     .status-pill {
-      position: absolute; top: 12px; left: 12px; background: rgba(14,17,22,0.9);
-      border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 11px;
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(14, 17, 22, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11px;
       pointer-events: none;
     }
-    .muted { color: var(--muted); font-size: 11px; line-height: 1.4; }
-    .hidden { display: none !important; }
+
+    .muted {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
     .toast-container {
-      position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; gap: 6px; z-index: 40; pointer-events: none;
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 40;
+      pointer-events: none;
     }
+
     .toast {
-      background: #161b22f2; border: 1px solid var(--primary); color: var(--text);
-      padding: 7px 14px; border-radius: 8px; font-size: 12px; box-shadow: 0 8px 24px #0008;
+      background: #161b22f2;
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      box-shadow: 0 8px 24px #0008;
     }
-    .toast.ok { border-color: var(--accent); color: #7ee787; }
-    .toast.err { border-color: var(--danger); color: #ffa198; }
+
+    .toast.ok {
+      border-color: var(--accent);
+      color: #7ee787;
+    }
+
+    .toast.err {
+      border-color: var(--danger);
+      color: #ffa198;
+    }
+
     .scale-popover {
-      position: absolute; top: 52px; left: 12px; z-index: 30;
-      background: #161b22f5; border: 1px solid var(--primary); border-radius: 8px;
-      padding: 10px 12px; box-shadow: 0 10px 28px #0009; width: 260px;
+      position: absolute;
+      top: 52px;
+      left: 12px;
+      z-index: 30;
+      background: #161b22f5;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: 0 10px 28px #0009;
+      width: 260px;
     }
-    .scale-popover h4 { margin: 0 0 6px; font-size: 12px; }
+
+    .scale-popover h4 {
+      margin: 0 0 6px;
+      font-size: 12px;
+    }
+
     .canvas-controls {
-      position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; z-index: 20;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    details.dip-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-top: 8px;
+      background: #0d1117;
+    }
+
+    details.dip-box summary {
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .panel-popover {
+      position: absolute;
+      top: 52px;
+      left: 12px;
+      z-index: 32;
+      background: #161b22f8;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 12px 32px #000a;
+      width: 290px;
+    }
+
+    .panel-popover h4 {
+      margin: 0 0 8px;
+      font-size: 12px;
     }
   </style>
 </head>
+
 <body>
-<div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <span class="dot"></span>
-      <span>Raster Mine Plan Digitizer</span>
-    </div>
-    <div class="toolbar">
-      <button class="btn mode-btn active" data-mode="junction" title="Shortcut: J">+ Junction</button>
-      <button class="btn mode-btn" data-mode="edge" title="Shortcut: E">Connect Edge</button>
-      <button class="btn mode-btn" data-mode="select" title="Shortcut: S">Select / Move</button>
-      <button class="btn mode-btn" data-mode="scale" title="Shortcut: C">Calibrate Scale</button>
-      <span style="color:var(--border)">|</span>
-      <button id="btn-undo" class="btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
-      <button id="btn-redo" class="btn" title="Redo (Ctrl+Y)" disabled>Redo</button>
-      <span style="color:var(--border)">|</span>
-      <label class="muted">Edge:</label>
-      <select id="default-edge-type">
-        <option value="intake">intake</option>
-        <option value="working" selected>working</option>
-        <option value="return">return</option>
-        <option value="shaft">shaft</option>
-        <option value="exhaust">exhaust</option>
-        <option value="stopping">stopping (leakage)</option>
-        <option value="other">other</option>
-      </select>
-      <span style="color:var(--border)">|</span>
-      <button id="btn-export-xlsx" class="btn btn-secondary">Export .xlsx</button>
-      <button id="btn-export-mv3d" class="btn btn-secondary">Export .mv3d.json</button>
-      <button id="btn-send-studio" class="btn btn-accent" title="Send network directly to MineVent3D Studio">Send to MineVent3D</button>
-    </div>
-  </header>
-
-  <main class="main">
-    <!-- Left Sidebar: Multi-Seam / Layer Manager -->
-    <aside class="sidebar">
-      <div class="sec">
-        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-          <h3 style="margin:0;">Seams / Plan Layers</h3>
-          <button id="btn-add-layer" class="btn">+ Layer</button>
-        </div>
-        <div id="layer-list"></div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <span>Raster Mine Plan Digitizer</span>
       </div>
-
-      <div class="sec">
-        <h3>Active Layer Settings</h3>
-        <div class="field">
-          <label>Layer / Seam Name</label>
-          <input id="layer-name" type="text" />
-        </div>
-        <div class="field">
-          <label>Elevation Z (m) <span class="muted">(negative = underground)</span></label>
-          <input id="layer-z" type="number" step="5" />
-        </div>
-        <div class="field">
-          <label>Raster Mine Plan Image (.png, .jpg, .webp)</label>
-          <input id="layer-img-input" type="file" accept="image/*" />
-        </div>
-        <div class="field">
-          <label>Image Opacity</label>
-          <input id="layer-opacity" type="range" min="0.1" max="1" step="0.05" value="0.85" />
-        </div>
-        <div class="row">
-          <div class="field" style="flex:1;"><label>Image Offset X (px)</label><input id="layer-ox" type="number" step="5" value="0" /></div>
-          <div class="field" style="flex:1;"><label>Image Offset Y (px)</label><input id="layer-oy" type="number" step="5" value="0" /></div>
-        </div>
-        <label class="row" style="font-size:12px; cursor:pointer;">
-          <input id="chk-ghost-layers" type="checkbox" checked /> Show ghost of other layers
-        </label>
-        <div class="muted" style="margin-top:6px;">
-          Scale: <strong id="scale-readout">1.000 m/px</strong>
-        </div>
+      <div class="toolbar">
+        <button class="btn mode-btn active" data-mode="junction" title="Shortcut: J">+ Junction</button>
+        <button class="btn mode-btn" data-mode="edge" title="Shortcut: E">Connect Edge</button>
+        <button class="btn mode-btn" data-mode="polyline" title="Continuous Polyline (Shortcut: P)">Polyline
+          (P)</button>
+        <button class="btn mode-btn" data-mode="panel" title="3-Point Bord-and-Pillar Panel Stamp (Shortcut: G)">Stamp
+          Panel (G)</button>
+        <button class="btn mode-btn" data-mode="wand" title="Magic Wand Raster Skeletonizer (Shortcut: W)">Magic Wand
+          (W)</button>
+        <button class="btn mode-btn" data-mode="select" title="Shortcut: S">Select / Move</button>
+        <button class="btn mode-btn" data-mode="scale" title="Shortcut: C">Scale</button>
+        <span id="wand-tol-wrap" class="row hidden" style="gap:4px;">
+          <label class="muted" for="wand-tol">Tol:</label>
+          <input id="wand-tol" type="range" min="10" max="80" value="32" style="width:68px;"
+            title="Magic Wand RGB Tolerance" />
+          <span id="wand-tol-val" class="muted">32</span>
+        </span>
+        <span style="color:var(--border)">|</span>
+        <button id="btn-undo" class="btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button id="btn-redo" class="btn" title="Redo (Ctrl+Y)" disabled>Redo</button>
+        <span style="color:var(--border)">|</span>
+        <label class="muted">Edge:</label>
+        <select id="default-edge-type">
+          <option value="intake">intake</option>
+          <option value="working" selected>working</option>
+          <option value="return">return</option>
+          <option value="shaft">shaft</option>
+          <option value="exhaust">exhaust</option>
+          <option value="stopping">stopping (leakage)</option>
+          <option value="other">other</option>
+        </select>
+        <span style="color:var(--border)">|</span>
+        <button id="btn-export-xlsx" class="btn btn-secondary">Export .xlsx</button>
+        <button id="btn-export-mv3d" class="btn btn-secondary">Export .mv3d.json</button>
+        <button id="btn-send-studio" class="btn btn-accent" title="Send network directly to MineVent3D Studio">Send to
+          MineVent3D</button>
       </div>
+    </header>
 
-      <div class="sec">
-        <h3>Connect Across Seams (Inter-Seam)</h3>
-        <p class="muted" style="margin:0 0 8px 0;">Connect a junction on one seam/layer to a junction on another (shafts, raises, ramps).</p>
-        <div class="field">
-          <label>From Junction</label>
-          <select id="cross-from"></select>
-        </div>
-        <div class="field">
-          <label>To Junction</label>
-          <select id="cross-to"></select>
-        </div>
-        <div class="field">
-          <label>Connection Type</label>
-          <select id="cross-type">
-            <option value="shaft">shaft</option>
-            <option value="intake">intake</option>
-            <option value="return">return</option>
-            <option value="exhaust">exhaust</option>
-          </select>
-        </div>
-        <button id="btn-cross-connect" class="btn btn-primary" style="width:100%;">Connect Across Layers</button>
-      </div>
-    </aside>
-
-    <!-- Center Canvas -->
-    <section class="canvas-wrap">
-      <canvas id="plan-canvas"></canvas>
-      <div class="status-pill" id="status-pill">Mode: + Junction (Click on raster plan to place)</div>
-      <div class="canvas-controls">
-        <button id="btn-fit-view" class="btn" title="Fit network / image to screen">Fit View</button>
-        <label class="btn btn-primary" title="Import an existing .mv3d.json network to edit">Import .mv3d.json<input id="mv3d-file-input" type="file" accept=".json,.mv3d.json" hidden /></label>
-        <button id="btn-save-proj" class="btn" title="Download digitizer project (.json)">Save Project</button>
-        <label class="btn" title="Load digitizer project (.json)">Load Project<input id="proj-file-input" type="file" accept=".json" hidden /></label>
-        <button id="btn-clear-all" class="btn btn-danger" title="Clear all junctions and branches">Clear</button>
-      </div>
-      <div id="scale-popover" class="scale-popover hidden">
-        <h4>Calibrate Distance</h4>
-        <div class="muted" id="scale-px-info" style="margin-bottom:6px;">Measured: 0 px</div>
-        <div class="row">
-          <input id="scale-real-m" type="number" step="0.1" min="0.1" value="100" style="flex:1;" placeholder="Meters" />
-          <button id="scale-apply" class="btn btn-primary">Apply</button>
-          <button id="scale-cancel" class="btn">Cancel</button>
-        </div>
-      </div>
-      <div id="toast-container" class="toast-container"></div>
-      <div class="hud">
-        Scroll: Zoom · Right/Middle-Drag: Pan · Shortcuts: J (Junction), E (Edge), S (Select/Move), C (Scale), Del (Delete), Ctrl+Z/Y (Undo/Redo)
-      </div>
-    </section>
-
-    <!-- Right Sidebar: Inspector & Fans -->
-    <aside class="sidebar right">
-      <div class="sec">
-        <h3>Network Counts</h3>
-        <div class="row" style="justify-content:space-between;">
-          <span class="muted">Junctions: <strong id="cnt-j">0</strong></span>
-          <span class="muted">Branches: <strong id="cnt-b">0</strong></span>
-          <span class="muted">Fans: <strong id="cnt-f">1</strong></span>
-        </div>
-      </div>
-
-      <div class="sec">
-        <h3>Selected Item</h3>
-        <div id="insp-none" class="muted">Switch to <b>Select / Edit</b> and click any junction or edge to inspect, edit, or delete it.</div>
-
-        <div id="insp-junction" class="hidden">
-          <div class="field"><label>Junction ID</label><input id="ij-id" type="text" readonly /></div>
-          <div class="row">
-            <div class="field" style="flex:1;"><label>X (m)</label><input id="ij-x" type="number" step="0.5" /></div>
-            <div class="field" style="flex:1;"><label>Y (m)</label><input id="ij-y" type="number" step="0.5" /></div>
+    <main class="main">
+      <!-- Left Sidebar: Multi-Seam / Layer Manager -->
+      <aside class="sidebar">
+        <div class="sec">
+          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+            <h3 style="margin:0;">Seams / Plan Layers</h3>
+            <button id="btn-add-layer" class="btn">+ Layer</button>
           </div>
-          <div class="field"><label>Elevation Z (m)</label><input id="ij-z" type="number" step="1" /></div>
-          <label class="row" style="margin-bottom:8px; cursor:pointer;">
-            <input id="ij-surf" type="checkbox" /> Surface Datum (is_surface = TRUE)
+          <div id="layer-list"></div>
+        </div>
+
+        <div class="sec">
+          <h3>Active Layer Settings</h3>
+          <div class="field">
+            <label>Layer / Seam Name</label>
+            <input id="layer-name" type="text" />
+          </div>
+          <div class="field">
+            <label>Elevation Z (m) <span class="muted">(negative = underground)</span></label>
+            <input id="layer-z" type="number" step="5" />
+          </div>
+          <div class="field">
+            <label>Raster Mine Plan Image (.png, .jpg, .webp)</label>
+            <input id="layer-img-input" type="file" accept="image/*" />
+          </div>
+          <div class="field">
+            <label>Image Opacity</label>
+            <input id="layer-opacity" type="range" min="0.1" max="1" step="0.05" value="0.85" />
+          </div>
+          <div class="row">
+            <div class="field" style="flex:1;"><label>Image Offset X (px)</label><input id="layer-ox" type="number"
+                step="5" value="0" /></div>
+            <div class="field" style="flex:1;"><label>Image Offset Y (px)</label><input id="layer-oy" type="number"
+                step="5" value="0" /></div>
+          </div>
+          <label class="row" style="font-size:12px; cursor:pointer;">
+            <input id="chk-ghost-layers" type="checkbox" checked /> Show ghost of other layers
           </label>
-          <div class="row">
-            <button id="ij-save" class="btn btn-primary" style="flex:1;">Update</button>
-            <button id="ij-del" class="btn btn-danger">Delete</button>
+          <div class="muted" style="margin-top:6px;">
+            Scale: <strong id="scale-readout">1.000 m/px</strong>
           </div>
+          <details class="dip-box">
+            <summary>Seam Dip Seed &amp; RL Engine</summary>
+            <label class="row" style="font-size:11px; margin:6px 0; cursor:pointer;">
+              <input id="dip-enabled" type="checkbox" /> Enable Dip Seed for new nodes
+            </label>
+            <div class="row">
+              <div class="field" style="flex:1;"><label>Ref RL (m)</label><input id="dip-ref-rl" type="number"
+                  step="1" /></div>
+              <div class="field" style="flex:1;"><label>Dip Azimuth (°)</label><input id="dip-az" type="number" step="5"
+                  min="0" max="360" value="90" /></div>
+            </div>
+            <div class="row">
+              <div class="field" style="flex:1;"><label>Dip Angle (°)</label><input id="dip-angle" type="number"
+                  step="0.5" min="0" max="45" value="5" /></div>
+              <div class="field" style="flex:1;"><label>Ref X (m)</label><input id="dip-rx" type="number" step="10"
+                  value="0" /></div>
+              <div class="field" style="flex:1;"><label>Ref Y (m)</label><input id="dip-ry" type="number" step="10"
+                  value="0" /></div>
+            </div>
+            <button id="btn-interp-rl" class="btn btn-primary" style="width:100%; margin-top:4px;"
+              title="Interpolate unlocked RLs from locked survey points">Interpolate Unlocked RLs</button>
+          </details>
         </div>
 
-        <div id="insp-branch" class="hidden">
-          <div class="field"><label>Branch ID</label><input id="ib-id" type="text" readonly /></div>
-          <div class="field"><label>Type</label>
-            <select id="ib-type">
-              <option value="intake">intake</option>
-              <option value="working">working</option>
-              <option value="return">return</option>
+        <div class="sec">
+          <h3>Connect Across Seams (Inter-Seam)</h3>
+          <p class="muted" style="margin:0 0 8px 0;">Connect a junction on one seam/layer to a junction on another
+            (shafts, raises, ramps).</p>
+          <div class="field">
+            <label>From Junction</label>
+            <select id="cross-from"></select>
+          </div>
+          <div class="field">
+            <label>To Junction</label>
+            <select id="cross-to"></select>
+          </div>
+          <div class="field">
+            <label>Connection Type</label>
+            <select id="cross-type">
               <option value="shaft">shaft</option>
+              <option value="intake">intake</option>
+              <option value="return">return</option>
               <option value="exhaust">exhaust</option>
-              <option value="stopping">stopping</option>
-              <option value="other">other</option>
             </select>
           </div>
+          <button id="btn-cross-connect" class="btn btn-primary" style="width:100%;">Connect Across Layers</button>
+        </div>
+      </aside>
+
+      <!-- Center Canvas -->
+      <section class="canvas-wrap">
+        <canvas id="plan-canvas"></canvas>
+        <div class="status-pill" id="status-pill">Mode: + Junction (Click on raster plan to place)</div>
+        <div class="canvas-controls">
+          <button id="btn-fit-view" class="btn" title="Fit network / image to screen">Fit View</button>
+          <label class="btn btn-primary" title="Import an existing .mv3d.json network to edit">Import .mv3d.json<input
+              id="mv3d-file-input" type="file" accept=".json,.mv3d.json" hidden /></label>
+          <button id="btn-save-proj" class="btn" title="Download digitizer project (.json)">Save Project</button>
+          <label class="btn" title="Load digitizer project (.json)">Load Project<input id="proj-file-input" type="file"
+              accept=".json" hidden /></label>
+          <button id="btn-clear-all" class="btn btn-danger" title="Clear all junctions and branches">Clear</button>
+        </div>
+        <div id="scale-popover" class="scale-popover hidden">
+          <h4>Calibrate Distance</h4>
+          <div class="muted" id="scale-px-info" style="margin-bottom:6px;">Measured: 0 px</div>
           <div class="row">
-            <div class="field" style="flex:1;"><label>Length (m)</label><input id="ib-len" type="number" step="1" /></div>
-            <div class="field" style="flex:1;"><label>Area (m²)</label><input id="ib-area" type="number" step="0.5" /></div>
-          </div>
-          <div class="row">
-            <div class="field" style="flex:1;"><label>Friction k</label><input id="ib-k" type="number" step="0.001" /></div>
-            <div class="field" style="flex:1;"><label>Regulator R</label><input id="ib-reg" type="number" step="0.05" /></div>
-          </div>
-          <div class="field"><label>Resistance Override (e.g. 1200 for stopping)</label><input id="ib-rovr" type="number" step="1" placeholder="Auto (Atkinson)" /></div>
-          <div class="field"><label>Fan ID (optional)</label><input id="ib-fan" type="text" placeholder="e.g. FAN_MAIN" /></div>
-          <div class="row">
-            <button id="ib-save" class="btn btn-primary" style="flex:1;">Update</button>
-            <button id="ib-del" class="btn btn-danger">Delete</button>
+            <input id="scale-real-m" type="number" step="0.1" min="0.1" value="100" style="flex:1;"
+              placeholder="Meters" />
+            <button id="scale-apply" class="btn btn-primary">Apply</button>
+            <button id="scale-cancel" class="btn">Cancel</button>
           </div>
         </div>
-      </div>
-
-      <div class="sec">
-        <h3>Default Main Fan (Exported to Fans Sheet)</h3>
-        <div class="field"><label>Fan ID</label><input id="fan-id" type="text" value="FAN_MAIN" /></div>
-        <div class="field"><label>Points (Q m³/s : P Pa, comma-separated)</label>
-          <input id="fan-pts" type="text" value="0:2800, 50:2300, 100:1500, 140:500" />
+        <div id="panel-popover" class="panel-popover hidden">
+          <h4>Stamp Bord-and-Pillar Panel</h4>
+          <div class="row">
+            <div class="field" style="flex:1;"><label>Headings</label><input id="pan-headings" type="number" min="2"
+                max="12" value="4" /></div>
+            <div class="field" style="flex:1;"><label>Crosscuts</label><input id="pan-crosscuts" type="number" min="2"
+                max="40" value="8" /></div>
+          </div>
+          <div class="row">
+            <div class="field" style="flex:1;"><label>Area (m²)</label><input id="pan-area" type="number" step="0.5"
+                min="1" value="12.0" /></div>
+            <div class="field" style="flex:1;"><label>Friction k</label><input id="pan-k" type="number" step="0.001"
+                min="0" value="0.012" /></div>
+            <div class="field" style="flex:1;"><label>Intake Hds</label><input id="pan-intake-cnt" type="number" min="1"
+                max="10" value="2" /></div>
+          </div>
+          <label class="row" style="font-size:11px; margin-bottom:8px; cursor:pointer;">
+            <input id="pan-stoppings" type="checkbox" checked /> Auto-place Stoppings on Isolation Crosscuts
+          </label>
+          <div class="row">
+            <button id="pan-apply" class="btn btn-primary" style="flex:1;">Generate Panel</button>
+            <button id="pan-cancel" class="btn">Cancel</button>
+          </div>
         </div>
-      </div>
-    </aside>
-  </main>
-</div>
+        <div id="toast-container" class="toast-container"></div>
+        <div class="hud">
+          Scroll: Zoom · Right/Middle-Drag: Pan · Shortcuts: J (Junction), E (Edge), P (Polyline), G (Stamp Panel), W
+          (Magic Wand), S (Select/Move), C (Scale), Del, Ctrl+Z/Y
+        </div>
+      </section>
 
-<script>
-const TYPE_COLORS = {
-  intake: '#38bdf8', shaft: '#0ea5e9', working: '#4ade80',
-  return: '#fb923c', exhaust: '#f43f5e', stopping: '#eab308', other: '#94a3b8'
-};
+      <!-- Right Sidebar: Inspector & Fans -->
+      <aside class="sidebar right">
+        <div class="sec">
+          <h3>Network Counts</h3>
+          <div class="row" style="justify-content:space-between;">
+            <span class="muted">Junctions: <strong id="cnt-j">0</strong></span>
+            <span class="muted">Branches: <strong id="cnt-b">0</strong></span>
+            <span class="muted">Fans: <strong id="cnt-f">1</strong></span>
+          </div>
+        </div>
 
-const STORAGE_KEY = 'mv3d_digitizer_session_v1';
-const state = {
-  layers: [
-    { id: 'L1', name: 'Seam 1 (Upper)', z: -120, image: null, opacity: 0.85, ox: 0, oy: 0 },
-    { id: 'L2', name: 'Seam 2 (Lower)', z: -240, image: null, opacity: 0.85, ox: 0, oy: 0 },
-  ],
-  activeLayerId: 'L1',
-  metersPerPixel: 1.0,
-  junctions: [],
-  branches: [],
-  mode: 'junction', // junction | edge | select | scale
-  selected: null,   // { kind: 'junction'|'branch', id }
-  dragStartJ: null,
-  dragMouse: null,
-  draggingJ: null,
-  dragMoved: false,
-  scalePts: [],
-  cam: { x: 80, y: 80, zoom: 1.0 },
-  panning: false,
-  panLast: null,
-  undoStack: [],
-  redoStack: [],
-  extraFans: [],
-  importedMeta: null,
-};
+        <div class="sec">
+          <h3>Selected Item</h3>
+          <div id="insp-none" class="muted">Switch to <b>Select / Edit</b> and click any junction or edge to inspect,
+            edit, or delete it.</div>
 
-function showToast(msg, kind = '') {
-  const wrap = document.getElementById('toast-container');
-  const el = document.createElement('div');
-  el.className = 'toast' + (kind ? ` ${kind}` : '');
-  el.textContent = msg;
-  wrap.appendChild(el);
-  setTimeout(() => el.remove(), 3000);
-}
+          <div id="insp-junction" class="hidden">
+            <div class="field"><label>Junction ID</label><input id="ij-id" type="text" readonly /></div>
+            <div class="row">
+              <div class="field" style="flex:1;"><label>X (m)</label><input id="ij-x" type="number" step="0.5" /></div>
+              <div class="field" style="flex:1;"><label>Y (m)</label><input id="ij-y" type="number" step="0.5" /></div>
+            </div>
+            <div class="field"><label>Elevation Z / RL (m)</label><input id="ij-z" type="number" step="1" /></div>
+            <label class="row" style="margin-bottom:6px; cursor:pointer;">
+              <input id="ij-rl-locked" type="checkbox" /> Lock RL (Survey Control Point)
+            </label>
+            <label class="row" style="margin-bottom:8px; cursor:pointer;">
+              <input id="ij-surf" type="checkbox" /> Surface Datum (is_surface = TRUE)
+            </label>
+            <div class="row">
+              <button id="ij-save" class="btn btn-primary" style="flex:1;">Update</button>
+              <button id="ij-del" class="btn btn-danger">Delete</button>
+            </div>
+          </div>
 
-function snapshotData() {
-  return JSON.stringify({
-    layers: state.layers.map(l => ({ id: l.id, name: l.name, z: l.z, opacity: l.opacity, ox: l.ox || 0, oy: l.oy || 0 })),
-    activeLayerId: state.activeLayerId,
-    metersPerPixel: state.metersPerPixel,
-    junctions: state.junctions,
-    branches: state.branches,
-  });
-}
+          <div id="insp-branch" class="hidden">
+            <div class="field"><label>Branch ID</label><input id="ib-id" type="text" readonly /></div>
+            <div class="field"><label>Type</label>
+              <select id="ib-type">
+                <option value="intake">intake</option>
+                <option value="working">working</option>
+                <option value="return">return</option>
+                <option value="shaft">shaft</option>
+                <option value="exhaust">exhaust</option>
+                <option value="stopping">stopping</option>
+                <option value="other">other</option>
+              </select>
+            </div>
+            <div class="row">
+              <div class="field" style="flex:1;"><label>Length (m)</label><input id="ib-len" type="number" step="1" />
+              </div>
+              <div class="field" style="flex:1;"><label>Area (m²)</label><input id="ib-area" type="number" step="0.5" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="field" style="flex:1;"><label>Friction k</label><input id="ib-k" type="number" step="0.001" />
+              </div>
+              <div class="field" style="flex:1;"><label>Regulator R</label><input id="ib-reg" type="number"
+                  step="0.05" /></div>
+            </div>
+            <div class="field"><label>Resistance Override (e.g. 1200 for stopping)</label><input id="ib-rovr"
+                type="number" step="1" placeholder="Auto (Atkinson)" /></div>
+            <div class="field"><label>Fan ID (optional)</label><input id="ib-fan" type="text"
+                placeholder="e.g. FAN_MAIN" /></div>
+            <div class="row">
+              <button id="ib-save" class="btn btn-primary" style="flex:1;">Update</button>
+              <button id="ib-del" class="btn btn-danger">Delete</button>
+            </div>
+          </div>
+        </div>
 
-function pushHistory() {
-  state.undoStack.push(snapshotData());
-  if (state.undoStack.length > 50) state.undoStack.shift();
-  state.redoStack = [];
-  updateHistoryButtons();
-}
+        <div class="sec">
+          <h3>Default Main Fan (Exported to Fans Sheet)</h3>
+          <div class="field"><label>Fan ID</label><input id="fan-id" type="text" value="FAN_MAIN" /></div>
+          <div class="field"><label>Points (Q m³/s : P Pa, comma-separated)</label>
+            <input id="fan-pts" type="text" value="0:2800, 50:2300, 100:1500, 140:500" />
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
 
-function applySnapshot(jsonStr) {
-  const data = JSON.parse(jsonStr);
-  const imgMap = new Map(state.layers.map(l => [l.id, l.image]));
-  state.layers = data.layers.map(l => ({ ...l, image: imgMap.get(l.id) || null }));
-  state.activeLayerId = data.activeLayerId;
-  state.metersPerPixel = data.metersPerPixel;
-  state.junctions = data.junctions;
-  state.branches = data.branches;
-  state.selected = null;
-  document.getElementById('scale-readout').textContent = `${state.metersPerPixel.toFixed(4)} m/px`;
-  refreshUI(false);
-}
-
-function undo() {
-  if (!state.undoStack.length) return;
-  state.redoStack.push(snapshotData());
-  applySnapshot(state.undoStack.pop());
-  updateHistoryButtons();
-  showToast('Undone');
-}
-
-function redo() {
-  if (!state.redoStack.length) return;
-  state.undoStack.push(snapshotData());
-  applySnapshot(state.redoStack.pop());
-  updateHistoryButtons();
-  showToast('Redone');
-}
-
-function updateHistoryButtons() {
-  document.getElementById('btn-undo').disabled = state.undoStack.length === 0;
-  document.getElementById('btn-redo').disabled = state.redoStack.length === 0;
-}
-
-function saveSession() {
-  try { localStorage.setItem(STORAGE_KEY, snapshotData()); } catch {}
-}
-
-function restoreSession() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) applySnapshot(raw);
-  } catch {}
-}
-
-const canvas = document.getElementById('plan-canvas');
-const ctx = canvas.getContext('2d');
-const statusPill = document.getElementById('status-pill');
-
-function activeLayer() {
-  return state.layers.find(l => l.id === state.activeLayerId) || state.layers[0];
-}
-
-function worldToScreen(wx, wy) {
-  return { x: wx * state.cam.zoom + state.cam.x, y: wy * state.cam.zoom + state.cam.y };
-}
-function screenToWorld(sx, sy) {
-  return { x: (sx - state.cam.x) / state.cam.zoom, y: (sy - state.cam.y) / state.cam.zoom };
-}
-
-function resizeCanvas() {
-  const rect = canvas.parentElement.getBoundingClientRect();
-  canvas.width = rect.width;
-  canvas.height = rect.height;
-  draw();
-}
-window.addEventListener('resize', resizeCanvas);
-
-function findNearestJunction(sx, sy, layerOnly = true, maxDistPx = 18) {
-  let best = null, bestD = maxDistPx;
-  for (const j of state.junctions) {
-    if (layerOnly && j.layerId !== state.activeLayerId) continue;
-    const p = worldToScreen(j.wx, j.wy);
-    const d = Math.hypot(p.x - sx, p.y - sy);
-    if (d < bestD) { bestD = d; best = j; }
-  }
-  return best;
-}
-
-function distToSegment(px, py, x1, y1, x2, y2) {
-  const dx = x2 - x1, dy = y2 - y1;
-  const len2 = dx * dx + dy * dy;
-  if (len2 === 0) return Math.hypot(px - x1, py - y1);
-  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
-  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-}
-
-function findNearestBranch(sx, sy, maxDistPx = 10) {
-  const jMap = new Map(state.junctions.map(j => [j.id, j]));
-  let best = null, bestD = maxDistPx;
-  for (const b of state.branches) {
-    const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
-    if (!u || !v) continue;
-    if (u.layerId !== state.activeLayerId && v.layerId !== state.activeLayerId) continue;
-    const p1 = worldToScreen(u.wx, u.wy), p2 = worldToScreen(v.wx, v.wy);
-    const d = distToSegment(sx, sy, p1.x, p1.y, p2.x, p2.y);
-    if (d < bestD) { bestD = d; best = b; }
-  }
-  return best;
-}
-
-function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const showGhost = document.getElementById('chk-ghost-layers').checked;
-  const curLayer = activeLayer();
-
-  // Draw raster images (ghosts first, then active layer)
-  for (const layer of state.layers) {
-    if (!layer.image) continue;
-    if (layer.id !== curLayer.id && !showGhost) continue;
-    ctx.save();
-    ctx.globalAlpha = layer.id === curLayer.id ? layer.opacity : 0.2;
-    const p = worldToScreen(layer.ox || 0, layer.oy || 0);
-    ctx.drawImage(layer.image, p.x, p.y, layer.image.width * state.cam.zoom, layer.image.height * state.cam.zoom);
-    ctx.restore();
-  }
-
-  const jMap = new Map(state.junctions.map(j => [j.id, j]));
-
-  // Draw branches
-  for (const b of state.branches) {
-    const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
-    if (!u || !v) continue;
-    const isActiveLayer = (u.layerId === curLayer.id || v.layerId === curLayer.id);
-    if (!isActiveLayer && !showGhost) continue;
-
-    const p1 = worldToScreen(u.wx, u.wy), p2 = worldToScreen(v.wx, v.wy);
-    ctx.save();
-    ctx.globalAlpha = isActiveLayer ? 0.95 : 0.22;
-    ctx.strokeStyle = (state.selected?.kind === 'branch' && state.selected.id === b.id)
-      ? '#ffffff' : (TYPE_COLORS[b.airway_type] || '#94a3b8');
-    ctx.lineWidth = b.airway_type === 'stopping' ? 2.5 : 4;
-    if (u.layerId !== v.layerId) ctx.setLineDash([6, 4]);
-    ctx.beginPath();
-    ctx.moveTo(p1.x, p1.y);
-    ctx.lineTo(p2.x, p2.y);
-    ctx.stroke();
-
-    // Direction arrow at midpoint
-    const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
-    const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
-    const sz = 6;
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.beginPath();
-    ctx.moveTo(mx + Math.cos(ang) * sz, my + Math.sin(ang) * sz);
-    ctx.lineTo(mx + Math.cos(ang + 2.5) * sz, my + Math.sin(ang + 2.5) * sz);
-    ctx.lineTo(mx + Math.cos(ang - 2.5) * sz, my + Math.sin(ang - 2.5) * sz);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // Draw active drag edge preview
-  if (state.mode === 'edge' && state.dragStartJ && state.dragMouse) {
-    const p1 = worldToScreen(state.dragStartJ.wx, state.dragStartJ.wy);
-    ctx.save();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5, 4]);
-    ctx.beginPath();
-    ctx.moveTo(p1.x, p1.y);
-    ctx.lineTo(state.dragMouse.x, state.dragMouse.y);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // Draw junctions
-  for (const j of state.junctions) {
-    const isCur = j.layerId === curLayer.id;
-    if (!isCur && !showGhost) continue;
-    const p = worldToScreen(j.wx, j.wy);
-    const isSel = state.selected?.kind === 'junction' && state.selected.id === j.id;
-    ctx.save();
-    ctx.globalAlpha = isCur ? 1 : 0.25;
-    ctx.fillStyle = isSel ? '#ffffff' : (j.is_surface ? '#facc15' : '#38bdf8');
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, isSel ? 7 : 5.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#090c10';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    if (isCur) {
-      ctx.fillStyle = '#e6edf3';
-      ctx.font = '11px sans-serif';
-      ctx.fillText(j.id, p.x + 8, p.y - 6);
-    }
-    ctx.restore();
-  }
-
-  // Scale calibration points & caliper line
-  if (state.scalePts.length === 2) {
-    const a = worldToScreen(state.scalePts[0].wx, state.scalePts[0].wy);
-    const b = worldToScreen(state.scalePts[1].wx, state.scalePts[1].wy);
-    ctx.save();
-    ctx.strokeStyle = '#f43f5e';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    ctx.restore();
-  }
-  for (const pt of state.scalePts) {
-    const p = worldToScreen(pt.wx, pt.wy);
-    ctx.fillStyle = '#f43f5e';
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-function addBranchBetween(j1, j2, airwayType) {
-  if (!j1 || !j2 || j1.id === j2.id) return;
-  pushHistory();
-  const id = `B_${state.branches.length + 1}`;
-  const dx = j2.x - j1.x, dy = j2.y - j1.y, dz = j2.z - j1.z;
-  const len = Math.max(1, Math.round(Math.hypot(dx, dy, dz) * 100) / 100);
-  const isStopping = airwayType === 'stopping';
-  state.branches.push({
-    id,
-    from_junction: j1.id,
-    to_junction: j2.id,
-    length_m: len,
-    area_m2: isStopping ? 10.0 : 12.0,
-    friction_k: 0.015,
-    resistance_override: isStopping ? 1200 : null,
-    regulator_resistance: 0,
-    fan_id: '',
-    airway_type: airwayType,
-  });
-  refreshUI();
-}
-
-canvas.addEventListener('contextmenu', e => e.preventDefault());
-canvas.addEventListener('wheel', e => {
-  e.preventDefault();
-  const rect = canvas.getBoundingClientRect();
-  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-  const wBefore = screenToWorld(sx, sy);
-  const factor = e.deltaY < 0 ? 1.12 : 0.89;
-  state.cam.zoom = Math.max(0.1, Math.min(10, state.cam.zoom * factor));
-  state.cam.x = sx - wBefore.x * state.cam.zoom;
-  state.cam.y = sy - wBefore.y * state.cam.zoom;
-  draw();
-}, { passive: false });
-
-canvas.addEventListener('pointerdown', e => {
-  const rect = canvas.getBoundingClientRect();
-  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-  if (e.button === 1 || e.button === 2) {
-    state.panning = true;
-    state.panLast = { x: e.clientX, y: e.clientY };
-    return;
-  }
-  const w = screenToWorld(sx, sy);
-
-  if (state.mode === 'junction') {
-    pushHistory();
-    const layer = activeLayer();
-    const id = `J_${layer.id}_${state.junctions.length + 1}`;
-    const j = {
-      id, layerId: layer.id, wx: w.x, wy: w.y,
-      x: Number((w.x * state.metersPerPixel).toFixed(2)),
-      y: Number((-w.y * state.metersPerPixel).toFixed(2)),
-      z: layer.z,
-      is_surface: layer.z === 0,
+  <script>
+    const TYPE_COLORS = {
+      intake: '#38bdf8', shaft: '#0ea5e9', working: '#4ade80',
+      return: '#fb923c', exhaust: '#f43f5e', stopping: '#eab308', other: '#94a3b8'
     };
-    state.junctions.push(j);
-    state.selected = { kind: 'junction', id: j.id };
-    refreshUI();
-  } else if (state.mode === 'edge') {
-    const hitJ = findNearestJunction(sx, sy, true);
-    if (hitJ) {
-      state.dragStartJ = hitJ;
-      state.dragMouse = { x: sx, y: sy };
-    }
-  } else if (state.mode === 'select') {
-    const hitJ = findNearestJunction(sx, sy, false);
-    if (hitJ) {
-      state.selected = { kind: 'junction', id: hitJ.id };
-      state.draggingJ = hitJ;
-      state.dragMoved = false;
-    } else {
-      const hitB = findNearestBranch(sx, sy);
-      state.selected = hitB ? { kind: 'branch', id: hitB.id } : null;
-    }
-    refreshUI();
-  } else if (state.mode === 'scale') {
-    if (state.scalePts.length >= 2) state.scalePts = [];
-    state.scalePts.push({ wx: w.x, wy: w.y });
-    if (state.scalePts.length === 2) {
-      const pxDist = Math.hypot(state.scalePts[1].wx - state.scalePts[0].wx, state.scalePts[1].wy - state.scalePts[0].wy);
-      document.getElementById('scale-px-info').textContent = `Measured: ${pxDist.toFixed(1)} px`;
-      document.getElementById('scale-popover').classList.remove('hidden');
-      document.getElementById('scale-real-m').focus();
-    }
-    draw();
-  }
-});
 
-window.addEventListener('pointermove', e => {
-  if (state.panning && state.panLast) {
-    state.cam.x += e.clientX - state.panLast.x;
-    state.cam.y += e.clientY - state.panLast.y;
-    state.panLast = { x: e.clientX, y: e.clientY };
-    draw();
-    return;
-  }
-  if (state.mode === 'edge' && state.dragStartJ) {
-    const rect = canvas.getBoundingClientRect();
-    state.dragMouse = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    draw();
-  }
-  if (state.mode === 'select' && state.draggingJ) {
-    if (!state.dragMoved) { pushHistory(); state.dragMoved = true; }
-    const rect = canvas.getBoundingClientRect();
-    const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
-    const j = state.draggingJ;
-    j.wx = w.x; j.wy = w.y;
-    j.x = Number((w.x * state.metersPerPixel).toFixed(2));
-    j.y = Number((-w.y * state.metersPerPixel).toFixed(2));
-    const jMap = new Map(state.junctions.map(n => [n.id, n]));
-    for (const b of state.branches) {
-      if (b.from_junction === j.id || b.to_junction === j.id) {
+    const STORAGE_KEY = 'mv3d_digitizer_session_v1';
+    const state = {
+      layers: [
+        { id: 'L1', name: 'Seam 1 (Upper)', z: -120, image: null, opacity: 0.85, ox: 0, oy: 0, dipEnabled: false, dipRefRL: -120, dipAz: 90, dipAngle: 5, dipRefX: 0, dipRefY: 0 },
+        { id: 'L2', name: 'Seam 2 (Lower)', z: -240, image: null, opacity: 0.85, ox: 0, oy: 0, dipEnabled: false, dipRefRL: -240, dipAz: 90, dipAngle: 5, dipRefX: 0, dipRefY: 0 },
+      ],
+      activeLayerId: 'L1',
+      metersPerPixel: 1.0,
+      junctions: [],
+      branches: [],
+      mode: 'junction', // junction | edge | polyline | panel | wand | select | scale
+      selected: null,   // { kind: 'junction'|'branch', id }
+      dragStartJ: null,
+      dragMouse: null,
+      polyPrevJ: null,
+      panelPts: [],
+      draggingJ: null,
+      dragMoved: false,
+      scalePts: [],
+      cam: { x: 80, y: 80, zoom: 1.0 },
+      panning: false,
+      panLast: null,
+      undoStack: [],
+      redoStack: [],
+      extraFans: [],
+      importedMeta: null,
+    };
+
+    function showToast(msg, kind = '') {
+      const wrap = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast' + (kind ? ` ${kind}` : '');
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function snapshotData() {
+      return JSON.stringify({
+        layers: state.layers.map(l => ({
+          id: l.id, name: l.name, z: l.z, opacity: l.opacity, ox: l.ox || 0, oy: l.oy || 0,
+          dipEnabled: Boolean(l.dipEnabled), dipRefRL: l.dipRefRL ?? l.z,
+          dipAz: l.dipAz ?? 90, dipAngle: l.dipAngle ?? 5, dipRefX: l.dipRefX ?? 0, dipRefY: l.dipRefY ?? 0,
+        })),
+        activeLayerId: state.activeLayerId,
+        metersPerPixel: state.metersPerPixel,
+        junctions: state.junctions,
+        branches: state.branches,
+      });
+    }
+
+    function pushHistory() {
+      state.undoStack.push(snapshotData());
+      if (state.undoStack.length > 50) state.undoStack.shift();
+      state.redoStack = [];
+      updateHistoryButtons();
+    }
+
+    function applySnapshot(jsonStr) {
+      const data = JSON.parse(jsonStr);
+      const imgMap = new Map(state.layers.map(l => [l.id, l.image]));
+      state.layers = data.layers.map(l => ({ ...l, image: imgMap.get(l.id) || null }));
+      state.activeLayerId = data.activeLayerId;
+      state.metersPerPixel = data.metersPerPixel;
+      state.junctions = data.junctions;
+      state.branches = data.branches;
+      state.selected = null;
+      document.getElementById('scale-readout').textContent = `${state.metersPerPixel.toFixed(4)} m/px`;
+      refreshUI(false);
+    }
+
+    function undo() {
+      if (!state.undoStack.length) return;
+      state.redoStack.push(snapshotData());
+      applySnapshot(state.undoStack.pop());
+      updateHistoryButtons();
+      showToast('Undone');
+    }
+
+    function redo() {
+      if (!state.redoStack.length) return;
+      state.undoStack.push(snapshotData());
+      applySnapshot(state.redoStack.pop());
+      updateHistoryButtons();
+      showToast('Redone');
+    }
+
+    function updateHistoryButtons() {
+      document.getElementById('btn-undo').disabled = state.undoStack.length === 0;
+      document.getElementById('btn-redo').disabled = state.redoStack.length === 0;
+    }
+
+    function saveSession() {
+      try { localStorage.setItem(STORAGE_KEY, snapshotData()); } catch { }
+    }
+
+    function restoreSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) applySnapshot(raw);
+      } catch { }
+    }
+
+    const canvas = document.getElementById('plan-canvas');
+    const ctx = canvas.getContext('2d');
+    const statusPill = document.getElementById('status-pill');
+
+    function activeLayer() {
+      return state.layers.find(l => l.id === state.activeLayerId) || state.layers[0];
+    }
+
+    function worldToScreen(wx, wy) {
+      return { x: wx * state.cam.zoom + state.cam.x, y: wy * state.cam.zoom + state.cam.y };
+    }
+    function screenToWorld(sx, sy) {
+      return { x: (sx - state.cam.x) / state.cam.zoom, y: (sy - state.cam.y) / state.cam.zoom };
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      draw();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function findNearestJunction(sx, sy, layerOnly = true, maxDistPx = 18) {
+      let best = null, bestD = maxDistPx;
+      for (const j of state.junctions) {
+        if (layerOnly && j.layerId !== state.activeLayerId) continue;
+        const p = worldToScreen(j.wx, j.wy);
+        const d = Math.hypot(p.x - sx, p.y - sy);
+        if (d < bestD) { bestD = d; best = j; }
+      }
+      return best;
+    }
+
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len2 = dx * dx + dy * dy;
+      if (len2 === 0) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function findNearestBranch(sx, sy, maxDistPx = 10) {
+      const jMap = new Map(state.junctions.map(j => [j.id, j]));
+      let best = null, bestD = maxDistPx;
+      for (const b of state.branches) {
         const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
-        if (u && v) b.length_m = Math.max(1, Math.round(Math.hypot(v.x - u.x, v.y - u.y, v.z - u.z) * 100) / 100);
+        if (!u || !v) continue;
+        if (u.layerId !== state.activeLayerId && v.layerId !== state.activeLayerId) continue;
+        const p1 = worldToScreen(u.wx, u.wy), p2 = worldToScreen(v.wx, v.wy);
+        const d = distToSegment(sx, sy, p1.x, p1.y, p2.x, p2.y);
+        if (d < bestD) { bestD = d; best = b; }
+      }
+      return best;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const showGhost = document.getElementById('chk-ghost-layers').checked;
+      const curLayer = activeLayer();
+
+      // Draw raster images (ghosts first, then active layer)
+      for (const layer of state.layers) {
+        if (!layer.image) continue;
+        if (layer.id !== curLayer.id && !showGhost) continue;
+        ctx.save();
+        ctx.globalAlpha = layer.id === curLayer.id ? layer.opacity : 0.2;
+        const p = worldToScreen(layer.ox || 0, layer.oy || 0);
+        ctx.drawImage(layer.image, p.x, p.y, layer.image.width * state.cam.zoom, layer.image.height * state.cam.zoom);
+        ctx.restore();
+      }
+
+      const jMap = new Map(state.junctions.map(j => [j.id, j]));
+
+      // Draw branches
+      for (const b of state.branches) {
+        const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
+        if (!u || !v) continue;
+        const isActiveLayer = (u.layerId === curLayer.id || v.layerId === curLayer.id);
+        if (!isActiveLayer && !showGhost) continue;
+
+        const p1 = worldToScreen(u.wx, u.wy), p2 = worldToScreen(v.wx, v.wy);
+        ctx.save();
+        ctx.globalAlpha = isActiveLayer ? 0.95 : 0.22;
+        ctx.strokeStyle = (state.selected?.kind === 'branch' && state.selected.id === b.id)
+          ? '#ffffff' : (TYPE_COLORS[b.airway_type] || '#94a3b8');
+        ctx.lineWidth = b.airway_type === 'stopping' ? 2.5 : 4;
+        if (u.layerId !== v.layerId) ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        if (Array.isArray(b.visual_waypoints) && b.visual_waypoints.length > 2) {
+          const mpp = state.metersPerPixel || 1.0;
+          for (let i = 1; i < b.visual_waypoints.length - 1; i++) {
+            const wp = b.visual_waypoints[i];
+            const sp = worldToScreen(wp[0] / mpp, -wp[1] / mpp);
+            ctx.lineTo(sp.x, sp.y);
+          }
+        }
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        // Direction arrow at midpoint
+        const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        const sz = 6;
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath();
+        ctx.moveTo(mx + Math.cos(ang) * sz, my + Math.sin(ang) * sz);
+        ctx.lineTo(mx + Math.cos(ang + 2.5) * sz, my + Math.sin(ang + 2.5) * sz);
+        ctx.lineTo(mx + Math.cos(ang - 2.5) * sz, my + Math.sin(ang - 2.5) * sz);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw active drag edge or polyline preview
+      if ((state.mode === 'edge' && state.dragStartJ && state.dragMouse) || (state.mode === 'polyline' && state.polyPrevJ && state.dragMouse)) {
+        const startJ = state.mode === 'edge' ? state.dragStartJ : state.polyPrevJ;
+        const p1 = worldToScreen(startJ.wx, startJ.wy);
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(state.dragMouse.x, state.dragMouse.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw Stamp Panel live wireframe preview
+      if (state.mode === 'panel' && state.panelPts.length >= 1) {
+        const p0 = state.panelPts[0];
+        const p1 = state.panelPts[1] || (state.dragMouse ? screenToWorld(state.dragMouse.x, state.dragMouse.y) : null);
+        const p2 = state.panelPts[2] || (state.panelPts.length === 2 && state.dragMouse ? screenToWorld(state.dragMouse.x, state.dragMouse.y) : null);
+        if (p1 && !p2) {
+          const s0 = worldToScreen(p0.wx, p0.wy), s1 = worldToScreen(p1.wx, p1.wy);
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.stroke();
+          ctx.restore();
+        } else if (p1 && p2) {
+          const grid = computePanelGridPoints(p0, p1, p2,
+            Math.max(2, Number(document.getElementById('pan-headings').value) || 4),
+            Math.max(2, Number(document.getElementById('pan-crosscuts').value) || 8)
+          );
+          ctx.save();
+          ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+          for (let h = 0; h < grid.length; h++) {
+            ctx.beginPath();
+            for (let c = 0; c < grid[h].length; c++) {
+              const sp = worldToScreen(grid[h][c].wx, grid[h][c].wy);
+              if (c === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+            }
+            ctx.stroke();
+          }
+          for (let c = 0; c < grid[0].length; c++) {
+            ctx.beginPath();
+            for (let h = 0; h < grid.length; h++) {
+              const sp = worldToScreen(grid[h][c].wx, grid[h][c].wy);
+              if (h === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      // Draw junctions
+      for (const j of state.junctions) {
+        const isCur = j.layerId === curLayer.id;
+        if (!isCur && !showGhost) continue;
+        const p = worldToScreen(j.wx, j.wy);
+        const isSel = state.selected?.kind === 'junction' && state.selected.id === j.id;
+        ctx.save();
+        ctx.globalAlpha = isCur ? 1 : 0.25;
+        if (j.rl_locked) {
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, isSel ? 10 : 8.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = isSel ? '#ffffff' : (j.is_surface ? '#facc15' : '#38bdf8');
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isSel ? 7 : 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#090c10';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        if (isCur) {
+          ctx.fillStyle = '#e6edf3';
+          ctx.font = '11px sans-serif';
+          ctx.fillText(j.rl_locked ? `${j.id} [RL]` : j.id, p.x + 8, p.y - 6);
+        }
+        ctx.restore();
+      }
+
+      // Scale calibration points & caliper line
+      if (state.scalePts.length === 2) {
+        const a = worldToScreen(state.scalePts[0].wx, state.scalePts[0].wy);
+        const b = worldToScreen(state.scalePts[1].wx, state.scalePts[1].wy);
+        ctx.save();
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.restore();
+      }
+      for (const pt of state.scalePts) {
+        const p = worldToScreen(pt.wx, pt.wy);
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
-    renderInspector();
-    draw();
-  }
-});
 
-window.addEventListener('pointerup', e => {
-  if (state.panning) { state.panning = false; state.panLast = null; return; }
-  if (state.draggingJ) {
-    if (state.dragMoved) saveSession();
-    state.draggingJ = null;
-    state.dragMoved = false;
-    return;
-  }
-  if (state.mode === 'edge' && state.dragStartJ) {
-    const rect = canvas.getBoundingClientRect();
-    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-    const targetJ = findNearestJunction(sx, sy, true);
-    if (targetJ && targetJ.id !== state.dragStartJ.id) {
-      addBranchBetween(state.dragStartJ, targetJ, document.getElementById('default-edge-type').value);
+    function nextJunctionId(layer) {
+      const used = new Set(state.junctions.map(j => j.id));
+      let idx = state.junctions.length + 1;
+      while (used.has(`J_${layer.id}_${idx}`)) idx++;
+      return `J_${layer.id}_${idx}`;
     }
-    state.dragStartJ = null;
-    state.dragMouse = null;
-    draw();
-  }
-});
 
-// UI Wiring
-function setMode(mode) {
-  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-  state.mode = mode;
-  const labels = {
-    junction: 'Mode: + Junction (Click on raster plan to place)',
-    edge: 'Mode: Connect Edge (Drag from Junction A to Junction B)',
-    select: 'Mode: Select / Move (Click or drag junction, click branch)',
-    scale: 'Mode: Calibrate Scale (Click 2 known points on raster plan)',
-  };
-  statusPill.textContent = labels[state.mode];
-}
-
-document.querySelectorAll('.mode-btn').forEach(btn => {
-  btn.addEventListener('click', () => setMode(btn.dataset.mode));
-});
-
-document.getElementById('btn-undo').addEventListener('click', undo);
-document.getElementById('btn-redo').addEventListener('click', redo);
-
-document.getElementById('scale-apply').addEventListener('click', () => {
-  if (state.scalePts.length !== 2) return;
-  const pxDist = Math.hypot(state.scalePts[1].wx - state.scalePts[0].wx, state.scalePts[1].wy - state.scalePts[0].wy);
-  const realM = Number(document.getElementById('scale-real-m').value);
-  if (realM > 0 && pxDist > 1) {
-    pushHistory();
-    state.metersPerPixel = realM / pxDist;
-    for (const j of state.junctions) {
-      j.x = Number((j.wx * state.metersPerPixel).toFixed(2));
-      j.y = Number((-j.wy * state.metersPerPixel).toFixed(2));
+    function nextBranchId() {
+      const used = new Set(state.branches.map(b => b.id));
+      let idx = state.branches.length + 1;
+      while (used.has(`B_${idx}`)) idx++;
+      return `B_${idx}`;
     }
-    const jMap = new Map(state.junctions.map(n => [n.id, n]));
-    for (const b of state.branches) {
+
+    function computeDipRL(x, y, layer) {
+      if (!layer.dipEnabled) return layer.z;
+      const alpha = ((layer.dipAz ?? 90) * Math.PI) / 180;
+      const theta = ((layer.dipAngle ?? 0) * Math.PI) / 180;
+      const rl0 = Number.isFinite(Number(layer.dipRefRL)) ? Number(layer.dipRefRL) : layer.z;
+      const rx = Number(layer.dipRefX ?? 0);
+      const ry = Number(layer.dipRefY ?? 0);
+      const rl = rl0 - ((x - rx) * Math.sin(alpha) + (y - ry) * Math.cos(alpha)) * Math.tan(theta);
+      return Number(rl.toFixed(2));
+    }
+
+    function recomputeBranchLength(b, jMap) {
       const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
-      if (u && v) b.length_m = Math.max(1, Math.round(Math.hypot(v.x - u.x, v.y - u.y, v.z - u.z) * 100) / 100);
+      if (!u || !v) return;
+      if (Array.isArray(b.visual_waypoints) && b.visual_waypoints.length >= 2) {
+        let total = 0;
+        for (let i = 0; i + 1 < b.visual_waypoints.length; i++) {
+          const a = b.visual_waypoints[i], c = b.visual_waypoints[i + 1];
+          total += Math.hypot(c[0] - a[0], c[1] - a[1], (c[2] ?? u.z) - (a[2] ?? u.z));
+        }
+        b.length_m = Math.max(1, Math.round(total * 100) / 100);
+      } else {
+        b.length_m = Math.max(1, Math.round(Math.hypot(v.x - u.x, v.y - u.y, v.z - u.z) * 100) / 100);
+      }
     }
-    document.getElementById('scale-readout').textContent = `${state.metersPerPixel.toFixed(4)} m/px`;
-    showToast(`Scale calibrated: ${state.metersPerPixel.toFixed(4)} m/px`, 'ok');
-    refreshUI();
-  }
-  state.scalePts = [];
-  document.getElementById('scale-popover').classList.add('hidden');
-  draw();
-});
-document.getElementById('scale-cancel').addEventListener('click', () => {
-  state.scalePts = [];
-  document.getElementById('scale-popover').classList.add('hidden');
-  draw();
-});
 
-document.getElementById('btn-add-layer').addEventListener('click', () => {
-  pushHistory();
-  const n = state.layers.length + 1;
-  const layer = { id: `L${n}`, name: `Seam ${n}`, z: -120 * n, image: null, opacity: 0.85, ox: 0, oy: 0 };
-  state.layers.push(layer);
-  state.activeLayerId = layer.id;
-  refreshUI();
-});
+    function recomputeConnectedBranchLengths(jIdSet) {
+      const jMap = new Map(state.junctions.map(j => [j.id, j]));
+      for (const b of state.branches) {
+        if (jIdSet.has(b.from_junction) || jIdSet.has(b.to_junction)) {
+          recomputeBranchLength(b, jMap);
+        }
+      }
+    }
 
-document.getElementById('layer-name').addEventListener('input', e => {
-  activeLayer().name = e.target.value;
-  renderLayerList();
-  saveSession();
-});
-document.getElementById('layer-z').addEventListener('change', e => {
-  activeLayer().z = Number(e.target.value) || 0;
-  renderLayerList();
-  saveSession();
-  draw();
-});
-document.getElementById('layer-opacity').addEventListener('input', e => {
-  activeLayer().opacity = Number(e.target.value);
-  draw();
-});
-document.getElementById('layer-ox').addEventListener('input', e => {
-  activeLayer().ox = Number(e.target.value) || 0;
-  saveSession();
-  draw();
-});
-document.getElementById('layer-oy').addEventListener('input', e => {
-  activeLayer().oy = Number(e.target.value) || 0;
-  saveSession();
-  draw();
-});
-document.getElementById('chk-ghost-layers').addEventListener('change', draw);
+    function createJunctionAtWorld(wx, wy, opts = {}) {
+      const layer = opts.layer || activeLayer();
+      const x = Number((wx * state.metersPerPixel).toFixed(2));
+      const y = Number((-wy * state.metersPerPixel).toFixed(2));
+      const z = opts.z !== undefined ? opts.z : computeDipRL(x, y, layer);
+      const j = {
+        id: nextJunctionId(layer),
+        layerId: layer.id,
+        wx, wy, x, y, z,
+        is_surface: z === 0,
+        rl_locked: Boolean(opts.rl_locked),
+      };
+      state.junctions.push(j);
+      return j;
+    }
 
-document.getElementById('layer-img-input').addEventListener('change', e => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const url = URL.createObjectURL(file);
-  const img = new Image();
-  img.onload = () => { activeLayer().image = img; draw(); };
-  img.src = url;
-});
+    function createBranchObject(j1, j2, airwayType, extra = {}) {
+      const dx = j2.x - j1.x, dy = j2.y - j1.y, dz = j2.z - j1.z;
+      const len = extra.length_m ?? Math.max(1, Math.round(Math.hypot(dx, dy, dz) * 100) / 100);
+      const isStopping = airwayType === 'stopping';
+      return {
+        id: nextBranchId(),
+        from_junction: j1.id,
+        to_junction: j2.id,
+        length_m: len,
+        area_m2: extra.area_m2 ?? (isStopping ? 10.0 : 12.0),
+        perimeter_m: extra.perimeter_m ?? null,
+        friction_k: extra.friction_k ?? 0.015,
+        resistance_override: extra.resistance_override !== undefined ? extra.resistance_override : (isStopping ? 1200 : null),
+        shock_loss_factor: extra.shock_loss_factor ?? 0.0,
+        regulator_resistance: extra.regulator_resistance ?? 0,
+        fan_id: extra.fan_id ?? '',
+        airway_type: airwayType,
+        ...(extra.visual_waypoints ? { visual_waypoints: extra.visual_waypoints } : {}),
+      };
+    }
 
-document.getElementById('btn-cross-connect').addEventListener('click', () => {
-  const fId = document.getElementById('cross-from').value;
-  const tId = document.getElementById('cross-to').value;
-  const type = document.getElementById('cross-type').value;
-  const j1 = state.junctions.find(j => j.id === fId);
-  const j2 = state.junctions.find(j => j.id === tId);
-  addBranchBetween(j1, j2, type);
-});
+    function addBranchBetween(j1, j2, airwayType, skipHistory = false) {
+      if (!j1 || !j2 || j1.id === j2.id) return null;
+      if (!skipHistory) pushHistory();
+      const b = createBranchObject(j1, j2, airwayType);
+      state.branches.push(b);
+      if (!skipHistory) refreshUI();
+      return b;
+    }
 
-// Inspector save/delete
-document.getElementById('ij-save').addEventListener('click', () => {
-  const j = state.junctions.find(x => x.id === state.selected?.id);
-  if (!j) return;
-  pushHistory();
-  j.x = Number(document.getElementById('ij-x').value);
-  j.y = Number(document.getElementById('ij-y').value);
-  j.z = Number(document.getElementById('ij-z').value);
-  j.is_surface = document.getElementById('ij-surf').checked;
-  refreshUI();
-  showToast(`Updated ${j.id}`, 'ok');
-});
-document.getElementById('ij-del').addEventListener('click', () => {
-  const id = state.selected?.id;
-  if (!id) return;
-  pushHistory();
-  state.junctions = state.junctions.filter(x => x.id !== id);
-  state.branches = state.branches.filter(b => b.from_junction !== id && b.to_junction !== id);
-  state.selected = null;
-  refreshUI();
-  showToast(`Deleted ${id}`);
-});
-document.getElementById('ib-save').addEventListener('click', () => {
-  const b = state.branches.find(x => x.id === state.selected?.id);
-  if (!b) return;
-  pushHistory();
-  b.airway_type = document.getElementById('ib-type').value;
-  b.length_m = Number(document.getElementById('ib-len').value) || b.length_m;
-  b.area_m2 = Number(document.getElementById('ib-area').value) || b.area_m2;
-  b.friction_k = Number(document.getElementById('ib-k').value) || 0.015;
-  b.regulator_resistance = Number(document.getElementById('ib-reg').value) || 0;
-  const ro = document.getElementById('ib-rovr').value;
-  b.resistance_override = ro === '' ? null : Number(ro);
-  b.fan_id = document.getElementById('ib-fan').value.trim();
-  refreshUI();
-  showToast(`Updated ${b.id}`, 'ok');
-});
-document.getElementById('ib-del').addEventListener('click', () => {
-  const id = state.selected?.id;
-  if (!id) return;
-  pushHistory();
-  state.branches = state.branches.filter(b => b.id !== id);
-  state.selected = null;
-  refreshUI();
-  showToast(`Deleted ${id}`);
-});
+    function findBranchSplitCandidate(sx, sy, excludeIds = new Set(), maxDistPx = 10) {
+      const jMap = new Map(state.junctions.map(j => [j.id, j]));
+      let best = null, bestD = maxDistPx;
+      for (const b of state.branches) {
+        if (excludeIds.has(b.from_junction) || excludeIds.has(b.to_junction)) continue;
+        const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
+        if (!u || !v) continue;
+        if (u.layerId !== state.activeLayerId || v.layerId !== state.activeLayerId) continue;
+        const p1 = worldToScreen(u.wx, u.wy), p2 = worldToScreen(v.wx, v.wy);
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const len2 = dx * dx + dy * dy;
+        if (len2 < 4) continue;
+        const t = ((sx - p1.x) * dx + (sy - p1.y) * dy) / len2;
+        if (t <= 0.03 || t >= 0.97) continue;
+        const px = p1.x + t * dx, py = p1.y + t * dy;
+        const d = Math.hypot(sx - px, sy - py);
+        if (d < bestD) {
+          bestD = d;
+          best = {
+            branch: b, u, v, t,
+            projWx: u.wx + t * (v.wx - u.wx),
+            projWy: u.wy + t * (v.wy - u.wy),
+          };
+        }
+      }
+      return best;
+    }
 
-// Fit View, Save/Load Project, Clear
-document.getElementById('btn-fit-view').addEventListener('click', () => {
-  const pts = state.junctions.map(j => ({ x: j.wx, y: j.wy }));
-  const layer = activeLayer();
-  if (layer.image) {
-    const ox = layer.ox || 0, oy = layer.oy || 0;
-    pts.push({ x: ox, y: oy }, { x: ox + layer.image.width, y: oy + layer.image.height });
-  }
-  if (!pts.length) { state.cam = { x: 80, y: 80, zoom: 1.0 }; draw(); return; }
-  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
-  const minX = Math.min(...xs), maxX = Math.max(...xs);
-  const minY = Math.min(...ys), maxY = Math.max(...ys);
-  const w = Math.max(100, maxX - minX), h = Math.max(100, maxY - minY);
-  const pad = 60;
-  state.cam.zoom = Math.max(0.1, Math.min(5, Math.min((canvas.width - pad * 2) / w, (canvas.height - pad * 2) / h)));
-  state.cam.x = (canvas.width - w * state.cam.zoom) / 2 - minX * state.cam.zoom;
-  state.cam.y = (canvas.height - h * state.cam.zoom) / 2 - minY * state.cam.zoom;
-  draw();
-});
+    function splitBranchAt(cand, midJ) {
+      const b = cand.branch;
+      const idx = state.branches.findIndex(x => x.id === b.id);
+      if (idx < 0) return;
+      const origLen = b.length_m || Math.max(1, Math.hypot(cand.v.x - cand.u.x, cand.v.y - cand.u.y, cand.v.z - cand.u.z));
+      const len1 = Math.max(1, Math.round(origLen * cand.t * 100) / 100);
+      const len2 = Math.max(1, Math.round(origLen * (1 - cand.t) * 100) / 100);
+      const shared = {
+        area_m2: b.area_m2,
+        perimeter_m: b.perimeter_m ?? null,
+        friction_k: b.friction_k,
+        shock_loss_factor: b.shock_loss_factor ?? 0.0,
+        regulator_resistance: b.regulator_resistance ?? 0,
+        resistance_override: b.resistance_override ?? null,
+        fan_id: b.fan_id || '',
+      };
+      const b1 = createBranchObject(cand.u, midJ, b.airway_type, { ...shared, length_m: len1 });
+      const b2 = createBranchObject(midJ, cand.v, b.airway_type, { ...shared, length_m: len2 });
+      state.branches.splice(idx, 1, b1, b2);
+    }
 
-document.getElementById('btn-save-proj').addEventListener('click', () => {
-  const blob = new Blob([snapshotData()], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'digitizer_project.json';
-  a.click();
-  showToast('Project saved', 'ok');
-});
+    function resolveOrCreateJunctionAtScreen(sx, sy, wx, wy, excludeIds = new Set()) {
+      const snapJ = findNearestJunction(sx, sy, true, 12);
+      if (snapJ) return { j: snapJ, action: 'snap' };
+      const split = findBranchSplitCandidate(sx, sy, excludeIds, 10);
+      if (split) {
+        const midZ = Number((split.u.z + split.t * (split.v.z - split.u.z)).toFixed(2));
+        const midJ = createJunctionAtWorld(split.projWx, split.projWy, { z: midZ });
+        splitBranchAt(split, midJ);
+        return { j: midJ, action: 'split' };
+      }
+      return { j: createJunctionAtWorld(wx, wy), action: 'new' };
+    }
 
-document.getElementById('proj-file-input').addEventListener('change', async e => {
-  const file = e.target.files?.[0];
-  if (!file) return;
+    function computePanelGridPoints(p0, p1, p2, nHeadings, nCrosscuts) {
+      const ux = p1.wx - p0.wx, uy = p1.wy - p0.wy;
+      const uLen = Math.hypot(ux, uy) || 1;
+      const nx = -uy / uLen, ny = ux / uLen;
+      const vx = p2.wx - p0.wx, vy = p2.wy - p0.wy;
+      const widthSigned = vx * nx + vy * ny;
+      const grid = [];
+      for (let h = 0; h < nHeadings; h++) {
+        const fH = nHeadings > 1 ? h / (nHeadings - 1) : 0;
+        const row = [];
+        for (let c = 0; c < nCrosscuts; c++) {
+          const fC = nCrosscuts > 1 ? c / (nCrosscuts - 1) : 0;
+          row.push({
+            wx: p0.wx + fC * ux + fH * widthSigned * nx,
+            wy: p0.wy + fC * uy + fH * widthSigned * ny,
+          });
+        }
+        grid.push(row);
+      }
+      return grid;
+    }
+
+    function generatePanelFromPts() {
+      if (state.panelPts.length < 3) return;
+      const nH = Math.max(2, Math.min(20, Number(document.getElementById('pan-headings').value) || 4));
+      const nC = Math.max(2, Math.min(60, Number(document.getElementById('pan-crosscuts').value) || 8));
+      const area = Math.max(1, Number(document.getElementById('pan-area').value) || 12.0);
+      const fk = Math.max(0, Number(document.getElementById('pan-k').value) || 0.012);
+      const intakeCnt = Math.max(1, Math.min(nH - 1, Number(document.getElementById('pan-intake-cnt').value) || 2));
+      const autoStop = document.getElementById('pan-stoppings').checked;
+
+      const grid = computePanelGridPoints(state.panelPts[0], state.panelPts[1], state.panelPts[2], nH, nC);
+      pushHistory();
+      const jGrid = [];
+      for (let h = 0; h < nH; h++) {
+        const row = [];
+        for (let c = 0; c < nC; c++) {
+          const sp = worldToScreen(grid[h][c].wx, grid[h][c].wy);
+          const snap = findNearestJunction(sp.x, sp.y, true, 12);
+          row.push(snap || createJunctionAtWorld(grid[h][c].wx, grid[h][c].wy));
+        }
+        jGrid.push(row);
+      }
+      for (let h = 0; h < nH; h++) {
+        const hType = h < intakeCnt ? 'intake' : 'return';
+        for (let c = 0; c < nC - 1; c++) {
+          const u = hType === 'return' ? jGrid[h][c + 1] : jGrid[h][c];
+          const v = hType === 'return' ? jGrid[h][c] : jGrid[h][c + 1];
+          state.branches.push(createBranchObject(u, v, hType, { area_m2: area, friction_k: fk }));
+        }
+      }
+      for (let c = 0; c < nC; c++) {
+        const isFace = c === nC - 1;
+        for (let h = 0; h < nH - 1; h++) {
+          const isIso = h === intakeCnt - 1;
+          if (isFace) {
+            state.branches.push(createBranchObject(jGrid[h][c], jGrid[h + 1][c], 'working', { area_m2: area, friction_k: fk }));
+          } else if (isIso && autoStop) {
+            state.branches.push(createBranchObject(jGrid[h][c], jGrid[h + 1][c], 'stopping', { area_m2: 10.0, friction_k: fk, resistance_override: 1200 }));
+          } else {
+            const xcType = h < intakeCnt - 1 ? 'intake' : (isIso ? 'working' : 'return');
+            state.branches.push(createBranchObject(jGrid[h][c], jGrid[h + 1][c], xcType, { area_m2: area, friction_k: fk }));
+          }
+        }
+      }
+      state.panelPts = [];
+      document.getElementById('panel-popover').classList.add('hidden');
+      refreshUI();
+      showToast(`Stamped ${nH}×${nC} panel (${nH * nC} nodes)`, 'ok');
+    }
+
+    // Phase 4: Hybrid RL Interpolation (Delaunay/Barycentric + IDW p=2 + Fault Isolation)
+    function interpolateUnlockedRLs() {
+      const layer = activeLayer();
+      const layerJs = state.junctions.filter(j => j.layerId === layer.id);
+      const lockedAll = layerJs.filter(j => j.rl_locked);
+      const unlocked = layerJs.filter(j => !j.rl_locked);
+      if (!lockedAll.length) {
+        showToast('Lock at least 1 junction RL on this seam first.', 'err');
+        return;
+      }
+      if (!unlocked.length) {
+        showToast('All junctions on this seam are already RL-locked.', 'ok');
+        return;
+      }
+
+      // Fault & Staple-Pit Isolation: build planar seam adjacency excluding shafts & steep fault drifts
+      const jMap = new Map(layerJs.map(j => [j.id, j]));
+      const adj = new Map(layerJs.map(j => [j.id, []]));
+      for (const b of state.branches) {
+        if (b.airway_type === 'shaft') continue;
+        const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
+        if (!u || !v) continue;
+        const dxy = Math.hypot(v.x - u.x, v.y - u.y);
+        if (dxy > 1e-6 && Math.abs(v.z - u.z) / dxy > 0.25) continue;
+        adj.get(u.id).push(v.id);
+        adj.get(v.id).push(u.id);
+      }
+
+      function componentLockedFor(startId) {
+        const visited = new Set([startId]);
+        const q = [startId];
+        const locks = [];
+        while (q.length) {
+          const cur = q.shift();
+          const j = jMap.get(cur);
+          if (j?.rl_locked) locks.push(j);
+          for (const nxt of adj.get(cur) || []) {
+            if (!visited.has(nxt)) { visited.add(nxt); q.push(nxt); }
+          }
+        }
+        return locks.length ? locks : lockedAll;
+      }
+
+      function interpPoint(px, py, ctrls) {
+        // Try barycentric triangle interpolation if >= 3 controls exist (nearest triangle containing point)
+        if (ctrls.length >= 3) {
+          const sorted = [...ctrls].sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py));
+          const maxCheck = Math.min(sorted.length, 10);
+          for (let i = 0; i < maxCheck - 2; i++) {
+            for (let j = i + 1; j < maxCheck - 1; j++) {
+              for (let k = j + 1; k < maxCheck; k++) {
+                const a = sorted[i], b = sorted[j], c = sorted[k];
+                const det = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+                if (Math.abs(det) < 1e-6) continue;
+                const w1 = ((b.y - c.y) * (px - c.x) + (c.x - b.x) * (py - c.y)) / det;
+                const w2 = ((c.y - a.y) * (px - c.x) + (a.x - c.x) * (py - c.y)) / det;
+                const w3 = 1 - w1 - w2;
+                if (w1 >= -1e-4 && w2 >= -1e-4 && w3 >= -1e-4) {
+                  return Number((w1 * a.z + w2 * b.z + w3 * c.z).toFixed(2));
+                }
+              }
+            }
+          }
+        }
+        // Inverse Distance Weighting (p = 2) fallback
+        let num = 0, den = 0;
+        for (const c of ctrls) {
+          const d2 = (c.x - px) ** 2 + (c.y - py) ** 2;
+          if (d2 < 1e-6) return c.z;
+          const w = 1 / d2;
+          num += w * c.z;
+          den += w;
+        }
+        return Number((num / den).toFixed(2));
+      }
+
+      pushHistory();
+      const changed = new Set();
+      for (const j of unlocked) {
+        const ctrls = componentLockedFor(j.id);
+        j.z = interpPoint(j.x, j.y, ctrls);
+        j.is_surface = j.z === 0;
+        changed.add(j.id);
+      }
+      recomputeConnectedBranchLengths(changed);
+      refreshUI();
+      showToast(`Interpolated RL for ${changed.size} unlocked junction(s)`, 'ok');
+    }
+
+    // Phase 3: Magic Wand Web Worker (+ Blob fallback for file://)
+    let _skelWorker = null;
+    let _skelReqId = 0;
+    const _skelPending = new Map();
+
+    const INLINE_SKEL_SRC = `
+self.onmessage = function(e) {
+  const { id, width, height, rgbaBuffer, seedX, seedY, tolerance } = e.data;
   try {
-    pushHistory();
-    applySnapshot(await file.text());
-    saveSession();
-    showToast(`Loaded ${file.name}`, 'ok');
-  } catch (err) {
-    showToast(`Invalid project file: ${err.message}`, 'err');
-  }
-  e.target.value = '';
-});
-
-function importMv3dJson(data) {
-  if (!Array.isArray(data.junctions) || !Array.isArray(data.branches)) {
-    throw new Error('File must contain "junctions" and "branches" arrays.');
-  }
-  pushHistory();
-  const existingByZ = new Map(state.layers.map(l => [Number(l.z), l]));
-  const uniqueZs = [...new Set(data.junctions.map(j => Number(j.z ?? 0)))].sort((a, b) => b - a);
-  if (!uniqueZs.length) uniqueZs.push(-120);
-
-  state.layers = uniqueZs.map((z, idx) => {
-    const prev = existingByZ.get(z);
-    return {
-      id: prev?.id || `L${idx + 1}`,
-      name: prev?.name || (z === 0 ? 'Surface (Z=0m)' : `Seam Z=${z}m`),
-      z,
-      image: prev?.image || null,
-      opacity: prev?.opacity ?? 0.85,
-      ox: prev?.ox || 0,
-      oy: prev?.oy || 0,
+    const rgba = new Uint8ClampedArray(rgbaBuffer);
+    const mask = new Uint8Array(width * height);
+    const idx0 = (seedY * width + seedX) * 4;
+    const r0 = rgba[idx0], g0 = rgba[idx0+1], b0 = rgba[idx0+2], maxD2 = tolerance * tolerance * 3;
+    const q = new Int32Array(width * height); let h = 0, t = 0;
+    mask[seedY * width + seedX] = 1; q[t++] = seedY * width + seedX;
+    while (h < t) {
+      const p = q[h++], x = p % width, y = (p - x) / width;
+      const push = np => { if (!mask[np]) { const i = np*4, dr=rgba[i]-r0, dg=rgba[i+1]-g0, db=rgba[i+2]-b0; if (dr*dr+dg*dg+db*db<=maxD2) { mask[np]=1; q[t++]=np; } } };
+      if (x > 0) push(p-1); if (x+1 < width) push(p+1); if (y > 0) push(p-width); if (y+1 < height) push(p+width);
+    }
+    const dil = new Uint8Array(width*height), img = new Uint8Array(width*height);
+    for (let y=1; y<height-1; y++) for (let x=1; x<width-1; x++) { const p=y*width+x; if (mask[p]||mask[p-1]||mask[p+1]||mask[p-width]||mask[p+width]) dil[p]=1; }
+    for (let y=1; y<height-1; y++) for (let x=1; x<width-1; x++) { const p=y*width+x; if (dil[p]&&dil[p-1]&&dil[p+1]&&dil[p-width]&&dil[p+width]) img[p]=1; }
+    const rem=[]; let ch=true, it=0;
+    while (ch && it++<200) { ch=false; for (let s=0; s<2; s++) { rem.length=0; for (let y=1; y<height-1; y++) for (let x=1; x<width-1; x++) {
+      const p=y*width+x; if (!img[p]) continue;
+      const p2=img[p-width],p3=img[p-width+1],p4=img[p+1],p5=img[p+width+1],p6=img[p+width],p7=img[p+width-1],p8=img[p-1],p9=img[p-width-1];
+      const B=p2+p3+p4+p5+p6+p7+p8+p9; if (B<2||B>6) continue;
+      const A=(!p2&&p3)+(!p3&&p4)+(!p4&&p5)+(!p5&&p6)+(!p6&&p7)+(!p7&&p8)+(!p8&&p9)+(!p9&&p2); if (A!==1) continue;
+      if (s===0?(p2*p4*p6===0&&p4*p6*p8===0):(p2*p4*p8===0&&p2*p6*p8===0)) rem.push(p);
+    } if (rem.length) { ch=true; for (const p of rem) img[p]=0; } } }
+    const dirs=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]], kps=[], spx=[];
+    for (let y=1; y<height-1; y++) for (let x=1; x<width-1; x++) { const p=y*width+x; if (!img[p]) continue; spx.push(p); let n=0; for (const [dx,dy] of dirs) if (img[(y+dy)*width+x+dx]) n++; if (n===1||n>=3) kps.push({x,y,p}); }
+    if (spx.length<3) { self.postMessage({id,ok:true,graph:{nodes:[],edges:[]}}); return; }
+    if (!kps.length) { const a=spx[0],b=spx[(spx.length/2)|0]; kps.push({x:a%width,y:(a/width)|0,p:a},{x:b%width,y:(b/width)|0,p:b}); }
+    const cid=new Int32Array(width*height).fill(-1), nodes=[], used=new Uint8Array(kps.length);
+    for (let i=0; i<kps.length; i++) { if (used[i]) continue; const cl=[kps[i]]; used[i]=1;
+      for (let m=0; m<cl.length; m++) for (let j=0; j<kps.length; j++) if (!used[j]&&Math.hypot(kps[j].x-cl[m].x,kps[j].y-cl[m].y)<=6) { used[j]=1; cl.push(kps[j]); }
+      const ni=nodes.length; let sx=0,sy=0; for (const k of cl) { sx+=k.x; sy+=k.y; cid[k.p]=ni; } nodes.push({x:sx/cl.length,y:sy/cl.length,members:cl});
+    }
+    const vis=new Uint8Array(width*height), edges=[], seen=new Set();
+    const rdp=(pts,eps)=>{ if (pts.length<=2) return pts; let md=0,ix=0,a=pts[0],b=pts[pts.length-1],dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy;
+      for (let i=1;i<pts.length-1;i++){ const d=l2===0?Math.hypot(pts[i].x-a.x,pts[i].y-a.y):Math.hypot(pts[i].x-(a.x+((pts[i].x-a.x)*dx+(pts[i].y-a.y)*dy)/l2*dx),pts[i].y-(a.y+((pts[i].x-a.x)*dx+(pts[i].y-a.y)*dy)/l2*dy)); if(d>md){md=d;ix=i;} }
+      return md>eps ? rdp(pts.slice(0,ix+1),eps).slice(0,-1).concat(rdp(pts.slice(ix),eps)) : [a,b];
     };
-  });
-  const layerByZ = new Map(state.layers.map(l => [l.z, l.id]));
-  const underground = state.layers.find(l => l.z < 0);
-  state.activeLayerId = (underground || state.layers[0]).id;
+    for (let u=0; u<nodes.length; u++) for (const kp of nodes[u].members) for (const [dx,dy] of dirs) {
+      const nx=kp.x+dx, ny=kp.y+dy, np=ny*width+nx; if (nx<=0||ny<=0||nx>=width-1||ny>=height-1||!img[np]||vis[np]||cid[np]===u) continue;
+      const ch=[{x:nodes[u].x,y:nodes[u].y}]; let cur=np, tgt=cid[cur];
+      while (cur>=0 && tgt<0) { vis[cur]=1; const cx=cur%width, cy=(cur-cx)/width; ch.push({x:cx,y:cy}); let nxt=-1;
+        for (const [ddx,ddy] of dirs) { const tx=cx+ddx,ty=cy+ddy,tp=ty*width+tx; if (tx<=0||ty<=0||tx>=width-1||ty>=height-1||!img[tp]) continue;
+          if (cid[tp]>=0&&cid[tp]!==u){ tgt=cid[tp]; nxt=tp; break; } if (!vis[tp]&&cid[tp]<0){ nxt=tp; break; } }
+        if (tgt>=0) break; cur=nxt;
+      }
+      if (tgt>=0 && tgt!==u) { ch.push({x:nodes[tgt].x,y:nodes[tgt].y}); const key=u<tgt?u+':'+tgt:tgt+':'+u;
+        if (!seen.has(key)){ seen.add(key); edges.push({fromIdx:u,toIdx:tgt,waypoints:rdp(ch,3.0)}); } }
+    }
+    self.postMessage({id,ok:true,graph:{nodes:nodes.map(n=>({x:n.x,y:n.y})),edges}});
+  } catch (err) { self.postMessage({id,ok:false,error:String(err)}); }
+};`;
 
-  const mpp = state.metersPerPixel || 1.0;
-  state.junctions = data.junctions.map(j => {
-    const x = Number(j.x ?? 0), y = Number(j.y ?? 0), z = Number(j.z ?? 0);
-    return {
-      id: String(j.id),
-      layerId: layerByZ.get(z) || state.activeLayerId,
-      wx: x / mpp,
-      wy: -y / mpp,
-      x, y, z,
-      is_surface: Boolean(j.is_surface),
-      fixed_pressure_pa: j.fixed_pressure_pa ?? null,
-      temperature_c: j.temperature_c ?? 22.0,
-      relative_humidity: j.relative_humidity ?? 0.6,
-    };
-  });
+    function getSkeletonWorker() {
+      if (_skelWorker) return _skelWorker;
+      const attach = w => {
+        w.onmessage = e => {
+          const cb = _skelPending.get(e.data.id);
+          if (cb) { _skelPending.delete(e.data.id); cb(e.data); }
+        };
+        return w;
+      };
+      try {
+        _skelWorker = attach(new Worker('./js/skeleton_worker.js'));
+      } catch {
+        const blob = new Blob([INLINE_SKEL_SRC], { type: 'application/javascript' });
+        _skelWorker = attach(new Worker(URL.createObjectURL(blob)));
+      }
+      return _skelWorker;
+    }
 
-  state.branches = data.branches.map(b => ({
-    id: String(b.id),
-    from_junction: String(b.from_junction),
-    to_junction: String(b.to_junction),
-    length_m: Number(b.length_m ?? 100),
-    area_m2: Number(b.area_m2 ?? 12.0),
-    perimeter_m: b.perimeter_m ?? null,
-    friction_k: Number(b.friction_k ?? 0.015),
-    resistance_override: b.resistance_override ?? null,
-    shock_loss_factor: Number(b.shock_loss_factor ?? 0),
-    regulator_resistance: Number(b.regulator_resistance ?? 0),
-    fan_id: b.fan_id || '',
-    fixed_flow_m3s: b.fixed_flow_m3s ?? null,
-    airway_type: b.airway_type || 'working',
-    visual_waypoints: b.visual_waypoints || null,
-  }));
+    function runMagicWandAt(wx, wy) {
+      const layer = activeLayer();
+      if (!layer.image) {
+        showToast('Load a raster plan image on the active layer first.', 'err');
+        return;
+      }
+      const ix = Math.round(wx - (layer.ox || 0));
+      const iy = Math.round(wy - (layer.oy || 0));
+      if (ix < 0 || iy < 0 || ix >= layer.image.width || iy >= layer.image.height) {
+        showToast('Click inside the raster plan image.', 'err');
+        return;
+      }
+      const half = 600;
+      const x0 = Math.max(0, ix - half), y0 = Math.max(0, iy - half);
+      const x1 = Math.min(layer.image.width, ix + half), y1 = Math.min(layer.image.height, iy + half);
+      const w = x1 - x0, h = y1 - y0;
+      const off = document.createElement('canvas');
+      off.width = w; off.height = h;
+      const octx = off.getContext('2d');
+      octx.drawImage(layer.image, x0, y0, w, h, 0, 0, w, h);
+      const imgData = octx.getImageData(0, 0, w, h);
+      const tol = Number(document.getElementById('wand-tol').value) || 32;
+      const reqId = ++_skelReqId;
+      showToast('Skeletonizing corridor...');
 
-  const fans = Array.isArray(data.fans) ? data.fans : [];
-  if (fans.length > 0) {
-    const f0 = fans[0];
-    const pts = f0.points || f0.curve || [];
-    document.getElementById('fan-id').value = f0.id || 'FAN_MAIN';
-    document.getElementById('fan-pts').value = pts.map(p => `${p.flow_m3s}:${p.pressure_pa}`).join(', ');
-    state.extraFans = fans.slice(1);
-  } else {
-    state.extraFans = [];
-  }
-  state.importedMeta = data.metadata || null;
-  state.selected = null;
-  document.getElementById('cnt-f').textContent = Math.max(1, fans.length);
-  refreshUI();
-  document.getElementById('btn-fit-view').click();
-}
+      _skelPending.set(reqId, res => {
+        if (!res.ok) { showToast(`Magic Wand error: ${res.error}`, 'err'); return; }
+        const { nodes, edges } = res.graph;
+        if (!nodes.length || !edges.length) {
+          showToast('No corridor skeleton found — try adjusting Tolerance.', 'err');
+          return;
+        }
+        pushHistory();
+        const createdJ = nodes.map(n => {
+          const nwx = x0 + n.x + (layer.ox || 0);
+          const nwy = y0 + n.y + (layer.oy || 0);
+          const sp = worldToScreen(nwx, nwy);
+          return findNearestJunction(sp.x, sp.y, true, 12) || createJunctionAtWorld(nwx, nwy, { layer });
+        });
+        const edgeType = document.getElementById('default-edge-type').value;
+        const mpp = state.metersPerPixel || 1.0;
+        let addedE = 0;
+        for (const ed of edges) {
+          const u = createdJ[ed.fromIdx], v = createdJ[ed.toIdx];
+          if (!u || !v || u.id === v.id) continue;
+          const wps = (ed.waypoints || []).map((pt, idx) => {
+            const pwx = x0 + pt.x + (layer.ox || 0), pwy = y0 + pt.y + (layer.oy || 0);
+            const px = Number((pwx * mpp).toFixed(2)), py = Number((-pwy * mpp).toFixed(2));
+            const t = ed.waypoints.length > 1 ? idx / (ed.waypoints.length - 1) : 0;
+            const pz = Number((u.z + t * (v.z - u.z)).toFixed(2));
+            return [px, py, pz];
+          });
+          const b = createBranchObject(u, v, edgeType, { visual_waypoints: wps.length > 2 ? wps : null });
+          recomputeBranchLength(b, new Map([[u.id, u], [v.id, v]]));
+          state.branches.push(b);
+          addedE++;
+        }
+        refreshUI();
+        showToast(`Traced ${createdJ.length} nodes, ${addedE} branch(es)`, 'ok');
+      });
 
-document.getElementById('mv3d-file-input').addEventListener('change', async e => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    importMv3dJson(data);
-    showToast(`Imported ${file.name} (${state.junctions.length}J, ${state.branches.length}B)`, 'ok');
-  } catch (err) {
-    showToast(`Invalid .mv3d.json: ${err.message}`, 'err');
-  }
-  e.target.value = '';
-});
+      const buf = imgData.data.buffer;
+      getSkeletonWorker().postMessage({
+        id: reqId, width: w, height: h, rgbaBuffer: buf,
+        seedX: ix - x0, seedY: iy - y0, tolerance: tol,
+      }, [buf]);
+    }
 
-document.getElementById('btn-clear-all').addEventListener('click', () => {
-  if (!state.junctions.length && !state.branches.length) return;
-  pushHistory();
-  state.junctions = [];
-  state.branches = [];
-  state.selected = null;
-  refreshUI();
-  showToast('Cleared junctions and branches');
-});
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      const wBefore = screenToWorld(sx, sy);
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      state.cam.zoom = Math.max(0.1, Math.min(10, state.cam.zoom * factor));
+      state.cam.x = sx - wBefore.x * state.cam.zoom;
+      state.cam.y = sy - wBefore.y * state.cam.zoom;
+      draw();
+    }, { passive: false });
 
-// Keyboard Shortcuts
-window.addEventListener('keydown', e => {
-  const tag = (e.target.tagName || '').toLowerCase();
-  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
-  const k = e.key.toLowerCase();
-  if (k === 'j') setMode('junction');
-  else if (k === 'e') setMode('edge');
-  else if (k === 's') setMode('select');
-  else if (k === 'c') setMode('scale');
-  else if (e.key === 'Delete' || e.key === 'Backspace') {
-    if (state.selected?.kind === 'junction') document.getElementById('ij-del').click();
-    else if (state.selected?.kind === 'branch') document.getElementById('ib-del').click();
-  } else if (e.key === 'Escape') {
-    state.dragStartJ = null; state.dragMouse = null; state.scalePts = [];
-    document.getElementById('scale-popover').classList.add('hidden');
-    state.selected = null;
+    canvas.addEventListener('dblclick', () => {
+      if (state.mode === 'polyline' && state.polyPrevJ) {
+        state.polyPrevJ = null;
+        state.dragMouse = null;
+        draw();
+        showToast('Polyline finished');
+      }
+    });
+
+    canvas.addEventListener('pointerdown', e => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      if (e.button === 1 || e.button === 2) {
+        if (e.button === 2 && state.mode === 'polyline' && state.polyPrevJ) {
+          state.polyPrevJ = null;
+          state.dragMouse = null;
+          draw();
+          showToast('Polyline finished');
+          return;
+        }
+        state.panning = true;
+        state.panLast = { x: e.clientX, y: e.clientY };
+        return;
+      }
+      const w = screenToWorld(sx, sy);
+
+      if (state.mode === 'junction') {
+        pushHistory();
+        const res = resolveOrCreateJunctionAtScreen(sx, sy, w.x, w.y);
+        state.selected = { kind: 'junction', id: res.j.id };
+        refreshUI();
+        if (res.action === 'split') showToast(`Split branch at ${res.j.id}`, 'ok');
+      } else if (state.mode === 'polyline') {
+        pushHistory();
+        const excl = state.polyPrevJ ? new Set([state.polyPrevJ.id]) : new Set();
+        const res = resolveOrCreateJunctionAtScreen(sx, sy, w.x, w.y, excl);
+        if (state.polyPrevJ && res.j.id !== state.polyPrevJ.id) {
+          addBranchBetween(state.polyPrevJ, res.j, document.getElementById('default-edge-type').value, true);
+        }
+        state.polyPrevJ = res.j;
+        state.dragMouse = { x: sx, y: sy };
+        state.selected = { kind: 'junction', id: res.j.id };
+        refreshUI();
+      } else if (state.mode === 'panel') {
+        if (state.panelPts.length >= 3) {
+          state.panelPts = [];
+          document.getElementById('panel-popover').classList.add('hidden');
+        }
+        state.panelPts.push({ wx: w.x, wy: w.y });
+        if (state.panelPts.length === 3) {
+          document.getElementById('panel-popover').classList.remove('hidden');
+        }
+        draw();
+      } else if (state.mode === 'wand') {
+        runMagicWandAt(w.x, w.y);
+      } else if (state.mode === 'edge') {
+        const hitJ = findNearestJunction(sx, sy, true);
+        if (hitJ) {
+          state.dragStartJ = hitJ;
+          state.dragMouse = { x: sx, y: sy };
+        }
+      } else if (state.mode === 'select') {
+        const hitJ = findNearestJunction(sx, sy, false);
+        if (hitJ) {
+          state.selected = { kind: 'junction', id: hitJ.id };
+          state.draggingJ = hitJ;
+          state.dragMoved = false;
+        } else {
+          const hitB = findNearestBranch(sx, sy);
+          state.selected = hitB ? { kind: 'branch', id: hitB.id } : null;
+        }
+        refreshUI();
+      } else if (state.mode === 'scale') {
+        if (state.scalePts.length >= 2) state.scalePts = [];
+        state.scalePts.push({ wx: w.x, wy: w.y });
+        if (state.scalePts.length === 2) {
+          const pxDist = Math.hypot(state.scalePts[1].wx - state.scalePts[0].wx, state.scalePts[1].wy - state.scalePts[0].wy);
+          document.getElementById('scale-px-info').textContent = `Measured: ${pxDist.toFixed(1)} px`;
+          document.getElementById('scale-popover').classList.remove('hidden');
+          document.getElementById('scale-real-m').focus();
+        }
+        draw();
+      }
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (state.panning && state.panLast) {
+        state.cam.x += e.clientX - state.panLast.x;
+        state.cam.y += e.clientY - state.panLast.y;
+        state.panLast = { x: e.clientX, y: e.clientY };
+        draw();
+        return;
+      }
+      if ((state.mode === 'edge' && state.dragStartJ) || (state.mode === 'polyline' && state.polyPrevJ) || (state.mode === 'panel' && state.panelPts.length > 0 && state.panelPts.length < 3)) {
+        const rect = canvas.getBoundingClientRect();
+        state.dragMouse = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        draw();
+      }
+      if (state.mode === 'select' && state.draggingJ) {
+        if (!state.dragMoved) { pushHistory(); state.dragMoved = true; }
+        const rect = canvas.getBoundingClientRect();
+        const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+        const j = state.draggingJ;
+        j.wx = w.x; j.wy = w.y;
+        j.x = Number((w.x * state.metersPerPixel).toFixed(2));
+        j.y = Number((-w.y * state.metersPerPixel).toFixed(2));
+        const jMap = new Map(state.junctions.map(n => [n.id, n]));
+        for (const b of state.branches) {
+          if (b.from_junction === j.id || b.to_junction === j.id) {
+            const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
+            if (u && v) b.length_m = Math.max(1, Math.round(Math.hypot(v.x - u.x, v.y - u.y, v.z - u.z) * 100) / 100);
+          }
+        }
+        renderInspector();
+        draw();
+      }
+    });
+
+    window.addEventListener('pointerup', e => {
+      if (state.panning) { state.panning = false; state.panLast = null; return; }
+      if (state.draggingJ) {
+        if (state.dragMoved) saveSession();
+        state.draggingJ = null;
+        state.dragMoved = false;
+        return;
+      }
+      if (state.mode === 'edge' && state.dragStartJ) {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+        const w = screenToWorld(sx, sy);
+        let targetJ = findNearestJunction(sx, sy, true, 14);
+        if (!targetJ) {
+          const split = findBranchSplitCandidate(sx, sy, new Set([state.dragStartJ.id]), 10);
+          if (split) {
+            pushHistory();
+            const midZ = Number((split.u.z + split.t * (split.v.z - split.u.z)).toFixed(2));
+            targetJ = createJunctionAtWorld(split.projWx, split.projWy, { z: midZ });
+            splitBranchAt(split, targetJ);
+            addBranchBetween(state.dragStartJ, targetJ, document.getElementById('default-edge-type').value, true);
+            refreshUI();
+            showToast(`Connected & split branch at ${targetJ.id}`, 'ok');
+            targetJ = null;
+          }
+        }
+        if (targetJ && targetJ.id !== state.dragStartJ.id) {
+          addBranchBetween(state.dragStartJ, targetJ, document.getElementById('default-edge-type').value);
+        }
+        state.dragStartJ = null;
+        state.dragMouse = null;
+        draw();
+      }
+    });
+
+    // UI Wiring
+    function setMode(mode) {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      state.mode = mode;
+      state.polyPrevJ = null;
+      state.panelPts = [];
+      document.getElementById('panel-popover').classList.add('hidden');
+      document.getElementById('wand-tol-wrap').classList.toggle('hidden', mode !== 'wand');
+      const labels = {
+        junction: 'Mode: + Junction (Click to place; snaps 12px or splits branch 10px)',
+        edge: 'Mode: Connect Edge (Drag Junction A to Junction B or branch)',
+        polyline: 'Mode: Polyline (Click chain; Esc / Right-Click / Dbl-Click to finish)',
+        panel: 'Mode: Stamp Panel (Click 1: Origin, Click 2: Heading end, Click 3: Width)',
+        wand: 'Mode: Magic Wand (Click inside a raster gallery corridor to auto-trace)',
+        select: 'Mode: Select / Move (Click or drag junction, click branch)',
+        scale: 'Mode: Calibrate Scale (Click 2 known points on raster plan)',
+      };
+      statusPill.textContent = labels[state.mode];
+      draw();
+    }
+
+    document.getElementById('wand-tol').addEventListener('input', e => {
+      document.getElementById('wand-tol-val').textContent = e.target.value;
+    });
+    document.getElementById('pan-apply').addEventListener('click', generatePanelFromPts);
+    document.getElementById('pan-cancel').addEventListener('click', () => {
+      state.panelPts = [];
+      document.getElementById('panel-popover').classList.add('hidden');
+      draw();
+    });
+    ['pan-headings', 'pan-crosscuts'].forEach(id => {
+      document.getElementById(id).addEventListener('input', draw);
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+
+    document.getElementById('btn-undo').addEventListener('click', undo);
+    document.getElementById('btn-redo').addEventListener('click', redo);
+
+    document.getElementById('scale-apply').addEventListener('click', () => {
+      if (state.scalePts.length !== 2) return;
+      const pxDist = Math.hypot(state.scalePts[1].wx - state.scalePts[0].wx, state.scalePts[1].wy - state.scalePts[0].wy);
+      const realM = Number(document.getElementById('scale-real-m').value);
+      if (realM > 0 && pxDist > 1) {
+        pushHistory();
+        state.metersPerPixel = realM / pxDist;
+        for (const j of state.junctions) {
+          j.x = Number((j.wx * state.metersPerPixel).toFixed(2));
+          j.y = Number((-j.wy * state.metersPerPixel).toFixed(2));
+        }
+        const jMap = new Map(state.junctions.map(n => [n.id, n]));
+        for (const b of state.branches) {
+          const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
+          if (u && v) b.length_m = Math.max(1, Math.round(Math.hypot(v.x - u.x, v.y - u.y, v.z - u.z) * 100) / 100);
+        }
+        document.getElementById('scale-readout').textContent = `${state.metersPerPixel.toFixed(4)} m/px`;
+        showToast(`Scale calibrated: ${state.metersPerPixel.toFixed(4)} m/px`, 'ok');
+        refreshUI();
+      }
+      state.scalePts = [];
+      document.getElementById('scale-popover').classList.add('hidden');
+      draw();
+    });
+    document.getElementById('scale-cancel').addEventListener('click', () => {
+      state.scalePts = [];
+      document.getElementById('scale-popover').classList.add('hidden');
+      draw();
+    });
+
+    document.getElementById('btn-add-layer').addEventListener('click', () => {
+      pushHistory();
+      const n = state.layers.length + 1;
+      const layer = { id: `L${n}`, name: `Seam ${n}`, z: -120 * n, image: null, opacity: 0.85, ox: 0, oy: 0 };
+      state.layers.push(layer);
+      state.activeLayerId = layer.id;
+      refreshUI();
+    });
+
+    document.getElementById('layer-name').addEventListener('input', e => {
+      activeLayer().name = e.target.value;
+      renderLayerList();
+      saveSession();
+    });
+    document.getElementById('layer-z').addEventListener('change', e => {
+      activeLayer().z = Number(e.target.value) || 0;
+      renderLayerList();
+      saveSession();
+      draw();
+    });
+    document.getElementById('layer-opacity').addEventListener('input', e => {
+      activeLayer().opacity = Number(e.target.value);
+      draw();
+    });
+    document.getElementById('layer-ox').addEventListener('input', e => {
+      activeLayer().ox = Number(e.target.value) || 0;
+      saveSession();
+      draw();
+    });
+    document.getElementById('layer-oy').addEventListener('input', e => {
+      activeLayer().oy = Number(e.target.value) || 0;
+      saveSession();
+      draw();
+    });
+    document.getElementById('dip-enabled').addEventListener('change', e => {
+      activeLayer().dipEnabled = e.target.checked;
+      saveSession();
+    });
+    document.getElementById('dip-ref-rl').addEventListener('input', e => {
+      activeLayer().dipRefRL = Number(e.target.value);
+      saveSession();
+    });
+    document.getElementById('dip-az').addEventListener('input', e => {
+      activeLayer().dipAz = Number(e.target.value) || 0;
+      saveSession();
+    });
+    document.getElementById('dip-angle').addEventListener('input', e => {
+      activeLayer().dipAngle = Number(e.target.value) || 0;
+      saveSession();
+    });
+    document.getElementById('dip-rx').addEventListener('input', e => {
+      activeLayer().dipRefX = Number(e.target.value) || 0;
+      saveSession();
+    });
+    document.getElementById('dip-ry').addEventListener('input', e => {
+      activeLayer().dipRefY = Number(e.target.value) || 0;
+      saveSession();
+    });
+    document.getElementById('btn-interp-rl').addEventListener('click', interpolateUnlockedRLs);
+    document.getElementById('chk-ghost-layers').addEventListener('change', draw);
+
+    document.getElementById('layer-img-input').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { activeLayer().image = img; draw(); };
+      img.src = url;
+    });
+
+    document.getElementById('btn-cross-connect').addEventListener('click', () => {
+      const fId = document.getElementById('cross-from').value;
+      const tId = document.getElementById('cross-to').value;
+      const type = document.getElementById('cross-type').value;
+      const j1 = state.junctions.find(j => j.id === fId);
+      const j2 = state.junctions.find(j => j.id === tId);
+      addBranchBetween(j1, j2, type);
+    });
+
+    // Inspector save/delete
+    document.getElementById('ij-z').addEventListener('input', () => {
+      document.getElementById('ij-rl-locked').checked = true;
+    });
+    document.getElementById('ij-save').addEventListener('click', () => {
+      const j = state.junctions.find(x => x.id === state.selected?.id);
+      if (!j) return;
+      pushHistory();
+      j.x = Number(document.getElementById('ij-x').value);
+      j.y = Number(document.getElementById('ij-y').value);
+      j.z = Number(document.getElementById('ij-z').value);
+      j.rl_locked = document.getElementById('ij-rl-locked').checked;
+      j.is_surface = document.getElementById('ij-surf').checked;
+      recomputeConnectedBranchLengths(new Set([j.id]));
+      refreshUI();
+      showToast(`Updated ${j.id}`, 'ok');
+    });
+    document.getElementById('ij-del').addEventListener('click', () => {
+      const id = state.selected?.id;
+      if (!id) return;
+      pushHistory();
+      state.junctions = state.junctions.filter(x => x.id !== id);
+      state.branches = state.branches.filter(b => b.from_junction !== id && b.to_junction !== id);
+      state.selected = null;
+      refreshUI();
+      showToast(`Deleted ${id}`);
+    });
+    document.getElementById('ib-save').addEventListener('click', () => {
+      const b = state.branches.find(x => x.id === state.selected?.id);
+      if (!b) return;
+      pushHistory();
+      b.airway_type = document.getElementById('ib-type').value;
+      b.length_m = Number(document.getElementById('ib-len').value) || b.length_m;
+      b.area_m2 = Number(document.getElementById('ib-area').value) || b.area_m2;
+      b.friction_k = Number(document.getElementById('ib-k').value) || 0.015;
+      b.regulator_resistance = Number(document.getElementById('ib-reg').value) || 0;
+      const ro = document.getElementById('ib-rovr').value;
+      b.resistance_override = ro === '' ? null : Number(ro);
+      b.fan_id = document.getElementById('ib-fan').value.trim();
+      refreshUI();
+      showToast(`Updated ${b.id}`, 'ok');
+    });
+    document.getElementById('ib-del').addEventListener('click', () => {
+      const id = state.selected?.id;
+      if (!id) return;
+      pushHistory();
+      state.branches = state.branches.filter(b => b.id !== id);
+      state.selected = null;
+      refreshUI();
+      showToast(`Deleted ${id}`);
+    });
+
+    // Fit View, Save/Load Project, Clear
+    document.getElementById('btn-fit-view').addEventListener('click', () => {
+      const pts = state.junctions.map(j => ({ x: j.wx, y: j.wy }));
+      const layer = activeLayer();
+      if (layer.image) {
+        const ox = layer.ox || 0, oy = layer.oy || 0;
+        pts.push({ x: ox, y: oy }, { x: ox + layer.image.width, y: oy + layer.image.height });
+      }
+      if (!pts.length) { state.cam = { x: 80, y: 80, zoom: 1.0 }; draw(); return; }
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const w = Math.max(100, maxX - minX), h = Math.max(100, maxY - minY);
+      const pad = 60;
+      state.cam.zoom = Math.max(0.1, Math.min(5, Math.min((canvas.width - pad * 2) / w, (canvas.height - pad * 2) / h)));
+      state.cam.x = (canvas.width - w * state.cam.zoom) / 2 - minX * state.cam.zoom;
+      state.cam.y = (canvas.height - h * state.cam.zoom) / 2 - minY * state.cam.zoom;
+      draw();
+    });
+
+    document.getElementById('btn-save-proj').addEventListener('click', () => {
+      const blob = new Blob([snapshotData()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'digitizer_project.json';
+      a.click();
+      showToast('Project saved', 'ok');
+    });
+
+    document.getElementById('proj-file-input').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        pushHistory();
+        applySnapshot(await file.text());
+        saveSession();
+        showToast(`Loaded ${file.name}`, 'ok');
+      } catch (err) {
+        showToast(`Invalid project file: ${err.message}`, 'err');
+      }
+      e.target.value = '';
+    });
+
+    function importMv3dJson(data) {
+      if (!Array.isArray(data.junctions) || !Array.isArray(data.branches)) {
+        throw new Error('File must contain "junctions" and "branches" arrays.');
+      }
+      pushHistory();
+      const existingByZ = new Map(state.layers.map(l => [Number(l.z), l]));
+      const uniqueZs = [...new Set(data.junctions.map(j => Number(j.z ?? 0)))].sort((a, b) => b - a);
+      if (!uniqueZs.length) uniqueZs.push(-120);
+
+      state.layers = uniqueZs.map((z, idx) => {
+        const prev = existingByZ.get(z);
+        return {
+          id: prev?.id || `L${idx + 1}`,
+          name: prev?.name || (z === 0 ? 'Surface (Z=0m)' : `Seam Z=${z}m`),
+          z,
+          image: prev?.image || null,
+          opacity: prev?.opacity ?? 0.85,
+          ox: prev?.ox || 0,
+          oy: prev?.oy || 0,
+        };
+      });
+      const layerByZ = new Map(state.layers.map(l => [l.z, l.id]));
+      const underground = state.layers.find(l => l.z < 0);
+      state.activeLayerId = (underground || state.layers[0]).id;
+
+      const mpp = state.metersPerPixel || 1.0;
+      state.junctions = data.junctions.map(j => {
+        const x = Number(j.x ?? 0), y = Number(j.y ?? 0), z = Number(j.z ?? 0);
+        return {
+          id: String(j.id),
+          layerId: layerByZ.get(z) || state.activeLayerId,
+          wx: x / mpp,
+          wy: -y / mpp,
+          x, y, z,
+          is_surface: Boolean(j.is_surface),
+          fixed_pressure_pa: j.fixed_pressure_pa ?? null,
+          temperature_c: j.temperature_c ?? 22.0,
+          relative_humidity: j.relative_humidity ?? 0.6,
+        };
+      });
+
+      state.branches = data.branches.map(b => ({
+        id: String(b.id),
+        from_junction: String(b.from_junction),
+        to_junction: String(b.to_junction),
+        length_m: Number(b.length_m ?? 100),
+        area_m2: Number(b.area_m2 ?? 12.0),
+        perimeter_m: b.perimeter_m ?? null,
+        friction_k: Number(b.friction_k ?? 0.015),
+        resistance_override: b.resistance_override ?? null,
+        shock_loss_factor: Number(b.shock_loss_factor ?? 0),
+        regulator_resistance: Number(b.regulator_resistance ?? 0),
+        fan_id: b.fan_id || '',
+        fixed_flow_m3s: b.fixed_flow_m3s ?? null,
+        airway_type: b.airway_type || 'working',
+        visual_waypoints: b.visual_waypoints || null,
+      }));
+
+      const fans = Array.isArray(data.fans) ? data.fans : [];
+      if (fans.length > 0) {
+        const f0 = fans[0];
+        const pts = f0.points || f0.curve || [];
+        document.getElementById('fan-id').value = f0.id || 'FAN_MAIN';
+        document.getElementById('fan-pts').value = pts.map(p => `${p.flow_m3s}:${p.pressure_pa}`).join(', ');
+        state.extraFans = fans.slice(1);
+      } else {
+        state.extraFans = [];
+      }
+      state.importedMeta = data.metadata || null;
+      state.selected = null;
+      document.getElementById('cnt-f').textContent = Math.max(1, fans.length);
+      refreshUI();
+      document.getElementById('btn-fit-view').click();
+    }
+
+    document.getElementById('mv3d-file-input').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        importMv3dJson(data);
+        showToast(`Imported ${file.name} (${state.junctions.length}J, ${state.branches.length}B)`, 'ok');
+      } catch (err) {
+        showToast(`Invalid .mv3d.json: ${err.message}`, 'err');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      if (!state.junctions.length && !state.branches.length) return;
+      pushHistory();
+      state.junctions = [];
+      state.branches = [];
+      state.selected = null;
+      refreshUI();
+      showToast('Cleared junctions and branches');
+    });
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', e => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+      if (k === 'j') setMode('junction');
+      else if (k === 'e') setMode('edge');
+      else if (k === 'p') setMode('polyline');
+      else if (k === 'g') setMode('panel');
+      else if (k === 'w') setMode('wand');
+      else if (k === 's') setMode('select');
+      else if (k === 'c') setMode('scale');
+      else if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (state.selected?.kind === 'junction') document.getElementById('ij-del').click();
+        else if (state.selected?.kind === 'branch') document.getElementById('ib-del').click();
+      } else if (e.key === 'Escape') {
+        state.dragStartJ = null; state.dragMouse = null; state.scalePts = [];
+        state.polyPrevJ = null; state.panelPts = [];
+        document.getElementById('scale-popover').classList.add('hidden');
+        document.getElementById('panel-popover').classList.add('hidden');
+        state.selected = null;
+        refreshUI(false);
+      }
+    });
+
+    // Build canonical .mv3d.json & Send to MineVent3D Studio
+    function buildMv3dJson() {
+      const fanId = document.getElementById('fan-id').value.trim() || 'FAN_MAIN';
+      const fanPts = document.getElementById('fan-pts').value.split(',').map(pair => {
+        const [q, p] = pair.split(':').map(Number);
+        return [q, p];
+      }).filter(([q, p]) => Number.isFinite(q) && Number.isFinite(p));
+      const fans = [];
+      if (fanPts.length >= 2) {
+        fans.push({ id: fanId, name: fanId, points: fanPts.map(([flow_m3s, pressure_pa]) => ({ flow_m3s, pressure_pa })) });
+      }
+      if (Array.isArray(state.extraFans)) fans.push(...state.extraFans);
+      return {
+        schema_version: '1.0.0',
+        metadata: state.importedMeta || { name: 'Digitized Mine Network', source: 'Raster Mine Plan Digitizer' },
+        junctions: state.junctions.map(j => ({
+          id: j.id, x: j.x, y: j.y, z: j.z,
+          is_surface: Boolean(j.is_surface),
+          ...(j.fixed_pressure_pa != null ? { fixed_pressure_pa: j.fixed_pressure_pa } : {}),
+          temperature_c: j.temperature_c ?? 22.0,
+          relative_humidity: j.relative_humidity ?? 0.6,
+        })),
+        branches: state.branches.map(b => ({
+          id: b.id, from_junction: b.from_junction, to_junction: b.to_junction,
+          length_m: b.length_m, area_m2: b.area_m2,
+          ...(b.perimeter_m != null ? { perimeter_m: b.perimeter_m } : {}),
+          friction_k: b.friction_k,
+          resistance_override: b.resistance_override ?? null,
+          shock_loss_factor: b.shock_loss_factor ?? 0.0,
+          regulator_resistance: b.regulator_resistance || 0,
+          fan_id: b.fan_id || null,
+          ...(b.fixed_flow_m3s != null ? { fixed_flow_m3s: b.fixed_flow_m3s } : {}),
+          airway_type: b.airway_type,
+          ...(b.visual_waypoints ? { visual_waypoints: b.visual_waypoints } : {}),
+        })),
+        fans,
+      };
+    }
+
+    document.getElementById('btn-export-mv3d').addEventListener('click', () => {
+      if (state.junctions.length < 2 || state.branches.length < 1) {
+        showToast('Place at least 2 junctions and 1 branch before exporting.', 'err');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(buildMv3dJson(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'network.mv3d.json';
+      a.click();
+      showToast('Exported network.mv3d.json', 'ok');
+    });
+
+    document.getElementById('btn-send-studio').addEventListener('click', () => {
+      if (state.junctions.length < 2 || state.branches.length < 1) {
+        showToast('Place at least 2 junctions and 1 branch first.', 'err');
+        return;
+      }
+      const mv3d = buildMv3dJson();
+      try {
+        localStorage.setItem('mv3d_handoff_network', JSON.stringify(mv3d));
+        const bc = new BroadcastChannel('mv3d_handoff');
+        bc.postMessage({ type: 'load_network', network: mv3d });
+        bc.close();
+      } catch { }
+      window.open('./index.html?handoff=1', '_blank');
+      showToast('Sent network to MineVent3D Studio!', 'ok');
+    });
+
+    // Excel Export
+    document.getElementById('btn-export-xlsx').addEventListener('click', () => {
+      if (state.junctions.length < 2 || state.branches.length < 1) {
+        showToast('Place at least 2 junctions and 1 branch before exporting.', 'err');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const jRows = state.junctions.map(j => ({
+        id: j.id, x: j.x, y: j.y, z: j.z,
+        is_surface: j.is_surface, temperature_c: 22.0, relative_humidity: 0.6,
+      }));
+      const bRows = state.branches.map(b => ({
+        id: b.id, from_junction: b.from_junction, to_junction: b.to_junction,
+        length_m: b.length_m, area_m2: b.area_m2, friction_k: b.friction_k,
+        resistance_override: b.resistance_override ?? '',
+        shock_loss_factor: 0.0, regulator_resistance: b.regulator_resistance,
+        fan_id: b.fan_id || '', airway_type: b.airway_type,
+      }));
+      const fanId = document.getElementById('fan-id').value.trim() || 'FAN_MAIN';
+      const fRows = document.getElementById('fan-pts').value.split(',').map(pair => {
+        const [q, p] = pair.split(':').map(Number);
+        return { id: fanId, name: fanId, flow_m3s: q || 0, pressure_pa: p || 0 };
+      }).filter(r => Number.isFinite(r.flow_m3s));
+
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(jRows), 'Junctions');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(bRows), 'Branches');
+      if (fRows.length >= 2) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fRows), 'Fans');
+      XLSX.writeFile(wb, 'digitized_mine_network.xlsx');
+    });
+
+    function renderLayerList() {
+      const list = document.getElementById('layer-list');
+      list.innerHTML = '';
+      for (const l of state.layers) {
+        const div = document.createElement('div');
+        div.className = 'layer-item' + (l.id === state.activeLayerId ? ' active' : '');
+        div.innerHTML = `<span>${l.name}</span><span class="muted">Z=${l.z}m</span>`;
+        div.addEventListener('click', () => { state.activeLayerId = l.id; refreshUI(); });
+        list.appendChild(div);
+      }
+      const cur = activeLayer();
+      document.getElementById('layer-name').value = cur.name;
+      document.getElementById('layer-z').value = cur.z;
+      document.getElementById('layer-opacity').value = cur.opacity;
+      document.getElementById('layer-ox').value = cur.ox || 0;
+      document.getElementById('layer-oy').value = cur.oy || 0;
+      document.getElementById('dip-enabled').checked = Boolean(cur.dipEnabled);
+      document.getElementById('dip-ref-rl').value = cur.dipRefRL ?? cur.z;
+      document.getElementById('dip-az').value = cur.dipAz ?? 90;
+      document.getElementById('dip-angle').value = cur.dipAngle ?? 5;
+      document.getElementById('dip-rx').value = cur.dipRefX ?? 0;
+      document.getElementById('dip-ry').value = cur.dipRefY ?? 0;
+    }
+
+    function renderInspector() {
+      const none = document.getElementById('insp-none');
+      const ij = document.getElementById('insp-junction');
+      const ib = document.getElementById('insp-branch');
+      none.classList.add('hidden'); ij.classList.add('hidden'); ib.classList.add('hidden');
+
+      if (state.selected?.kind === 'junction') {
+        const j = state.junctions.find(x => x.id === state.selected.id);
+        if (j) {
+          ij.classList.remove('hidden');
+          document.getElementById('ij-id').value = j.id;
+          document.getElementById('ij-x').value = j.x;
+          document.getElementById('ij-y').value = j.y;
+          document.getElementById('ij-z').value = j.z;
+          document.getElementById('ij-rl-locked').checked = Boolean(j.rl_locked);
+          document.getElementById('ij-surf').checked = j.is_surface;
+          return;
+        }
+      } else if (state.selected?.kind === 'branch') {
+        const b = state.branches.find(x => x.id === state.selected.id);
+        if (b) {
+          ib.classList.remove('hidden');
+          document.getElementById('ib-id').value = b.id;
+          document.getElementById('ib-type').value = b.airway_type;
+          document.getElementById('ib-len').value = b.length_m;
+          document.getElementById('ib-area').value = b.area_m2;
+          document.getElementById('ib-k').value = b.friction_k;
+          document.getElementById('ib-reg').value = b.regulator_resistance;
+          document.getElementById('ib-rovr').value = b.resistance_override ?? '';
+          document.getElementById('ib-fan').value = b.fan_id || '';
+          return;
+        }
+      }
+      none.classList.remove('hidden');
+    }
+
+    function refreshUI(save = true) {
+      renderLayerList();
+      renderInspector();
+      document.getElementById('cnt-j').textContent = state.junctions.length;
+      document.getElementById('cnt-b').textContent = state.branches.length;
+      const cf = document.getElementById('cross-from');
+      const ct = document.getElementById('cross-to');
+      const opts = state.junctions.map(j => `<option value="${j.id}">${j.id} (Z=${j.z}m)</option>`).join('');
+      cf.innerHTML = opts; ct.innerHTML = opts;
+      if (save) saveSession();
+      draw();
+    }
+
+    restoreSession();
+    resizeCanvas();
     refreshUI(false);
-  }
-});
-
-// Build canonical .mv3d.json & Send to MineVent3D Studio
-function buildMv3dJson() {
-  const fanId = document.getElementById('fan-id').value.trim() || 'FAN_MAIN';
-  const fanPts = document.getElementById('fan-pts').value.split(',').map(pair => {
-    const [q, p] = pair.split(':').map(Number);
-    return [q, p];
-  }).filter(([q, p]) => Number.isFinite(q) && Number.isFinite(p));
-  const fans = [];
-  if (fanPts.length >= 2) {
-    fans.push({ id: fanId, name: fanId, points: fanPts.map(([flow_m3s, pressure_pa]) => ({ flow_m3s, pressure_pa })) });
-  }
-  if (Array.isArray(state.extraFans)) fans.push(...state.extraFans);
-  return {
-    schema_version: '1.0.0',
-    metadata: state.importedMeta || { name: 'Digitized Mine Network', source: 'Raster Mine Plan Digitizer' },
-    junctions: state.junctions.map(j => ({
-      id: j.id, x: j.x, y: j.y, z: j.z,
-      is_surface: Boolean(j.is_surface),
-      ...(j.fixed_pressure_pa != null ? { fixed_pressure_pa: j.fixed_pressure_pa } : {}),
-      temperature_c: j.temperature_c ?? 22.0,
-      relative_humidity: j.relative_humidity ?? 0.6,
-    })),
-    branches: state.branches.map(b => ({
-      id: b.id, from_junction: b.from_junction, to_junction: b.to_junction,
-      length_m: b.length_m, area_m2: b.area_m2,
-      ...(b.perimeter_m != null ? { perimeter_m: b.perimeter_m } : {}),
-      friction_k: b.friction_k,
-      resistance_override: b.resistance_override ?? null,
-      shock_loss_factor: b.shock_loss_factor ?? 0.0,
-      regulator_resistance: b.regulator_resistance || 0,
-      fan_id: b.fan_id || null,
-      ...(b.fixed_flow_m3s != null ? { fixed_flow_m3s: b.fixed_flow_m3s } : {}),
-      airway_type: b.airway_type,
-      ...(b.visual_waypoints ? { visual_waypoints: b.visual_waypoints } : {}),
-    })),
-    fans,
-  };
-}
-
-document.getElementById('btn-export-mv3d').addEventListener('click', () => {
-  if (state.junctions.length < 2 || state.branches.length < 1) {
-    showToast('Place at least 2 junctions and 1 branch before exporting.', 'err');
-    return;
-  }
-  const blob = new Blob([JSON.stringify(buildMv3dJson(), null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'network.mv3d.json';
-  a.click();
-  showToast('Exported network.mv3d.json', 'ok');
-});
-
-document.getElementById('btn-send-studio').addEventListener('click', () => {
-  if (state.junctions.length < 2 || state.branches.length < 1) {
-    showToast('Place at least 2 junctions and 1 branch first.', 'err');
-    return;
-  }
-  const mv3d = buildMv3dJson();
-  try {
-    localStorage.setItem('mv3d_handoff_network', JSON.stringify(mv3d));
-    const bc = new BroadcastChannel('mv3d_handoff');
-    bc.postMessage({ type: 'load_network', network: mv3d });
-    bc.close();
-  } catch {}
-  window.open('./index.html?handoff=1', '_blank');
-  showToast('Sent network to MineVent3D Studio!', 'ok');
-});
-
-// Excel Export
-document.getElementById('btn-export-xlsx').addEventListener('click', () => {
-  if (state.junctions.length < 2 || state.branches.length < 1) {
-    showToast('Place at least 2 junctions and 1 branch before exporting.', 'err');
-    return;
-  }
-  const wb = XLSX.utils.book_new();
-  const jRows = state.junctions.map(j => ({
-    id: j.id, x: j.x, y: j.y, z: j.z,
-    is_surface: j.is_surface, temperature_c: 22.0, relative_humidity: 0.6,
-  }));
-  const bRows = state.branches.map(b => ({
-    id: b.id, from_junction: b.from_junction, to_junction: b.to_junction,
-    length_m: b.length_m, area_m2: b.area_m2, friction_k: b.friction_k,
-    resistance_override: b.resistance_override ?? '',
-    shock_loss_factor: 0.0, regulator_resistance: b.regulator_resistance,
-    fan_id: b.fan_id || '', airway_type: b.airway_type,
-  }));
-  const fanId = document.getElementById('fan-id').value.trim() || 'FAN_MAIN';
-  const fRows = document.getElementById('fan-pts').value.split(',').map(pair => {
-    const [q, p] = pair.split(':').map(Number);
-    return { id: fanId, name: fanId, flow_m3s: q || 0, pressure_pa: p || 0 };
-  }).filter(r => Number.isFinite(r.flow_m3s));
-
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(jRows), 'Junctions');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(bRows), 'Branches');
-  if (fRows.length >= 2) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fRows), 'Fans');
-  XLSX.writeFile(wb, 'digitized_mine_network.xlsx');
-});
-
-function renderLayerList() {
-  const list = document.getElementById('layer-list');
-  list.innerHTML = '';
-  for (const l of state.layers) {
-    const div = document.createElement('div');
-    div.className = 'layer-item' + (l.id === state.activeLayerId ? ' active' : '');
-    div.innerHTML = `<span>${l.name}</span><span class="muted">Z=${l.z}m</span>`;
-    div.addEventListener('click', () => { state.activeLayerId = l.id; refreshUI(); });
-    list.appendChild(div);
-  }
-  const cur = activeLayer();
-  document.getElementById('layer-name').value = cur.name;
-  document.getElementById('layer-z').value = cur.z;
-  document.getElementById('layer-opacity').value = cur.opacity;
-  document.getElementById('layer-ox').value = cur.ox || 0;
-  document.getElementById('layer-oy').value = cur.oy || 0;
-}
-
-function renderInspector() {
-  const none = document.getElementById('insp-none');
-  const ij = document.getElementById('insp-junction');
-  const ib = document.getElementById('insp-branch');
-  none.classList.add('hidden'); ij.classList.add('hidden'); ib.classList.add('hidden');
-
-  if (state.selected?.kind === 'junction') {
-    const j = state.junctions.find(x => x.id === state.selected.id);
-    if (j) {
-      ij.classList.remove('hidden');
-      document.getElementById('ij-id').value = j.id;
-      document.getElementById('ij-x').value = j.x;
-      document.getElementById('ij-y').value = j.y;
-      document.getElementById('ij-z').value = j.z;
-      document.getElementById('ij-surf').checked = j.is_surface;
-      return;
-    }
-  } else if (state.selected?.kind === 'branch') {
-    const b = state.branches.find(x => x.id === state.selected.id);
-    if (b) {
-      ib.classList.remove('hidden');
-      document.getElementById('ib-id').value = b.id;
-      document.getElementById('ib-type').value = b.airway_type;
-      document.getElementById('ib-len').value = b.length_m;
-      document.getElementById('ib-area').value = b.area_m2;
-      document.getElementById('ib-k').value = b.friction_k;
-      document.getElementById('ib-reg').value = b.regulator_resistance;
-      document.getElementById('ib-rovr').value = b.resistance_override ?? '';
-      document.getElementById('ib-fan').value = b.fan_id || '';
-      return;
-    }
-  }
-  none.classList.remove('hidden');
-}
-
-function refreshUI(save = true) {
-  renderLayerList();
-  renderInspector();
-  document.getElementById('cnt-j').textContent = state.junctions.length;
-  document.getElementById('cnt-b').textContent = state.branches.length;
-  const cf = document.getElementById('cross-from');
-  const ct = document.getElementById('cross-to');
-  const opts = state.junctions.map(j => `<option value="${j.id}">${j.id} (Z=${j.z}m)</option>`).join('');
-  cf.innerHTML = opts; ct.innerHTML = opts;
-  if (save) saveSession();
-  draw();
-}
-
-restoreSession();
-resizeCanvas();
-refreshUI(false);
-updateHistoryButtons();
-</script>
+    updateHistoryButtons();
+  </script>
 </body>
+
 </html>
