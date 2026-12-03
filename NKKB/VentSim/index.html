@@ -68,11 +68,10 @@
         <!-- Empty State Prompt (shown until a network is loaded) -->
         <div id="empty-state" class="empty-state">
           <h3>No Mine Network Loaded</h3>
-          <p>Open an existing <code>.mv3d.json</code> file, generate one from Excel or CAD DXF, or open the Tutorial Guide to try sample mines.</p>
-          <div class="empty-actions">
-            <a href="./plan_digitizer.html" target="_blank" class="btn btn-secondary" style="text-decoration:none;">Plan Digitizer</a>
-            <button id="empty-btn-generate" class="btn btn-primary">Generate .mv3d.json</button>
-            <button id="empty-btn-tutorial" class="btn btn-accent">Tutorial Guide</button>
+          <p style="margin-bottom:0;">Use the top toolbar above to <strong>Open .mv3d.json</strong>, <strong>Generate .mv3d.json</strong> from Excel/DXF, launch the <strong>Plan Digitizer</strong>, or open the <strong>Tutorial Guide</strong> for sample mines.</p>
+          <div class="empty-actions hidden">
+            <button id="empty-btn-generate" class="btn btn-primary" tabindex="-1">Generate .mv3d.json</button>
+            <button id="empty-btn-tutorial" class="btn btn-accent" tabindex="-1">Tutorial Guide</button>
           </div>
         </div>
 

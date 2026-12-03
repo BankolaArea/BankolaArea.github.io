@@ -126,6 +126,7 @@
       </select>
       <span style="color:var(--border)">|</span>
       <button id="btn-export-xlsx" class="btn btn-secondary">Export .xlsx</button>
+      <button id="btn-export-mv3d" class="btn btn-secondary">Export .mv3d.json</button>
       <button id="btn-send-studio" class="btn btn-accent" title="Send network directly to MineVent3D Studio">Send to MineVent3D</button>
     </div>
   </header>
@@ -201,6 +202,7 @@
       <div class="status-pill" id="status-pill">Mode: + Junction (Click on raster plan to place)</div>
       <div class="canvas-controls">
         <button id="btn-fit-view" class="btn" title="Fit network / image to screen">Fit View</button>
+        <label class="btn btn-primary" title="Import an existing .mv3d.json network to edit">Import .mv3d.json<input id="mv3d-file-input" type="file" accept=".json,.mv3d.json" hidden /></label>
         <button id="btn-save-proj" class="btn" title="Download digitizer project (.json)">Save Project</button>
         <label class="btn" title="Load digitizer project (.json)">Load Project<input id="proj-file-input" type="file" accept=".json" hidden /></label>
         <button id="btn-clear-all" class="btn btn-danger" title="Clear all junctions and branches">Clear</button>
@@ -320,6 +322,8 @@ const state = {
   panLast: null,
   undoStack: [],
   redoStack: [],
+  extraFans: [],
+  importedMeta: null,
 };
 
 function showToast(msg, kind = '') {
@@ -894,6 +898,94 @@ document.getElementById('proj-file-input').addEventListener('change', async e =>
   e.target.value = '';
 });
 
+function importMv3dJson(data) {
+  if (!Array.isArray(data.junctions) || !Array.isArray(data.branches)) {
+    throw new Error('File must contain "junctions" and "branches" arrays.');
+  }
+  pushHistory();
+  const existingByZ = new Map(state.layers.map(l => [Number(l.z), l]));
+  const uniqueZs = [...new Set(data.junctions.map(j => Number(j.z ?? 0)))].sort((a, b) => b - a);
+  if (!uniqueZs.length) uniqueZs.push(-120);
+
+  state.layers = uniqueZs.map((z, idx) => {
+    const prev = existingByZ.get(z);
+    return {
+      id: prev?.id || `L${idx + 1}`,
+      name: prev?.name || (z === 0 ? 'Surface (Z=0m)' : `Seam Z=${z}m`),
+      z,
+      image: prev?.image || null,
+      opacity: prev?.opacity ?? 0.85,
+      ox: prev?.ox || 0,
+      oy: prev?.oy || 0,
+    };
+  });
+  const layerByZ = new Map(state.layers.map(l => [l.z, l.id]));
+  const underground = state.layers.find(l => l.z < 0);
+  state.activeLayerId = (underground || state.layers[0]).id;
+
+  const mpp = state.metersPerPixel || 1.0;
+  state.junctions = data.junctions.map(j => {
+    const x = Number(j.x ?? 0), y = Number(j.y ?? 0), z = Number(j.z ?? 0);
+    return {
+      id: String(j.id),
+      layerId: layerByZ.get(z) || state.activeLayerId,
+      wx: x / mpp,
+      wy: -y / mpp,
+      x, y, z,
+      is_surface: Boolean(j.is_surface),
+      fixed_pressure_pa: j.fixed_pressure_pa ?? null,
+      temperature_c: j.temperature_c ?? 22.0,
+      relative_humidity: j.relative_humidity ?? 0.6,
+    };
+  });
+
+  state.branches = data.branches.map(b => ({
+    id: String(b.id),
+    from_junction: String(b.from_junction),
+    to_junction: String(b.to_junction),
+    length_m: Number(b.length_m ?? 100),
+    area_m2: Number(b.area_m2 ?? 12.0),
+    perimeter_m: b.perimeter_m ?? null,
+    friction_k: Number(b.friction_k ?? 0.015),
+    resistance_override: b.resistance_override ?? null,
+    shock_loss_factor: Number(b.shock_loss_factor ?? 0),
+    regulator_resistance: Number(b.regulator_resistance ?? 0),
+    fan_id: b.fan_id || '',
+    fixed_flow_m3s: b.fixed_flow_m3s ?? null,
+    airway_type: b.airway_type || 'working',
+    visual_waypoints: b.visual_waypoints || null,
+  }));
+
+  const fans = Array.isArray(data.fans) ? data.fans : [];
+  if (fans.length > 0) {
+    const f0 = fans[0];
+    const pts = f0.points || f0.curve || [];
+    document.getElementById('fan-id').value = f0.id || 'FAN_MAIN';
+    document.getElementById('fan-pts').value = pts.map(p => `${p.flow_m3s}:${p.pressure_pa}`).join(', ');
+    state.extraFans = fans.slice(1);
+  } else {
+    state.extraFans = [];
+  }
+  state.importedMeta = data.metadata || null;
+  state.selected = null;
+  document.getElementById('cnt-f').textContent = Math.max(1, fans.length);
+  refreshUI();
+  document.getElementById('btn-fit-view').click();
+}
+
+document.getElementById('mv3d-file-input').addEventListener('change', async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    importMv3dJson(data);
+    showToast(`Imported ${file.name} (${state.junctions.length}J, ${state.branches.length}B)`, 'ok');
+  } catch (err) {
+    showToast(`Invalid .mv3d.json: ${err.message}`, 'err');
+  }
+  e.target.value = '';
+});
+
 document.getElementById('btn-clear-all').addEventListener('click', () => {
   if (!state.junctions.length && !state.branches.length) return;
   pushHistory();
@@ -933,24 +1025,50 @@ function buildMv3dJson() {
     const [q, p] = pair.split(':').map(Number);
     return [q, p];
   }).filter(([q, p]) => Number.isFinite(q) && Number.isFinite(p));
-  const fans = fanPts.length >= 2 ? [{ id: fanId, name: fanId, curve: fanPts.map(([flow_m3s, pressure_pa]) => ({ flow_m3s, pressure_pa })) }] : [];
+  const fans = [];
+  if (fanPts.length >= 2) {
+    fans.push({ id: fanId, name: fanId, points: fanPts.map(([flow_m3s, pressure_pa]) => ({ flow_m3s, pressure_pa })) });
+  }
+  if (Array.isArray(state.extraFans)) fans.push(...state.extraFans);
   return {
-    schema_version: '1.0',
-    metadata: { name: 'Digitized Mine Network', source: 'Raster Mine Plan Digitizer' },
+    schema_version: '1.0.0',
+    metadata: state.importedMeta || { name: 'Digitized Mine Network', source: 'Raster Mine Plan Digitizer' },
     junctions: state.junctions.map(j => ({
       id: j.id, x: j.x, y: j.y, z: j.z,
-      is_surface: Boolean(j.is_surface), temperature_c: 22.0, relative_humidity: 0.6,
+      is_surface: Boolean(j.is_surface),
+      ...(j.fixed_pressure_pa != null ? { fixed_pressure_pa: j.fixed_pressure_pa } : {}),
+      temperature_c: j.temperature_c ?? 22.0,
+      relative_humidity: j.relative_humidity ?? 0.6,
     })),
     branches: state.branches.map(b => ({
       id: b.id, from_junction: b.from_junction, to_junction: b.to_junction,
-      length_m: b.length_m, area_m2: b.area_m2, friction_k: b.friction_k,
+      length_m: b.length_m, area_m2: b.area_m2,
+      ...(b.perimeter_m != null ? { perimeter_m: b.perimeter_m } : {}),
+      friction_k: b.friction_k,
       resistance_override: b.resistance_override ?? null,
-      shock_loss_factor: 0.0, regulator_resistance: b.regulator_resistance || 0,
-      fan_id: b.fan_id || null, airway_type: b.airway_type,
+      shock_loss_factor: b.shock_loss_factor ?? 0.0,
+      regulator_resistance: b.regulator_resistance || 0,
+      fan_id: b.fan_id || null,
+      ...(b.fixed_flow_m3s != null ? { fixed_flow_m3s: b.fixed_flow_m3s } : {}),
+      airway_type: b.airway_type,
+      ...(b.visual_waypoints ? { visual_waypoints: b.visual_waypoints } : {}),
     })),
     fans,
   };
 }
+
+document.getElementById('btn-export-mv3d').addEventListener('click', () => {
+  if (state.junctions.length < 2 || state.branches.length < 1) {
+    showToast('Place at least 2 junctions and 1 branch before exporting.', 'err');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(buildMv3dJson(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'network.mv3d.json';
+  a.click();
+  showToast('Exported network.mv3d.json', 'ok');
+});
 
 document.getElementById('btn-send-studio').addEventListener('click', () => {
   if (state.junctions.length < 2 || state.branches.length < 1) {
