@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NKKB Digital Tools Hub | Bankola Area</title>
+  <meta name="description" content="Central directory of field, GIS, and mine ventilation engineering tools for NKKB / Bankola Area." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-accent: #111827;
+      --card: #161f33;
+      --card-hover: #1c2842;
+      --border: #26334d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      max-width: 1140px;
+      margin: 0 auto;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .back-link {
+      font-size: 0.88rem;
+      color: var(--muted);
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--text);
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 48px 0 32px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 720px;
+      font-size: 1.02rem;
+    }
+
+    /* Tools Grid */
+    .tools-section {
+      padding: 12px 0 56px;
+      flex: 1;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.55);
+      background: var(--card-hover);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .icon-fuel {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .icon-map {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .icon-vent {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .icon-digitizer {
+      background: rgba(167, 139, 250, 0.15);
+      color: var(--violet);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .card h2 {
+      font-size: 1.22rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 16px;
+    }
+
+    .features {
+      list-style: none;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      flex: 1;
+    }
+
+    .features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .features li::before {
+      content: "•";
+      color: var(--primary);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-launch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #061325;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 9px 16px;
+      border-radius: 9px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-launch:hover {
+      background: var(--primary-hover);
+    }
+
+    .path-hint {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      background: rgba(11, 17, 32, 0.7);
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 32px 0 20px;
+      }
+      .card {
+        padding: 20px;
+      }
+      .card-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .path-hint {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>NKKB Operations &amp; Engineering Tools</span>
+        <span class="brand-badge">Bankola Area</span>
+      </div>
+      <a class="back-link" href="../index.html">&larr; Bankola Area Home</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-eyebrow">Digital Toolkit Directory</span>
+      <h1>NKKB Web Tools &amp; Utilities</h1>
+      <p>
+        Quick access to browser-based tools for fuel bowser measurement, satellite &amp; GIS mapping,
+        and 3D underground mine ventilation planning. Every tool runs directly in your browser with no installation required.
+      </p>
+    </section>
+
+    <section class="tools-section">
+      <div class="section-title">Available Tools (4)</div>
+
+      <div class="grid">
+
+        <!-- 1. FuelMeter -->
+        <article class="card">
+          <div class="card-top">
+            <div class="icon-box icon-fuel" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 22h12"/>
+                <path d="M4 9h10"/>
+                <path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/>
+                <path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/>
+              </svg>
+            </div>
+            <span class="tag">Fuel &amp; Logistics</span>
+          </div>
+          <h2>NKDB Diesel Bowser Calculator</h2>
+          <p class="card-desc">
+            Converts manual dipstick height measurements (cm) into accurate fuel volume (liters) for the 20,000&nbsp;L NKDB Diesel Bowser across its four 5,000&nbsp;L chambers.
+          </p>
+          <ul class="features">
+            <li>Uses certified piecewise linear dipstick interpolation</li>
+            <li>Shows live chamber fill levels, total volume, and available ullage</li>
+            <li>Includes full calibration reference table and mobile-friendly layout</li>
+          </ul>
+          <div class="card-actions">
+            <a class="btn-launch" href="./FuelMeter/index.html">Open FuelMeter &rarr;</a>
+            <span class="path-hint">FuelMeter/</span>
+          </div>
+        </article>
+
+        <!-- 2. OPENmap -->
+        <article class="card">
+          <div class="card-top">
+            <div class="icon-box icon-map" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M2 12h20"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+            </div>
+            <span class="tag">GIS &amp; Satellite</span>
+          </div>
+          <h2>Part B OCP Satellite Tracer</h2>
+          <p class="card-desc">
+            Interactive WebGIS map viewer for the Part B Opencast Project (OCP), combining Sentinel-2 satellite scenes, base maps, and leasehold boundaries in one view.
+          </p>
+          <ul class="features">
+            <li>Switch between Sentinel-2 satellite dates, Google Earth, OSM, and Esri imagery</li>
+            <li>Overlay OCP leasehold boundaries (KML) and inspect QGIS project layers</li>
+            <li>Adjust brightness, contrast, and raster visual filters in real time</li>
+          </ul>
+          <div class="card-actions">
+            <a class="btn-launch" href="./OPENmap/index.html">Open WebGIS Map &rarr;</a>
+            <span class="path-hint">OPENmap/</span>
+          </div>
+        </article>
+
+        <!-- 3. VentSim: MineVent3D Studio -->
+        <article class="card">
+          <div class="card-top">
+            <div class="icon-box icon-vent" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+                <path d="M12 12l8-4.5"/>
+                <path d="M12 12v9"/>
+                <path d="M12 12L4 7.5"/>
+              </svg>
+            </div>
+            <span class="tag">Ventilation 3D</span>
+          </div>
+          <h2>MineVent3D Studio</h2>
+          <p class="card-desc">
+            3D underground mine ventilation simulator for modeling airway networks, running airflow solvers, and diagnosing fan performance and air distribution.
+          </p>
+          <ul class="features">
+            <li>Interactive 3D mine network viewport with airway search and property inspector</li>
+            <li>Built-in Newton-Raphson airflow solver with velocity &amp; air power diagnostics</li>
+            <li>Supports Excel and <code>.mv3d.json</code> import/export plus AI assistant</li>
+          </ul>
+          <div class="card-actions">
+            <a class="btn-launch" href="./VentSim/index.html">Open VentSim Studio &rarr;</a>
+            <span class="path-hint">VentSim/</span>
+          </div>
+        </article>
+
+        <!-- 4. VentSim: Raster Mine Plan Digitizer -->
+        <article class="card">
+          <div class="card-top">
+            <div class="icon-box icon-digitizer" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+            </div>
+            <span class="tag">Plan Digitizer</span>
+          </div>
+          <h2>Raster Mine Plan Digitizer</h2>
+          <p class="card-desc">
+            Companion tool for MineVent3D that turns scanned mine plan images or ASCII <code>.dxf</code> drawings into ready-to-simulate ventilation networks.
+          </p>
+          <ul class="features">
+            <li>Trace galleries with auto-intersection, bord-and-pillar stamps, or magic-wand extraction</li>
+            <li>Assign seam elevations (RL) and preview the network in 3D wireframe</li>
+            <li>Export directly to Excel/TSV or hand off straight into MineVent3D Studio</li>
+          </ul>
+          <div class="card-actions">
+            <a class="btn-launch" href="./VentSim/plan_digitizer.html">Open Plan Digitizer &rarr;</a>
+            <span class="path-hint">VentSim/plan_digitizer.html</span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      NKKB Digital Tools Hub &bull; Bankola Area &bull; All tools run client-side in your web browser
+    </div>
+  </footer>
+
+</body>
+</html>
+
