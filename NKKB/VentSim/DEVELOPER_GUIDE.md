@@ -29,12 +29,16 @@ flowchart LR
 | [index.html](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/index.html) | **3D Studio Shell:** Top toolbar, 3-column workspace (`#left-panel`, `.viewport-wrap`, `#right-panel`), `#empty-state`, `.hud-legend`, `#tutorial-card`, `.mv3d.json` Generator modal (`#generator-modal`), and Physics/Solver Configuration modal (`#settings-modal`). |
 | [assets/index-CRteAh_G.css](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/assets/index-CRteAh_G.css) | **3D Studio Stylesheet:** Dark theme CSS variables (`--bg`, `--panel`, `--primary`, `--accent`, `--warn`, `--danger`), 3-column CSS Grid layout, collapsible panel states (`.left-collapsed`, `.right-collapsed`), modals, and `max-width: 960px` responsive breakpoint. |
 | [assets/index-G0AvIqfp.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/assets/index-G0AvIqfp.js) | **3D Studio Core Bundle (Vite):** Bundles Three.js (`OrbitControls`, `WebGLRenderer`, raycasting), SheetJS (`xlsx`), the Excel/DXF-to-`.mv3d.json` importers (`gA`, `vA`), graph validator (`ym`), Tutorial Guide state machine, Settings persistence (`localStorage`), and Web Worker solver orchestration. |
-| [assets/ui-enhancements.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/assets/ui-enhancements.js) | **Additive 3D Studio UI Layer:** Runs alongside the Vite bundle without modifying it. Implements sidebar collapse/expand (`window.dispatchEvent(new Event('resize'))` to resize Three.js), live `#branch-search` filtering via `MutationObserver`, derived **Air Velocity `v`** & **Air Power (kW)** readouts, and the `mv3d_handoff` receiver from `plan_digitizer.html`. |
+| [assets/ui-enhancements.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/assets/ui-enhancements.js) | **Additive 3D Studio UI & Diagnostics Layer:** Runs alongside the Vite bundle without modifying it. Implements sidebar collapse/expand, live `#branch-search` filtering, derived **Air Velocity `v`** & **Air Power (kW)** readouts, the `mv3d_handoff` receiver, and the **Solver Log & Ventilation Diagnostics** drawer (`#solver-log-drawer`). |
 | [assets/solver_worker-CGXXO3Gs.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/assets/solver_worker-CGXXO3Gs.js) | **Steady-State Network Solver (Web Worker):** Self-contained, zero-dependency Nodal Newton-Raphson solver running off the main UI thread. |
-| [plan_digitizer.html](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/plan_digitizer.html) | **Standalone 2D Plan Digitizer:** Self-contained HTML/CSS/JS app using [vendor/xlsx.full.min.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/vendor/xlsx.full.min.js). Manages multi-seam layers, raster overlays, 2-point scale calibration, click-to-place junctions, drag-to-connect/move, Undo/Redo, `localStorage` auto-save, `.mv3d.json` import/export, `.xlsx` export, and Studio handoff. |
+| [plan_digitizer.html](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/plan_digitizer.html) | **2D Plan Digitizer Shell:** Responsive flexbox layout with `.canvas-topbar`, collapsible/resizable sidebars, Data Table drawer (`#sheet-drawer`), Batch Inspector (`#insp-batch`), and Read-Only 3D Preview modal (`#preview3d-modal`). |
+| [js/digitizer_app.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/js/digitizer_app.js) | **2D Plan Digitizer Application Logic:** Multi-layer state, raster & ASCII `.dxf` underlays, Polyline (`P`) + Auto-Intersect (`L#_D#`), Stamp Panel (`G`), Magic Wand (`W`), Hybrid RL Engine, Batch `Ctrl+Click`/Marquee editing, Read-Only 3D Wireframe renderer, and bi-directional TSV/Excel Data Table (`Junctions`, `Branches`, `Fans`). |
+| [js/skeleton_worker.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/js/skeleton_worker.js) | **Corridor Skeletonizer Web Worker:** Runs tolerance-bounded 4-connected RGB flood-fill, morphological closing, Zhang-Suen thinning, and Ramer-Douglas-Peucker waypoint vectorization off-thread. |
 | [vendor/xlsx.full.min.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/vendor/xlsx.full.min.js) | **SheetJS Standalone Library:** Offline `.xlsx` reader/writer used by `plan_digitizer.html`. |
 | [samples/](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/samples) | **Sample Networks:** Tutorial JSONs (`simple_split_fan.mv3d.json`, `multilevel_mine.mv3d.json`) and Excel examples (`multi_seam_coal_mine.xlsx`, `huge_2seam_multipanel_30x30.xlsx`). |
 | [DOCUMENTATION.md](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/DOCUMENTATION.md) | **User & Excel Schema Reference:** Documents user-facing features and the `Junctions` / `Branches` / `Fans` Excel columns. |
+| [DESIGN_TUTORIAL.md](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/DESIGN_TUTORIAL.md) | **Network Design & Fan Attachment Tutorial:** Step-by-step guide for attaching fans, setting blowing direction, closing loops, and reading Solver Log warnings. |
+| [ROADMAP.md](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/ROADMAP.md) | **Iterative Development Roadmap:** Logs completed iterations (`v1.0–v1.3`) and upcoming milestones. |
 
 ---
 
@@ -161,15 +165,20 @@ For branch $b$ from junction $u$ to $v$ with $\Delta P_{\text{drive}} = P_u - P_
 
 ---
 
-## 7. Raster Mine Plan Digitizer ([plan_digitizer.html](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/plan_digitizer.html))
+## 7. Raster Mine Plan Digitizer ([plan_digitizer.html](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/plan_digitizer.html) + [js/digitizer_app.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/js/digitizer_app.js))
 
-- **State & History:** Central `state` object holding `layers` (each with `id`, `name`, `z`, `image`, `opacity`, `ox`, `oy`), `junctions`, `branches`, `metersPerPixel`, `cam` (`x`, `y`, `zoom`), and 50-deep `undoStack`/`redoStack`. Auto-persists to `localStorage` (`mv3d_digitizer_session_v1`).
+- **State & History:** Central `state` object holding manual `layers` (`id`, `name`, `z`, `visible`, `image`, `dxfLines`, `opacity`, `ox`, `oy`, Dip Seed params), `junctions` (`rl_locked`), `branches` (`galleryTag`, `visual_waypoints`), `fanRows`, `metersPerPixel`, `multiSelected`, `cam`, and 50-deep `undoStack`/`redoStack`. Auto-persists to `localStorage` (`mv3d_digitizer_session_v1`).
 - **Interaction Modes:**
-  - `junction` (`J`): Click canvas to place a node on `activeLayer()`.
-  - `edge` (`E`): Drag from junction A to junction B to create a branch.
-  - `select` (`S`): Click to inspect/edit/delete, or drag a junction to reposition it with live branch length updates.
-  - `scale` (`C`): Click 2 points on the raster plan, draw a live caliper line, and enter real-world meters in `#scale-popover` to update `metersPerPixel` and recalculate all `(x, y)` and `length_m`.
-- **Interoperability:**
-  - **Import `.mv3d.json`:** Groups junctions into layers by unique `z` values, converts `(x, y)` to `(wx, wy)`, preserves all properties and fan curves, and fits the view.
-  - **Export `.xlsx` / `.mv3d.json` / Send to MineVent3D:** Exports multi-sheet Excel via `vendor/xlsx.full.min.js`, downloads canonical `.mv3d.json`, or posts the network to `index.html?handoff=1` via `localStorage` (`mv3d_handoff_network`) + `BroadcastChannel('mv3d_handoff')`.
+  - `junction` (`J`): Click canvas to place a node (`12 px` snap or `10 px` branch T-split).
+  - `edge` (`E`): Drag from junction A to junction B (or existing branch to auto-split).
+  - `polyline` (`P`): Continuous chain tracing with segment-segment **Auto-Intersect** (`Alt` bypasses for overcasts) and `L#`/`D#` → `L#_D#` junction nomenclature.
+  - `panel` (`G`): 3-point Bord-and-Pillar Panel Stamp with live wireframe preview & isolation stoppings.
+  - `wand` (`W`): Click inside a raster corridor to trace centerlines off-thread via [js/skeleton_worker.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/js/skeleton_worker.js) (with inline Blob Worker fallback).
+  - `select` (`S`): Click/drag junctions, `Ctrl+Click` or drag-box marquee to batch-select & batch-edit, or **Right-Click** in any mode to inspect.
+  - `scale` (`C`): 2-point caliper line + inline `#scale-popover`.
+- **Panning & Viewing:** `Space+Drag`, `Arrow` keys, Right/Middle-drag, optional `Trackpad Pan`, resizable/collapsible sidebars, and **Read-Only `3D View`** wireframe modal (`#preview3d-modal`).
+- **Data Table (`T`) & Interoperability:**
+  - Vertically resizable & maximizable (`⤢`) spreadsheet drawer with **`Junctions`**, **`Branches`**, and **`Fans`** tabs, clickable column sorting (`ID`, `X`, `Y`, `Z`, `Sort Z→Y→X`), toggled advanced `Filters`, `Apply to Filtered`, `Recalc 3D Lengths`, and **Bi-directional TSV `Copy TSV` / `Ctrl+V` Paste**.
+  - **Import `.mv3d.json` / `.xlsx`:** Preserves manual layers (no auto-layer creation on `z`) and `rl_locked`.
+  - **Export `.xlsx` / `.mv3d.json` / Send to MineVent3D:** Exports lossless `.xlsx` (`layerId`, `rl_locked`, `Fans`), downloads canonical `.mv3d.json`, or posts to `index.html?handoff=1` via `localStorage` + `BroadcastChannel('mv3d_handoff')`.
 

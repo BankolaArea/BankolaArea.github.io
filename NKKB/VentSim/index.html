@@ -6,6 +6,30 @@
   <title>MineVent3D Studio</title>
   <script type="module" crossorigin src="./assets/index-G0AvIqfp.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CRteAh_G.css">
+  <style>
+    .log-drawer {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 220px; z-index: 25;
+      background: #161b22f5; border-top: 2px solid var(--primary);
+      display: flex; flex-direction: column; box-shadow: 0 -10px 30px #000a;
+    }
+    .log-drawer-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 12px; background: #0d1117; border-bottom: 1px solid var(--panel-border);
+    }
+    .log-drawer-body {
+      flex: 1; overflow-y: auto; padding: 8px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .log-entry {
+      padding: 5px 8px; border-radius: 5px; background: #0d1117; border-left: 3px solid var(--primary);
+      line-height: 1.4; color: var(--text);
+    }
+    .log-entry.err { border-left-color: var(--danger); color: #ffa198; }
+    .log-entry.warn { border-left-color: var(--warn); color: #f2cc60; }
+    .log-entry.ok { border-left-color: var(--accent); color: #7ee787; }
+    .log-badge-warn { background: #3b2a0a !important; color: #f2cc60 !important; border-color: var(--warn) !important; }
+    .log-badge-err { background: #3b1c1c !important; color: #ffa198 !important; border-color: var(--danger) !important; }
+  </style>
 </head>
 <body>
   <div id="app-shell">
@@ -25,6 +49,7 @@
           <input type="file" id="file-input" accept=".json,.mv3d.json" hidden />
         </label>
         <button id="btn-solve" class="btn btn-primary">Solve Airflow</button>
+        <button id="btn-solver-log" class="btn btn-secondary" title="Open Solver Diagnostics & Warning Log">Solver Log <span id="log-badge" class="badge hidden">0</span></button>
         <button id="btn-settings" class="btn btn-secondary">Settings</button>
         <button id="btn-tutorial" class="btn btn-accent">Tutorial Guide</button>
       </div>
@@ -104,6 +129,23 @@
             <button id="tut-prev" class="btn btn-secondary">Back</button>
             <button id="tut-action" class="btn btn-accent">Do It For Me</button>
             <button id="tut-next" class="btn btn-primary">Next</button>
+          </div>
+        </div>
+
+        <!-- Solver Log & Diagnostics Drawer -->
+        <div id="solver-log-drawer" class="log-drawer hidden">
+          <div class="log-drawer-bar">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong style="font-size:12px;">Solver Log &amp; Ventilation Diagnostics</strong>
+              <span id="log-summary-pill" class="muted" style="font-size:11px;">Ready</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-log-clear" class="btn" style="padding:3px 8px;">Clear</button>
+              <button id="btn-log-close" class="btn" style="padding:3px 8px;">Close</button>
+            </div>
+          </div>
+          <div id="solver-log-body" class="log-drawer-body">
+            <div class="log-entry">Load a mine network and click <b>Solve Airflow</b> to run diagnostics.</div>
           </div>
         </div>
       </section>

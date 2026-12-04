@@ -2,11 +2,14 @@
 
 100% client-side 3D underground mine ventilation simulator and raster mine plan digitizer—ready for **GitHub Pages** with zero backend or API required.
 
-## Included Tools
-- **`index.html`** — **MineVent3D Studio**: Three.js 3D viewport, Nodal Newton-Raphson Web Worker solver, Property Inspector, segregated Physics & Numerical Solver Settings, `.mv3d.json` Excel/DXF generator, and on-demand Tutorial Guide.
-- **`plan_digitizer.html`** — **Raster Mine Plan Digitizer**: Multi-layer/multi-seam raster plan digitizer with 2-point scale calibration, click-to-place junctions, drag-and-drop edges, inter-seam connections, stopping leakage support, and offline `.xlsx` export.
-- **`samples/`** — Sample mine networks including `multi_seam_coal_mine.xlsx` (2-seam, 4-panel coal mine with stopping leakages) and `.mv3d.json` tutorial models.
-- **`DOCUMENTATION.md`** — Full feature reference and Excel upload format specification.
+## Included Tools & Docs
+- **`index.html`** — **MineVent3D Studio**: Three.js 3D viewport, Nodal Newton-Raphson Web Worker solver, **Solver Log & Ventilation Diagnostics**, Property Inspector (with Velocity & Air Power), airway search, collapsible sidebars, Physics & Numerical Solver Settings, `.mv3d.json` Excel/DXF generator, and Tutorial Guide.
+- **`plan_digitizer.html`** (powered by `js/digitizer_app.js` & `js/skeleton_worker.js`) — **Raster Mine Plan Digitizer**: Multi-layer raster & ASCII `.dxf` underlay digitizer with Polyline (`P`) + Auto-Intersect (`L#_D#` nomenclature), Bord-and-Pillar Panel Stamp (`G`), Magic Wand corridor skeletonizer (`W`), Hybrid Seam Elevation (`RL`) Engine, Batch `Ctrl+Click`/Marquee editing, Read-Only `3D View` wireframe preview, and a maximizable bi-directional TSV/Excel Data Table (`Junctions`, `Branches`, `Fans`).
+- **`samples/`** — Sample mine networks including `multi_seam_coal_mine.xlsx`, `huge_2seam_multipanel_30x30.xlsx` (1,111 junctions, 1,771 branches), and `.mv3d.json` tutorial models.
+- **`DOCUMENTATION.md`** — Feature reference and Excel upload format specification.
+- **`DESIGN_TUTORIAL.md`** — Mine ventilation circuit design, fan attachment, and troubleshooting guide.
+- **`DEVELOPER_GUIDE.md`** — Full architecture, file map, and solver math reference.
+- **`ROADMAP.md`** — Iterative development history and upcoming milestones.
 
 ## Deploy to GitHub Pages
 1. Copy the entire contents of this folder into the root of your GitHub repository (keep `.nojekyll`).

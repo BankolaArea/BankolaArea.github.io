@@ -43,34 +43,43 @@ flowchart LR
   - **3D Studio:** Airway search filter, collapsible sidebars, responsive layout, derived **Air Velocity `v`** and **Air Power (kW)** readouts, and cleaner empty-state prompt.
   - **Benchmark Dataset:** 2-seam, 12-panel (`30 m × 30 m` pillars), 1,111-junction, 1,771-branch coal mine workbook.
 
+### Iteration 4 (v1.3) — Rapid Digitization, Hybrid RL Engine, Excel Grid & Solver Diagnostics (Completed)
+- **Deliverables:** [js/digitizer_app.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/js/digitizer_app.js), [js/skeleton_worker.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/js/skeleton_worker.js), [DESIGN_TUTORIAL.md](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/DESIGN_TUTORIAL.md), updates to [plan_digitizer.html](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/plan_digitizer.html), [index.html](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/index.html), and [ui-enhancements.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/assets/ui-enhancements.js).
+- **Capabilities:**
+  - **Digitizer CAD & Automation:** Continuous Polyline (`P`) with geometric **Auto-Intersect** (`Alt` bypass for overcasts) and `L#`/`D#` → `L#_D#` nomenclature, 3-point Bord-and-Pillar Panel Stamp (`G`), and Magic Wand (`W`) off-thread raster corridor skeletonizer.
+  - **Hybrid Seam Elevation (`RL`) Engine:** Per-junction `rl_locked` control points, Layer Dip Seed, and fault/shaft-isolated `Interpolate Unlocked RLs`.
+  - **UI & Multi-Seam Workflow:** Non-overlapping `.canvas-topbar`, collapsible/resizable sidebars, `Space+Drag`/Arrow/Trackpad panning, Right-Click to inspect, manual-only layers with per-layer visibility & ASCII `.dxf` underlays, `Ctrl+Click`/Marquee **Batch Edit**, and **Read-Only `3D View`** wireframe modal.
+  - **Bi-Directional Excel Data Table (`T`):** `Junctions`, `Branches`, and `Fans` tabs, vertical resize + Maximize (`⤢`), column sorting (`Z→Y→X`), toggled advanced `Filters`, `Apply to Filtered`, `Recalc 3D Lengths`, lossless `.xlsx` (`layerId`, `rl_locked`), and `Copy TSV` / `Ctrl+V` Paste.
+  - **3D Studio Solver Log:** Pre-solve & post-solve diagnostics drawer (`#solver-log-drawer`) flagging missing fans, 1-portal circuits, dead-ends, disconnected islands, stopping-sealed airways, and stagnant branches.
+
 ---
 
 ## Planned Iteration Cycles
 
-### Iteration 4 (v1.3) — Large-Mine Solver Performance
+### Iteration 5 (v1.4) — Gemini Browser-MCP AI Harness & Oracle VM Telemetry
+- **Scope:**
+  - **In-Browser Gemini Agentic Harness:** User pastes their own Gemini API key (`sessionStorage`); Gemini connects directly via CORS using **Function Calling (`tools`)** with a **Read-Only / Allow AI Edits** toggle and `Ctrl+Z` undo protection.
+  - **Tool Registry:** Query tools (`get_solver_diagnostics`, `inspect_branch`, `list_dead_ends`, `find_blocked_paths`) and guarded edit tools (`update_junction`, `update_branch`, `set_fan_curve`, `connect_junctions`).
+  - **Oracle VM Async Telemetry & Self-Improvement Advice:** Optional client-side `POST` logging anonymized diagnostics, tool traces, and agent-generated `log_harness_feedback(...)` optimization suggestions to Oracle Cloud VM.
+
+### Iteration 6 (v1.5) — Large-Mine Sparse Solver Performance
 - **Problem:** The current solver ([solver_worker-CGXXO3Gs.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/assets/solver_worker-CGXXO3Gs.js)) uses dense $O(N^3)$ Gaussian elimination (`V()`), which slows down significantly on networks with 1,000+ junctions.
 - **Scope:**
-  - Replace dense matrix assembly/elimination with a **Sparse CSR / Preconditioned Conjugate Gradient** (or sparse Cholesky, since the nodal Jacobian $M$ is symmetric positive semi-definite) solver.
-  - Display **solve time (ms)** in `#sum-status` alongside iteration count.
+  - Replace dense matrix assembly/elimination with a **Sparse CSR / Preconditioned Conjugate Gradient** (or sparse Cholesky) solver and display **solve time (ms)** in `#sum-status`.
 - **Exit Criteria:** [huge_2seam_multipanel_30x30.xlsx](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/samples/huge_2seam_multipanel_30x30.xlsx) converges to `1e-7 m³/s` in **< 150 ms** inside the Web Worker.
 
-### Iteration 5 (v1.4) — Engineering Diagnostics, Color Maps & Reporting
+### Iteration 7 (v1.6) — Color Maps, Camera Presets & Survey Reporting
 - **Scope:**
   - **Viewport Color-By Switcher:** Color 3D airways by `Airway Type`, `Airflow Q`, `Velocity v`, or `Pressure Drop ΔP` with a dynamic legend scale.
-  - **Camera Presets:** Floating **Fit**, **Top (Plan)**, **Front**, and **Isometric** buttons + toggles for flow cones and 3D labels.
-  - **Network Diagnostics Panel:** Highlight reversed-flow airways, stagnant/zero-flow dead ends, high-velocity galleries, and each fan's solved operating point (`Q`, `ΔP`, air power).
-  - **Export Results:** Download solved `Junctions` + `Branches` ventilation survey as `.csv` or `.xlsx`, and save modified `.mv3d.json` directly from the Studio.
+  - **Camera Presets & Survey Export:** Floating **Fit / Top / Front / Iso** buttons, fan operating point summary, and `.csv`/`.xlsx` solved survey export.
 
-### Iteration 6 (v1.5) — Multi-CSV Import & Interactive Fan/Junction Editors
+### Iteration 8 (v1.7) — Multi-CSV Import & Interactive Fan/Junction Editors
 - **Scope:**
-  - Add a **From CSV** tab in `#generator-modal` accepting `Junctions.csv`, `Branches.csv`, and optional `Fans.csv`.
-  - Add a **Junctions** tab in the left sidebar and allow editing `is_surface`, `fixed_pressure_pa`, `airway_type`, and `fixed_flow_m3s` in the Property Inspector.
-  - Add an interactive 2D **Fan Curve Plotter/Editor** inside the Studio so users can visually inspect the operating point on the fan curve.
+  - **From CSV** tab in `#generator-modal` (`Junctions.csv`, `Branches.csv`, `Fans.csv`), **Junctions** list tab in Studio, and interactive 2D Fan Curve plotter.
 
-### Iteration 7 (v2.0) — Thermodynamics, NVP & Transient Fire/Gas Simulation
+### Iteration 9 (v2.0) — Thermodynamics, NVP & Transient Fire/Gas Simulation
 - **Scope:**
-  - **Natural Ventilation Pressure (NVP):** Use `temperature_c`, `relative_humidity`, and elevation `z` to compute psychrometric air density $\rho$ per branch and thermal buoyancy head.
-  - **Contaminant & Fire Simulation:** Activate the `fires` array in `.mv3d.json` for time-stepped smoke/methane concentration tracking and rollback/recirculation visualization in 3D.
+  - **Natural Ventilation Pressure (NVP)** from `temperature_c`, `relative_humidity`, and elevation `z`, plus time-stepped smoke/methane concentration tracking (`fires` array).
 
 ---
 
