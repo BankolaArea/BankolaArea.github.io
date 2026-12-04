@@ -25,8 +25,8 @@
     }
     .app { display: flex; flex-direction: column; height: 100vh; }
     .topbar {
-      height: 48px; background: var(--panel); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 10px;
+      min-height: 46px; background: var(--panel); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 6px 14px; gap: 10px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
@@ -46,12 +46,20 @@
       background: #0d1117; color: var(--text); border: 1px solid var(--border);
       border-radius: 6px; padding: 4px 7px; font-size: 12px;
     }
-    .main { flex: 1; display: grid; grid-template-columns: 290px 1fr 290px; min-height: 0; }
+    .main { flex: 1; display: flex; min-height: 0; overflow: hidden; }
     .sidebar {
+      width: 280px; min-width: 180px; max-width: 520px; flex-shrink: 0;
       background: var(--panel); border-right: 1px solid var(--border);
       display: flex; flex-direction: column; overflow-y: auto; min-height: 0;
     }
     .sidebar.right { border-right: none; border-left: 1px solid var(--border); }
+    .sidebar.collapsed { width: 0 !important; min-width: 0 !important; overflow: hidden !important; border: none !important; padding: 0 !important; }
+    .resizer {
+      width: 5px; flex-shrink: 0; cursor: col-resize; background: transparent;
+      transition: background 0.15s; z-index: 15;
+    }
+    .resizer:hover, .resizer.dragging { background: var(--primary); }
+    .resizer.hidden { display: none !important; }
     .sec { padding: 11px 12px; border-bottom: 1px solid var(--border); }
     .sec h3 { margin: 0 0 8px 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
     .field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
@@ -63,17 +71,24 @@
       background: #0d1117;
     }
     .layer-item.active { border-color: var(--primary); background: rgba(47,129,247,0.14); }
-    .canvas-wrap { position: relative; background: #090c10; overflow: hidden; }
+    .canvas-wrap {
+      flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+      background: #090c10; overflow: hidden;
+    }
+    .canvas-topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+      padding: 6px 10px; background: #0d1117; border-bottom: 1px solid var(--border);
+    }
+    .canvas-stage { flex: 1; position: relative; min-height: 0; overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
     .hud {
       position: absolute; left: 12px; bottom: 12px; background: rgba(14,17,22,0.88);
-      border: 1px solid var(--border); border-radius: 8px; padding: 7px 11px; font-size: 11px; color: var(--muted);
-      pointer-events: none;
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 11px; color: var(--muted);
+      pointer-events: none; max-width: calc(100% - 24px);
     }
     .status-pill {
-      position: absolute; top: 12px; left: 12px; background: rgba(14,17,22,0.9);
-      border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 11px;
-      pointer-events: none;
+      background: rgba(22,27,34,0.95); border: 1px solid var(--border); border-radius: 6px;
+      padding: 4px 9px; font-size: 11px; color: var(--text);
     }
     .muted { color: var(--muted); font-size: 11px; line-height: 1.4; }
     .hidden { display: none !important; }
@@ -88,22 +103,43 @@
     .toast.ok { border-color: var(--accent); color: #7ee787; }
     .toast.err { border-color: var(--danger); color: #ffa198; }
     .scale-popover {
-      position: absolute; top: 52px; left: 12px; z-index: 30;
+      position: absolute; top: 12px; left: 12px; z-index: 30;
       background: #161b22f5; border: 1px solid var(--primary); border-radius: 8px;
       padding: 10px 12px; box-shadow: 0 10px 28px #0009; width: 260px;
     }
     .scale-popover h4 { margin: 0 0 6px; font-size: 12px; }
     .canvas-controls {
-      position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; z-index: 20;
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
     }
     details.dip-box { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin-top: 8px; background: #0d1117; }
     details.dip-box summary { cursor: pointer; font-size: 11px; font-weight: 600; color: var(--text); }
     .panel-popover {
-      position: absolute; top: 52px; left: 12px; z-index: 32;
+      position: absolute; top: 12px; left: 12px; z-index: 32;
       background: #161b22f8; border: 1px solid var(--primary); border-radius: 8px;
       padding: 12px; box-shadow: 0 12px 32px #000a; width: 290px;
     }
     .panel-popover h4 { margin: 0 0 8px; font-size: 12px; }
+    .sheet-drawer {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 270px; z-index: 25;
+      background: var(--panel); border-top: 2px solid var(--primary);
+      display: flex; flex-direction: column; box-shadow: 0 -10px 30px #000a;
+    }
+    .sheet-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; background: #0d1117; border-bottom: 1px solid var(--border);
+    }
+    .sheet-scroll { flex: 1; overflow: auto; }
+    .sheet-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .sheet-table th {
+      position: sticky; top: 0; background: #161b22; color: var(--muted);
+      text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--border); font-weight: 600; white-space: nowrap;
+    }
+    .sheet-table td { padding: 2px 4px; border-bottom: 1px solid #1f242c; }
+    .sheet-table tr.selected-row { background: rgba(47,129,247,0.18); }
+    .sheet-table input, .sheet-table select {
+      width: 100%; min-width: 58px; padding: 3px 5px; font-size: 11px; border-radius: 4px;
+    }
+    .sheet-table input[type="checkbox"] { width: auto; min-width: auto; }
   </style>
 </head>
 <body>
@@ -140,6 +176,12 @@
         <option value="stopping">stopping (leakage)</option>
         <option value="other">other</option>
       </select>
+      <select id="gallery-tag" title="Optional Level / Dip nomenclature for intersections (L# + D# -> L#_D#)">
+        <option value="">Tag: None</option>
+        <option value="L">Level (L#)</option>
+        <option value="D">Dip/Rise (D#)</option>
+      </select>
+      <input id="gallery-num" type="number" min="1" value="1" style="width:46px;" title="Level or Dip number" />
       <span style="color:var(--border)">|</span>
       <button id="btn-export-xlsx" class="btn btn-secondary">Export .xlsx</button>
       <button id="btn-export-mv3d" class="btn btn-secondary">Export .mv3d.json</button>
@@ -149,11 +191,15 @@
 
   <main class="main">
     <!-- Left Sidebar: Multi-Seam / Layer Manager -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="left-sidebar">
       <div class="sec">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
           <h3 style="margin:0;">Seams / Plan Layers</h3>
-          <button id="btn-add-layer" class="btn">+ Layer</button>
+          <div class="row">
+            <button id="btn-add-layer" class="btn">+ Layer</button>
+            <button id="btn-del-layer" class="btn btn-danger" title="Delete Active Layer">&times;</button>
+            <button id="btn-collapse-left" class="btn" title="Hide Left Sidebar">&laquo;</button>
+          </div>
         </div>
         <div id="layer-list"></div>
       </div>
@@ -169,8 +215,12 @@
           <input id="layer-z" type="number" step="5" />
         </div>
         <div class="field">
-          <label>Raster Mine Plan Image (.png, .jpg, .webp)</label>
-          <input id="layer-img-input" type="file" accept="image/*" />
+          <label>Raster Image (.png/.jpg/.svg) or CAD (.dxf)</label>
+          <div class="row">
+            <label class="btn" style="flex:1; text-align:center;">Choose File<input id="layer-img-input" type="file" accept="image/*,.dxf" hidden /></label>
+            <button id="btn-clear-layer-img" class="btn btn-danger hidden" title="Remove image/DXF from active layer">Clear</button>
+          </div>
+          <span id="layer-img-status" class="muted">No underlay loaded</span>
         </div>
         <div class="field">
           <label>Image Opacity</label>
@@ -227,18 +277,29 @@
         <button id="btn-cross-connect" class="btn btn-primary" style="width:100%;">Connect Across Layers</button>
       </div>
     </aside>
+    <div class="resizer" id="resizer-left" title="Drag to resize left panel"></div>
 
     <!-- Center Canvas -->
     <section class="canvas-wrap">
-      <canvas id="plan-canvas"></canvas>
-      <div class="status-pill" id="status-pill">Mode: + Junction (Click on raster plan to place)</div>
-      <div class="canvas-controls">
-        <button id="btn-fit-view" class="btn" title="Fit network / image to screen">Fit View</button>
-        <label class="btn btn-primary" title="Import an existing .mv3d.json network to edit">Import .mv3d.json<input id="mv3d-file-input" type="file" accept=".json,.mv3d.json" hidden /></label>
-        <button id="btn-save-proj" class="btn" title="Download digitizer project (.json)">Save Project</button>
-        <label class="btn" title="Load digitizer project (.json)">Load Project<input id="proj-file-input" type="file" accept=".json" hidden /></label>
-        <button id="btn-clear-all" class="btn btn-danger" title="Clear all junctions and branches">Clear</button>
+      <div class="canvas-topbar">
+        <div class="row">
+          <button id="btn-expand-left" class="btn hidden" title="Show Layers Sidebar">&raquo; Layers</button>
+          <div class="status-pill" id="status-pill">Mode: + Junction (Click on raster plan to place)</div>
+        </div>
+        <div class="canvas-controls">
+          <button id="btn-auto-intersect" class="btn active" title="Auto-split crossing galleries into junctions (Hold Alt while drawing to create an overcast/air-crossing)">Auto-Intersect: ON</button>
+          <button id="btn-toggle-sheet" class="btn btn-secondary" title="Open/Close parallel Excel Data Table (Shortcut: T)">Data Table (T)</button>
+          <button id="btn-trackpad-pan" class="btn" title="Toggle two-finger scroll to Pan (Pinch / Ctrl+Scroll zooms)">Trackpad Pan: OFF</button>
+          <button id="btn-fit-view" class="btn" title="Fit network / image to screen">Fit View</button>
+          <label class="btn btn-primary" title="Import an existing .mv3d.json network to edit">Import .mv3d.json<input id="mv3d-file-input" type="file" accept=".json,.mv3d.json" hidden /></label>
+          <button id="btn-save-proj" class="btn" title="Download digitizer project (.json)">Save Project</button>
+          <label class="btn" title="Load digitizer project (.json)">Load Project<input id="proj-file-input" type="file" accept=".json" hidden /></label>
+          <button id="btn-clear-all" class="btn btn-danger" title="Clear all junctions and branches">Clear</button>
+          <button id="btn-expand-right" class="btn hidden" title="Show Inspector Sidebar">Inspector &laquo;</button>
+        </div>
       </div>
+      <div class="canvas-stage">
+      <canvas id="plan-canvas"></canvas>
       <div id="scale-popover" class="scale-popover hidden">
         <h4>Calibrate Distance</h4>
         <div class="muted" id="scale-px-info" style="margin-bottom:6px;">Measured: 0 px</div>
@@ -268,15 +329,40 @@
         </div>
       </div>
       <div id="toast-container" class="toast-container"></div>
-      <div class="hud">
-        Scroll: Zoom · Right/Middle-Drag: Pan · Shortcuts: J (Junction), E (Edge), P (Polyline), G (Stamp Panel), W (Magic Wand), S (Select/Move), C (Scale), Del, Ctrl+Z/Y
+      <div id="sheet-drawer" class="sheet-drawer hidden">
+        <div class="sheet-bar">
+          <div class="row">
+            <button class="btn sheet-tab active" data-sheet="junctions">Junctions (<span id="sh-cnt-j">0</span>)</button>
+            <button class="btn sheet-tab" data-sheet="branches">Branches (<span id="sh-cnt-b">0</span>)</button>
+            <input id="sheet-filter" type="search" placeholder="Filter ID / type..." style="width:150px;" />
+            <button id="btn-sheet-add" class="btn btn-primary">+ Add Row</button>
+          </div>
+          <div class="row">
+            <label class="btn" title="Import .xlsx workbook (Junctions, Branches, Fans)">Import .xlsx<input id="xlsx-file-input" type="file" accept=".xlsx,.xls" hidden /></label>
+            <button id="btn-sheet-close" class="btn" title="Close Data Table (T)">Close</button>
+          </div>
+        </div>
+        <div class="sheet-scroll">
+          <table class="sheet-table">
+            <thead id="sheet-head"></thead>
+            <tbody id="sheet-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="hud" id="canvas-hud">
+        Pan: Space+Drag, Right-Drag, Arrows, or Trackpad Pan · Zoom: Scroll / Ctrl+Scroll · Right-Click node/branch: Edit Properties · Shortcuts: J, E, P, G, W, S, C, T, Del, Ctrl+Z/Y
+      </div>
       </div>
     </section>
+    <div class="resizer" id="resizer-right" title="Drag to resize right panel"></div>
 
     <!-- Right Sidebar: Inspector & Fans -->
-    <aside class="sidebar right">
+    <aside class="sidebar right" id="right-sidebar">
       <div class="sec">
-        <h3>Network Counts</h3>
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <h3 style="margin:0;">Network Counts</h3>
+          <button id="btn-collapse-right" class="btn" title="Hide Right Sidebar">&raquo;</button>
+        </div>
         <div class="row" style="justify-content:space-between;">
           <span class="muted">Junctions: <strong id="cnt-j">0</strong></span>
           <span class="muted">Branches: <strong id="cnt-b">0</strong></span>
@@ -357,8 +443,8 @@ const TYPE_COLORS = {
 const STORAGE_KEY = 'mv3d_digitizer_session_v1';
 const state = {
   layers: [
-    { id: 'L1', name: 'Seam 1 (Upper)', z: -120, image: null, opacity: 0.85, ox: 0, oy: 0, dipEnabled: false, dipRefRL: -120, dipAz: 90, dipAngle: 5, dipRefX: 0, dipRefY: 0 },
-    { id: 'L2', name: 'Seam 2 (Lower)', z: -240, image: null, opacity: 0.85, ox: 0, oy: 0, dipEnabled: false, dipRefRL: -240, dipAz: 90, dipAngle: 5, dipRefX: 0, dipRefY: 0 },
+    { id: 'L1', name: 'Seam 1 (Upper)', z: -120, visible: true, image: null, dxfLines: null, opacity: 0.85, ox: 0, oy: 0, dipEnabled: false, dipRefRL: -120, dipAz: 90, dipAngle: 5, dipRefX: 0, dipRefY: 0 },
+    { id: 'L2', name: 'Seam 2 (Lower)', z: -240, visible: true, image: null, dxfLines: null, opacity: 0.85, ox: 0, oy: 0, dipEnabled: false, dipRefRL: -240, dipAz: 90, dipAngle: 5, dipRefX: 0, dipRefY: 0 },
   ],
   activeLayerId: 'L1',
   metersPerPixel: 1.0,
@@ -376,6 +462,11 @@ const state = {
   cam: { x: 80, y: 80, zoom: 1.0 },
   panning: false,
   panLast: null,
+  panStart: null,
+  panMoved: false,
+  spaceDown: false,
+  trackpadPan: false,
+  autoIntersect: true,
   undoStack: [],
   redoStack: [],
   extraFans: [],
@@ -394,7 +485,7 @@ function showToast(msg, kind = '') {
 function snapshotData() {
   return JSON.stringify({
     layers: state.layers.map(l => ({
-      id: l.id, name: l.name, z: l.z, opacity: l.opacity, ox: l.ox || 0, oy: l.oy || 0,
+      id: l.id, name: l.name, z: l.z, visible: l.visible !== false, opacity: l.opacity, ox: l.ox || 0, oy: l.oy || 0,
       dipEnabled: Boolean(l.dipEnabled), dipRefRL: l.dipRefRL ?? l.z,
       dipAz: l.dipAz ?? 90, dipAngle: l.dipAngle ?? 5, dipRefX: l.dipRefX ?? 0, dipRefY: l.dipRefY ?? 0,
     })),
@@ -414,9 +505,12 @@ function pushHistory() {
 
 function applySnapshot(jsonStr) {
   const data = JSON.parse(jsonStr);
-  const imgMap = new Map(state.layers.map(l => [l.id, l.image]));
-  state.layers = data.layers.map(l => ({ ...l, image: imgMap.get(l.id) || null }));
-  state.activeLayerId = data.activeLayerId;
+  const imgMap = new Map(state.layers.map(l => [l.id, { image: l.image, imageName: l.imageName, dxfLines: l.dxfLines }]));
+  state.layers = data.layers.map(l => {
+    const prev = imgMap.get(l.id);
+    return { ...l, visible: l.visible !== false, image: prev?.image || null, imageName: prev?.imageName || '', dxfLines: prev?.dxfLines || null };
+  });
+  state.activeLayerId = state.layers.some(l => l.id === data.activeLayerId) ? data.activeLayerId : (state.layers[0]?.id || 'L1');
   state.metersPerPixel = data.metersPerPixel;
   state.junctions = data.junctions;
   state.branches = data.branches;
@@ -462,7 +556,12 @@ const ctx = canvas.getContext('2d');
 const statusPill = document.getElementById('status-pill');
 
 function activeLayer() {
-  return state.layers.find(l => l.id === state.activeLayerId) || state.layers[0];
+  let l = state.layers.find(x => x.id === state.activeLayerId);
+  if (!l && state.layers.length) {
+    l = state.layers[0];
+    state.activeLayerId = l.id;
+  }
+  return l;
 }
 
 function worldToScreen(wx, wy) {
@@ -517,16 +616,36 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const showGhost = document.getElementById('chk-ghost-layers').checked;
   const curLayer = activeLayer();
+  const visibleMap = new Map(state.layers.map(l => [l.id, l.visible !== false]));
 
-  // Draw raster images (ghosts first, then active layer)
+  // Draw raster images & DXF underlays for visible layers
   for (const layer of state.layers) {
-    if (!layer.image) continue;
+    if (layer.visible === false) continue;
     if (layer.id !== curLayer.id && !showGhost) continue;
-    ctx.save();
-    ctx.globalAlpha = layer.id === curLayer.id ? layer.opacity : 0.2;
-    const p = worldToScreen(layer.ox || 0, layer.oy || 0);
-    ctx.drawImage(layer.image, p.x, p.y, layer.image.width * state.cam.zoom, layer.image.height * state.cam.zoom);
-    ctx.restore();
+    const alpha = layer.id === curLayer.id ? layer.opacity : Math.min(layer.opacity, 0.45);
+    if (layer.image) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const p = worldToScreen(layer.ox || 0, layer.oy || 0);
+      ctx.drawImage(layer.image, p.x, p.y, layer.image.width * state.cam.zoom, layer.image.height * state.cam.zoom);
+      ctx.restore();
+    }
+    if (Array.isArray(layer.dxfLines) && layer.dxfLines.length) {
+      const mpp = state.metersPerPixel || 1.0;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = layer.id === curLayer.id ? '#64748b' : '#475569';
+      ctx.lineWidth = 1;
+      for (const poly of layer.dxfLines) {
+        ctx.beginPath();
+        for (let i = 0; i < poly.length; i++) {
+          const sp = worldToScreen(poly[i][0] / mpp + (layer.ox || 0), -poly[i][1] / mpp + (layer.oy || 0));
+          if (i === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   const jMap = new Map(state.junctions.map(j => [j.id, j]));
@@ -535,6 +654,7 @@ function draw() {
   for (const b of state.branches) {
     const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
     if (!u || !v) continue;
+    if (!visibleMap.get(u.layerId) && !visibleMap.get(v.layerId)) continue;
     const isActiveLayer = (u.layerId === curLayer.id || v.layerId === curLayer.id);
     if (!isActiveLayer && !showGhost) continue;
 
@@ -627,6 +747,7 @@ function draw() {
 
   // Draw junctions
   for (const j of state.junctions) {
+    if (visibleMap.get(j.layerId) === false) continue;
     const isCur = j.layerId === curLayer.id;
     if (!isCur && !showGhost) continue;
     const p = worldToScreen(j.wx, j.wy);
@@ -724,13 +845,28 @@ function recomputeConnectedBranchLengths(jIdSet) {
   }
 }
 
+function currentGalleryTag() {
+  const kind = document.getElementById('gallery-tag')?.value || '';
+  if (!kind) return '';
+  const num = Math.max(1, Number(document.getElementById('gallery-num')?.value) || 1);
+  return `${kind}${num}`;
+}
+
+function uniqueJunctionName(base) {
+  const used = new Set(state.junctions.map(j => j.id));
+  if (!used.has(base)) return base;
+  let k = 2;
+  while (used.has(`${base}_${k}`)) k++;
+  return `${base}_${k}`;
+}
+
 function createJunctionAtWorld(wx, wy, opts = {}) {
   const layer = opts.layer || activeLayer();
   const x = Number((wx * state.metersPerPixel).toFixed(2));
   const y = Number((-wy * state.metersPerPixel).toFixed(2));
   const z = opts.z !== undefined ? opts.z : computeDipRL(x, y, layer);
   const j = {
-    id: nextJunctionId(layer),
+    id: opts.id ? uniqueJunctionName(opts.id) : nextJunctionId(layer),
     layerId: layer.id,
     wx, wy, x, y, z,
     is_surface: z === 0,
@@ -757,17 +893,75 @@ function createBranchObject(j1, j2, airwayType, extra = {}) {
     regulator_resistance: extra.regulator_resistance ?? 0,
     fan_id: extra.fan_id ?? '',
     airway_type: airwayType,
+    ...(extra.galleryTag ? { galleryTag: extra.galleryTag } : {}),
     ...(extra.visual_waypoints ? { visual_waypoints: extra.visual_waypoints } : {}),
   };
 }
 
-function addBranchBetween(j1, j2, airwayType, skipHistory = false) {
+function segmentIntersection2D(ax, ay, bx, by, cx, cy, dx, dy) {
+  const rX = bx - ax, rY = by - ay;
+  const sX = dx - cx, sY = dy - cy;
+  const denom = rX * sY - rY * sX;
+  if (Math.abs(denom) < 1e-6) return null;
+  const qpx = cx - ax, qpy = cy - ay;
+  const tS = (qpx * sY - qpy * sX) / denom;
+  const tB = (qpx * rY - qpy * rX) / denom;
+  if (tS > 0.01 && tS < 0.99 && tB > 0.01 && tB < 0.99) {
+    return { tS, tB, wx: ax + tS * rX, wy: ay + tS * rY };
+  }
+  return null;
+}
+
+function addBranchBetween(j1, j2, airwayType, skipHistory = false, bypassIntersect = false) {
   if (!j1 || !j2 || j1.id === j2.id) return null;
   if (!skipHistory) pushHistory();
-  const b = createBranchObject(j1, j2, airwayType);
-  state.branches.push(b);
+  const tag = currentGalleryTag();
+  if (!state.autoIntersect || bypassIntersect || j1.layerId !== j2.layerId) {
+    const b = createBranchObject(j1, j2, airwayType, { galleryTag: tag });
+    state.branches.push(b);
+    if (!skipHistory) refreshUI();
+    return b;
+  }
+
+  // Find all same-layer crossing branches
+  const jMap = new Map(state.junctions.map(j => [j.id, j]));
+  const hits = [];
+  for (const b of state.branches) {
+    if (b.from_junction === j1.id || b.to_junction === j1.id || b.from_junction === j2.id || b.to_junction === j2.id) continue;
+    const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
+    if (!u || !v || u.layerId !== j1.layerId || v.layerId !== j1.layerId) continue;
+    const hit = segmentIntersection2D(j1.wx, j1.wy, j2.wx, j2.wy, u.wx, u.wy, v.wx, v.wy);
+    if (hit) hits.push({ branch: b, u, v, ...hit });
+  }
+  hits.sort((a, b) => a.tS - b.tS);
+
+  let prevJ = j1;
+  let splitCount = 0;
+  for (const h of hits) {
+    const sp = worldToScreen(h.wx, h.wy);
+    let midJ = findNearestJunction(sp.x, sp.y, true, 8);
+    if (!midJ) {
+      // Nomenclature: Level (L#) + Dip (D#) -> L#_D#
+      let customId = null;
+      const tA = tag, tB = h.branch.galleryTag || '';
+      if (tA && tB && tA[0] !== tB[0]) {
+        customId = tA[0] === 'L' ? `${tA}_${tB}` : `${tB}_${tA}`;
+      }
+      const midZ = Number((j1.z + h.tS * (j2.z - j1.z)).toFixed(2));
+      midJ = createJunctionAtWorld(h.wx, h.wy, { z: midZ, id: customId });
+      splitBranchAt({ branch: h.branch, u: h.u, v: h.v, t: h.tB }, midJ);
+      splitCount++;
+    }
+    if (midJ.id !== prevJ.id) {
+      state.branches.push(createBranchObject(prevJ, midJ, airwayType, { galleryTag: tag }));
+      prevJ = midJ;
+    }
+  }
+  const lastB = prevJ.id !== j2.id ? createBranchObject(prevJ, j2, airwayType, { galleryTag: tag }) : null;
+  if (lastB) state.branches.push(lastB);
   if (!skipHistory) refreshUI();
-  return b;
+  if (splitCount > 0) showToast(`Auto-intersected ${splitCount} crossing gallery(s)`, 'ok');
+  return lastB;
 }
 
 function findBranchSplitCandidate(sx, sy, excludeIds = new Set(), maxDistPx = 10) {
@@ -813,6 +1007,7 @@ function splitBranchAt(cand, midJ) {
     regulator_resistance: b.regulator_resistance ?? 0,
     resistance_override: b.resistance_override ?? null,
     fan_id: b.fan_id || '',
+    galleryTag: b.galleryTag || '',
   };
   const b1 = createBranchObject(cand.u, midJ, b.airway_type, { ...shared, length_m: len1 });
   const b2 = createBranchObject(midJ, cand.v, b.airway_type, { ...shared, length_m: len2 });
@@ -1141,6 +1336,12 @@ function runMagicWandAt(wx, wy) {
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
+  if (!e.ctrlKey && (state.trackpadPan || e.shiftKey)) {
+    state.cam.x -= e.deltaX || (e.shiftKey && Math.abs(e.deltaY) > 0 && !state.trackpadPan ? e.deltaY : 0);
+    state.cam.y -= (e.shiftKey && !state.trackpadPan) ? 0 : e.deltaY;
+    draw();
+    return;
+  }
   const rect = canvas.getBoundingClientRect();
   const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
   const wBefore = screenToWorld(sx, sy);
@@ -1151,28 +1352,30 @@ canvas.addEventListener('wheel', e => {
   draw();
 }, { passive: false });
 
-canvas.addEventListener('dblclick', () => {
-  if (state.mode === 'polyline' && state.polyPrevJ) {
-    state.polyPrevJ = null;
-    state.dragMouse = null;
-    draw();
-    showToast('Polyline finished');
+function finishPolyline() {
+  state.polyPrevJ = null;
+  state.dragMouse = null;
+  if (document.getElementById('gallery-tag')?.value) {
+    const numEl = document.getElementById('gallery-num');
+    numEl.value = (Number(numEl.value) || 1) + 1;
   }
+  draw();
+  showToast('Polyline finished');
+}
+
+canvas.addEventListener('dblclick', () => {
+  if (state.mode === 'polyline' && state.polyPrevJ) finishPolyline();
 });
 
 canvas.addEventListener('pointerdown', e => {
   const rect = canvas.getBoundingClientRect();
   const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-  if (e.button === 1 || e.button === 2) {
-    if (e.button === 2 && state.mode === 'polyline' && state.polyPrevJ) {
-      state.polyPrevJ = null;
-      state.dragMouse = null;
-      draw();
-      showToast('Polyline finished');
-      return;
-    }
+  if (e.button === 1 || e.button === 2 || (e.button === 0 && state.spaceDown)) {
     state.panning = true;
+    state.panMoved = false;
+    state.panStart = { x: e.clientX, y: e.clientY, sx, sy, button: e.button };
     state.panLast = { x: e.clientX, y: e.clientY };
+    canvas.style.cursor = 'grabbing';
     return;
   }
   const w = screenToWorld(sx, sy);
@@ -1188,7 +1391,7 @@ canvas.addEventListener('pointerdown', e => {
     const excl = state.polyPrevJ ? new Set([state.polyPrevJ.id]) : new Set();
     const res = resolveOrCreateJunctionAtScreen(sx, sy, w.x, w.y, excl);
     if (state.polyPrevJ && res.j.id !== state.polyPrevJ.id) {
-      addBranchBetween(state.polyPrevJ, res.j, document.getElementById('default-edge-type').value, true);
+      addBranchBetween(state.polyPrevJ, res.j, document.getElementById('default-edge-type').value, true, e.altKey);
     }
     state.polyPrevJ = res.j;
     state.dragMouse = { x: sx, y: sy };
@@ -1238,10 +1441,15 @@ canvas.addEventListener('pointerdown', e => {
 
 window.addEventListener('pointermove', e => {
   if (state.panning && state.panLast) {
-    state.cam.x += e.clientX - state.panLast.x;
-    state.cam.y += e.clientY - state.panLast.y;
+    if (!state.panMoved && state.panStart && Math.hypot(e.clientX - state.panStart.x, e.clientY - state.panStart.y) >= 4) {
+      state.panMoved = true;
+    }
+    if (state.panMoved) {
+      state.cam.x += e.clientX - state.panLast.x;
+      state.cam.y += e.clientY - state.panLast.y;
+      draw();
+    }
     state.panLast = { x: e.clientX, y: e.clientY };
-    draw();
     return;
   }
   if ((state.mode === 'edge' && state.dragStartJ) || (state.mode === 'polyline' && state.polyPrevJ) || (state.mode === 'panel' && state.panelPts.length > 0 && state.panelPts.length < 3)) {
@@ -1270,7 +1478,34 @@ window.addEventListener('pointermove', e => {
 });
 
 window.addEventListener('pointerup', e => {
-  if (state.panning) { state.panning = false; state.panLast = null; return; }
+  if (state.panning) {
+    const wasClickRight = !state.panMoved && state.panStart?.button === 2;
+    const sx = state.panStart?.sx ?? 0, sy = state.panStart?.sy ?? 0;
+    state.panning = false;
+    state.panLast = null;
+    state.panStart = null;
+    canvas.style.cursor = state.spaceDown ? 'grab' : 'crosshair';
+    if (wasClickRight) {
+      const hitJ = findNearestJunction(sx, sy, false, 14);
+      if (hitJ) {
+        state.selected = { kind: 'junction', id: hitJ.id };
+        refreshUI(false);
+        document.getElementById('ij-z')?.focus();
+        showToast(`Inspecting ${hitJ.id}`);
+        return;
+      }
+      const hitB = findNearestBranch(sx, sy, 10);
+      if (hitB) {
+        state.selected = { kind: 'branch', id: hitB.id };
+        refreshUI(false);
+        document.getElementById('ib-type')?.focus();
+        showToast(`Inspecting ${hitB.id}`);
+        return;
+      }
+      if (state.mode === 'polyline' && state.polyPrevJ) finishPolyline();
+    }
+    return;
+  }
   if (state.draggingJ) {
     if (state.dragMoved) saveSession();
     state.draggingJ = null;
@@ -1296,7 +1531,7 @@ window.addEventListener('pointerup', e => {
       }
     }
     if (targetJ && targetJ.id !== state.dragStartJ.id) {
-      addBranchBetween(state.dragStartJ, targetJ, document.getElementById('default-edge-type').value);
+      addBranchBetween(state.dragStartJ, targetJ, document.getElementById('default-edge-type').value, false, e.altKey);
     }
     state.dragStartJ = null;
     state.dragMouse = null;
@@ -1377,11 +1612,30 @@ document.getElementById('scale-cancel').addEventListener('click', () => {
 
 document.getElementById('btn-add-layer').addEventListener('click', () => {
   pushHistory();
-  const n = state.layers.length + 1;
-  const layer = { id: `L${n}`, name: `Seam ${n}`, z: -120 * n, image: null, opacity: 0.85, ox: 0, oy: 0 };
+  const used = new Set(state.layers.map(l => l.id));
+  let n = state.layers.length + 1;
+  while (used.has(`L${n}`)) n++;
+  const layer = {
+    id: `L${n}`, name: `Seam ${n}`, z: -120 * n, image: null, imageName: '',
+    opacity: 0.85, ox: 0, oy: 0, dipEnabled: false, dipRefRL: -120 * n, dipAz: 90, dipAngle: 5, dipRefX: 0, dipRefY: 0,
+  };
   state.layers.push(layer);
   state.activeLayerId = layer.id;
   refreshUI();
+});
+
+document.getElementById('btn-del-layer').addEventListener('click', () => {
+  if (state.layers.length <= 1) { showToast('Cannot delete the only seam layer.', 'err'); return; }
+  const cur = activeLayer();
+  pushHistory();
+  const delIds = new Set(state.junctions.filter(j => j.layerId === cur.id).map(j => j.id));
+  state.junctions = state.junctions.filter(j => j.layerId !== cur.id);
+  state.branches = state.branches.filter(b => !delIds.has(b.from_junction) && !delIds.has(b.to_junction));
+  state.layers = state.layers.filter(l => l.id !== cur.id);
+  state.activeLayerId = state.layers[0].id;
+  state.selected = null;
+  refreshUI();
+  showToast(`Deleted layer ${cur.name}`);
 });
 
 document.getElementById('layer-name').addEventListener('input', e => {
@@ -1390,10 +1644,22 @@ document.getElementById('layer-name').addEventListener('input', e => {
   saveSession();
 });
 document.getElementById('layer-z').addEventListener('change', e => {
-  activeLayer().z = Number(e.target.value) || 0;
-  renderLayerList();
-  saveSession();
-  draw();
+  const cur = activeLayer();
+  const newZ = Number(e.target.value) || 0;
+  pushHistory();
+  cur.z = newZ;
+  if (!cur.dipEnabled) {
+    const changed = new Set();
+    for (const j of state.junctions) {
+      if (j.layerId === cur.id && !j.rl_locked) {
+        j.z = newZ;
+        j.is_surface = newZ === 0;
+        changed.add(j.id);
+      }
+    }
+    if (changed.size) recomputeConnectedBranchLengths(changed);
+  }
+  refreshUI();
 });
 document.getElementById('layer-opacity').addEventListener('input', e => {
   activeLayer().opacity = Number(e.target.value);
@@ -1436,14 +1702,148 @@ document.getElementById('dip-ry').addEventListener('input', e => {
 document.getElementById('btn-interp-rl').addEventListener('click', interpolateUnlockedRLs);
 document.getElementById('chk-ghost-layers').addEventListener('change', draw);
 
-document.getElementById('layer-img-input').addEventListener('change', e => {
+function parseAsciiDxfPolylines(text) {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const polys = [];
+  let i = 0, inEnt = false;
+  while (i + 1 < lines.length) {
+    const code = lines[i].trim(), val = lines[i + 1].trim();
+    i += 2;
+    if (code === '2' && val === 'ENTITIES') { inEnt = true; continue; }
+    if (inEnt && code === '0' && val === 'ENDSEC') break;
+    if (!inEnt) continue;
+    if (code === '0' && val === 'LINE') {
+      const a = [0, 0], b = [0, 0];
+      while (i + 1 < lines.length && lines[i].trim() !== '0') {
+        const c = lines[i].trim(), v = Number(lines[i + 1].trim());
+        i += 2;
+        if (c === '10') a[0] = v; else if (c === '20') a[1] = v;
+        else if (c === '11') b[0] = v; else if (c === '21') b[1] = v;
+      }
+      polys.push([a, b]);
+    } else if (code === '0' && val === 'LWPOLYLINE') {
+      const pts = []; let cur = null;
+      while (i + 1 < lines.length && lines[i].trim() !== '0') {
+        const c = lines[i].trim(), v = Number(lines[i + 1].trim());
+        i += 2;
+        if (c === '10') { if (cur) pts.push(cur); cur = [v, 0]; }
+        else if (c === '20' && cur) cur[1] = v;
+      }
+      if (cur) pts.push(cur);
+      if (pts.length >= 2) polys.push(pts);
+    } else if (code === '0' && val === 'POLYLINE') {
+      const pts = [];
+      while (i + 1 < lines.length) {
+        const c = lines[i].trim(), v = lines[i + 1].trim();
+        i += 2;
+        if (c === '0' && v === 'SEQEND') break;
+        if (c === '0' && v === 'VERTEX') {
+          const pt = [0, 0];
+          while (i + 1 < lines.length && lines[i].trim() !== '0') {
+            const vc = lines[i].trim(), vv = Number(lines[i + 1].trim());
+            i += 2;
+            if (vc === '10') pt[0] = vv; else if (vc === '20') pt[1] = vv;
+          }
+          pts.push(pt);
+        }
+      }
+      if (pts.length >= 2) polys.push(pts);
+    }
+  }
+  return polys;
+}
+
+document.getElementById('layer-img-input').addEventListener('change', async e => {
   const file = e.target.files?.[0];
   if (!file) return;
+  const targetLayer = activeLayer();
+  if (file.name.toLowerCase().endsWith('.dxf')) {
+    try {
+      const polys = parseAsciiDxfPolylines(await file.text());
+      if (!polys.length) throw new Error('No LINE/LWPOLYLINE/POLYLINE entities found.');
+      targetLayer.dxfLines = polys;
+      targetLayer.image = null;
+      targetLayer.imageName = file.name;
+      targetLayer.visible = true;
+      renderLayerList();
+      draw();
+      showToast(`Loaded ${file.name} (${polys.length} entities)`, 'ok');
+    } catch (err) {
+      showToast(`DXF load error: ${err.message}`, 'err');
+    }
+    e.target.value = '';
+    return;
+  }
   const url = URL.createObjectURL(file);
   const img = new Image();
-  img.onload = () => { activeLayer().image = img; draw(); };
+  img.onload = () => {
+    targetLayer.image = img;
+    targetLayer.dxfLines = null;
+    targetLayer.imageName = file.name;
+    targetLayer.visible = true;
+    renderLayerList();
+    draw();
+    showToast(`Loaded ${file.name} (${img.width}×${img.height})`, 'ok');
+  };
   img.src = url;
+  e.target.value = '';
 });
+
+document.getElementById('btn-clear-layer-img').addEventListener('click', () => {
+  const cur = activeLayer();
+  cur.image = null;
+  cur.dxfLines = null;
+  cur.imageName = '';
+  renderLayerList();
+  draw();
+  showToast(`Cleared underlay from ${cur.name}`);
+});
+
+// Collapsible & Resizable Sidebars
+const leftSb = document.getElementById('left-sidebar');
+const rightSb = document.getElementById('right-sidebar');
+const resizerL = document.getElementById('resizer-left');
+const resizerR = document.getElementById('resizer-right');
+const btnExpL = document.getElementById('btn-expand-left');
+const btnExpR = document.getElementById('btn-expand-right');
+
+function setLeftCollapsed(c) {
+  leftSb.classList.toggle('collapsed', c);
+  resizerL.classList.toggle('hidden', c);
+  btnExpL.classList.toggle('hidden', !c);
+  resizeCanvas();
+}
+function setRightCollapsed(c) {
+  rightSb.classList.toggle('collapsed', c);
+  resizerR.classList.toggle('hidden', c);
+  btnExpR.classList.toggle('hidden', !c);
+  resizeCanvas();
+}
+document.getElementById('btn-collapse-left').addEventListener('click', () => setLeftCollapsed(true));
+btnExpL.addEventListener('click', () => setLeftCollapsed(false));
+document.getElementById('btn-collapse-right').addEventListener('click', () => setRightCollapsed(true));
+btnExpR.addEventListener('click', () => setRightCollapsed(false));
+
+function initResizer(resizerEl, sidebarEl, isLeft) {
+  let active = false, startX = 0, startW = 0;
+  resizerEl.addEventListener('pointerdown', e => {
+    active = true; startX = e.clientX; startW = sidebarEl.getBoundingClientRect().width;
+    resizerEl.classList.add('dragging');
+    resizerEl.setPointerCapture(e.pointerId);
+  });
+  resizerEl.addEventListener('pointermove', e => {
+    if (!active) return;
+    const dx = e.clientX - startX;
+    const nw = Math.max(180, Math.min(520, isLeft ? startW + dx : startW - dx));
+    sidebarEl.style.width = `${nw}px`;
+    resizeCanvas();
+  });
+  const stop = () => { active = false; resizerEl.classList.remove('dragging'); };
+  resizerEl.addEventListener('pointerup', stop);
+  resizerEl.addEventListener('pointercancel', stop);
+}
+initResizer(resizerL, leftSb, true);
+initResizer(resizerR, rightSb, false);
 
 document.getElementById('btn-cross-connect').addEventListener('click', () => {
   const fId = document.getElementById('cross-from').value;
@@ -1554,32 +1954,16 @@ function importMv3dJson(data) {
     throw new Error('File must contain "junctions" and "branches" arrays.');
   }
   pushHistory();
-  const existingByZ = new Map(state.layers.map(l => [Number(l.z), l]));
-  const uniqueZs = [...new Set(data.junctions.map(j => Number(j.z ?? 0)))].sort((a, b) => b - a);
-  if (!uniqueZs.length) uniqueZs.push(-120);
-
-  state.layers = uniqueZs.map((z, idx) => {
-    const prev = existingByZ.get(z);
-    return {
-      id: prev?.id || `L${idx + 1}`,
-      name: prev?.name || (z === 0 ? 'Surface (Z=0m)' : `Seam Z=${z}m`),
-      z,
-      image: prev?.image || null,
-      opacity: prev?.opacity ?? 0.85,
-      ox: prev?.ox || 0,
-      oy: prev?.oy || 0,
-    };
-  });
-  const layerByZ = new Map(state.layers.map(l => [l.z, l.id]));
-  const underground = state.layers.find(l => l.z < 0);
-  state.activeLayerId = (underground || state.layers[0]).id;
+  const validLayerIds = new Set(state.layers.map(l => l.id));
+  const fallbackLayerId = activeLayer().id;
 
   const mpp = state.metersPerPixel || 1.0;
   state.junctions = data.junctions.map(j => {
     const x = Number(j.x ?? 0), y = Number(j.y ?? 0), z = Number(j.z ?? 0);
+    const lid = j.layerId && validLayerIds.has(j.layerId) ? j.layerId : fallbackLayerId;
     return {
       id: String(j.id),
-      layerId: layerByZ.get(z) || state.activeLayerId,
+      layerId: lid,
       wx: x / mpp,
       wy: -y / mpp,
       x, y, z,
@@ -1647,12 +2031,40 @@ document.getElementById('btn-clear-all').addEventListener('click', () => {
   showToast('Cleared junctions and branches');
 });
 
+document.getElementById('btn-auto-intersect').addEventListener('click', e => {
+  state.autoIntersect = !state.autoIntersect;
+  e.target.textContent = `Auto-Intersect: ${state.autoIntersect ? 'ON' : 'OFF'}`;
+  e.target.classList.toggle('active', state.autoIntersect);
+  showToast(state.autoIntersect ? 'Crossing galleries will auto-split into junctions' : 'Auto-Intersect OFF (Air-crossing / overcast mode)');
+});
+
+document.getElementById('btn-trackpad-pan').addEventListener('click', e => {
+  state.trackpadPan = !state.trackpadPan;
+  e.target.textContent = `Trackpad Pan: ${state.trackpadPan ? 'ON' : 'OFF'}`;
+  e.target.classList.toggle('active', state.trackpadPan);
+  showToast(state.trackpadPan ? 'Two-finger scroll pans; Pinch / Ctrl+Scroll zooms' : 'Scroll zooms; Space+Drag or Arrows pan');
+});
+
 // Keyboard Shortcuts
 window.addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!state.spaceDown) { state.spaceDown = true; canvas.style.cursor = 'grab'; }
+    return;
+  }
+  const panStep = e.shiftKey ? 140 : 60;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); state.cam.x += panStep; draw(); return; }
+  if (e.key === 'ArrowRight') { e.preventDefault(); state.cam.x -= panStep; draw(); return; }
+  if (e.key === 'ArrowUp') { e.preventDefault(); state.cam.y += panStep; draw(); return; }
+  if (e.key === 'ArrowDown') { e.preventDefault(); state.cam.y -= panStep; draw(); return; }
+  if (e.key === 'Enter' && state.mode === 'polyline' && state.polyPrevJ) {
+    finishPolyline(); return;
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  const k = e.key.toLowerCase();
   if (k === 'j') setMode('junction');
   else if (k === 'e') setMode('edge');
   else if (k === 'p') setMode('polyline');
@@ -1660,6 +2072,7 @@ window.addEventListener('keydown', e => {
   else if (k === 'w') setMode('wand');
   else if (k === 's') setMode('select');
   else if (k === 'c') setMode('scale');
+  else if (k === 't') toggleSheetDrawer();
   else if (e.key === 'Delete' || e.key === 'Backspace') {
     if (state.selected?.kind === 'junction') document.getElementById('ij-del').click();
     else if (state.selected?.kind === 'branch') document.getElementById('ib-del').click();
@@ -1670,6 +2083,13 @@ window.addEventListener('keydown', e => {
     document.getElementById('panel-popover').classList.add('hidden');
     state.selected = null;
     refreshUI(false);
+  }
+});
+
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space') {
+    state.spaceDown = false;
+    if (!state.panning) canvas.style.cursor = 'crosshair';
   }
 });
 
@@ -1777,7 +2197,18 @@ function renderLayerList() {
   for (const l of state.layers) {
     const div = document.createElement('div');
     div.className = 'layer-item' + (l.id === state.activeLayerId ? ' active' : '');
-    div.innerHTML = `<span>${l.name}</span><span class="muted">Z=${l.z}m</span>`;
+    const vis = l.visible !== false;
+    div.innerHTML = `
+      <label class="row" style="gap:6px; cursor:pointer; flex:1;" onclick="event.stopPropagation()">
+        <input type="checkbox" data-vis="${l.id}" ${vis ? 'checked' : ''} title="Toggle layer visibility" />
+        <span>${l.name}</span>
+      </label>
+      <span class="muted">Z=${l.z}m · ${Math.round((l.opacity ?? 0.85) * 100)}%</span>`;
+    div.querySelector('input[data-vis]').addEventListener('change', e => {
+      l.visible = e.target.checked;
+      saveSession();
+      draw();
+    });
     div.addEventListener('click', () => { state.activeLayerId = l.id; refreshUI(); });
     list.appendChild(div);
   }
@@ -1793,6 +2224,19 @@ function renderLayerList() {
   document.getElementById('dip-angle').value = cur.dipAngle ?? 5;
   document.getElementById('dip-rx').value = cur.dipRefX ?? 0;
   document.getElementById('dip-ry').value = cur.dipRefY ?? 0;
+  document.getElementById('btn-del-layer').disabled = state.layers.length <= 1;
+  const imgStat = document.getElementById('layer-img-status');
+  const btnClrImg = document.getElementById('btn-clear-layer-img');
+  if (cur.image) {
+    imgStat.textContent = `${cur.imageName || 'Image'} (${cur.image.width}×${cur.image.height})`;
+    btnClrImg.classList.remove('hidden');
+  } else if (Array.isArray(cur.dxfLines) && cur.dxfLines.length) {
+    imgStat.textContent = `${cur.imageName || 'DXF'} (${cur.dxfLines.length} entities)`;
+    btnClrImg.classList.remove('hidden');
+  } else {
+    imgStat.textContent = 'No underlay loaded';
+    btnClrImg.classList.add('hidden');
+  }
 }
 
 function renderInspector() {
@@ -1831,9 +2275,220 @@ function renderInspector() {
   none.classList.remove('hidden');
 }
 
+// Parallel Spreadsheet / Excel Data Table
+let activeSheet = 'junctions';
+const sheetDrawer = document.getElementById('sheet-drawer');
+
+function toggleSheetDrawer() {
+  const open = sheetDrawer.classList.contains('hidden');
+  sheetDrawer.classList.toggle('hidden', !open);
+  document.getElementById('btn-toggle-sheet').classList.toggle('active', open);
+  document.getElementById('canvas-hud')?.classList.toggle('hidden', open);
+  if (open) renderSpreadsheet();
+}
+
+document.getElementById('btn-toggle-sheet').addEventListener('click', toggleSheetDrawer);
+document.getElementById('btn-sheet-close').addEventListener('click', toggleSheetDrawer);
+document.querySelectorAll('.sheet-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeSheet = btn.dataset.sheet;
+    document.querySelectorAll('.sheet-tab').forEach(b => b.classList.toggle('active', b === btn));
+    renderSpreadsheet();
+  });
+});
+document.getElementById('sheet-filter').addEventListener('input', renderSpreadsheet);
+
+document.getElementById('btn-sheet-add').addEventListener('click', () => {
+  pushHistory();
+  if (activeSheet === 'junctions') {
+    const j = createJunctionAtWorld(0, 0);
+    state.selected = { kind: 'junction', id: j.id };
+  } else {
+    if (state.junctions.length < 2) { showToast('Need at least 2 junctions first.', 'err'); return; }
+    const b = createBranchObject(state.junctions[0], state.junctions[1], document.getElementById('default-edge-type').value);
+    state.branches.push(b);
+    state.selected = { kind: 'branch', id: b.id };
+  }
+  refreshUI();
+});
+
+function renderSpreadsheet() {
+  document.getElementById('sh-cnt-j').textContent = state.junctions.length;
+  document.getElementById('sh-cnt-b').textContent = state.branches.length;
+  if (sheetDrawer.classList.contains('hidden')) return;
+
+  const q = (document.getElementById('sheet-filter').value || '').trim().toLowerCase();
+  const thead = document.getElementById('sheet-head');
+  const tbody = document.getElementById('sheet-body');
+  tbody.innerHTML = '';
+
+  if (activeSheet === 'junctions') {
+    thead.innerHTML = '<tr><th>ID</th><th>X (m)</th><th>Y (m)</th><th>Z / RL (m)</th><th>RL Lock</th><th>Surface</th><th>Layer</th><th></th></tr>';
+    for (const j of state.junctions) {
+      if (q && !j.id.toLowerCase().includes(q) && !String(j.z).includes(q)) continue;
+      const tr = document.createElement('tr');
+      if (state.selected?.kind === 'junction' && state.selected.id === j.id) tr.className = 'selected-row';
+      tr.dataset.kind = 'junction';
+      tr.dataset.id = j.id;
+      const layerOpts = state.layers.map(l => `<option value="${l.id}" ${l.id === j.layerId ? 'selected' : ''}>${l.name}</option>`).join('');
+      tr.innerHTML = `
+        <td><input data-f="id" type="text" value="${j.id}" /></td>
+        <td><input data-f="x" type="number" step="0.5" value="${j.x}" /></td>
+        <td><input data-f="y" type="number" step="0.5" value="${j.y}" /></td>
+        <td><input data-f="z" type="number" step="1" value="${j.z}" /></td>
+        <td style="text-align:center;"><input data-f="rl_locked" type="checkbox" ${j.rl_locked ? 'checked' : ''} /></td>
+        <td style="text-align:center;"><input data-f="is_surface" type="checkbox" ${j.is_surface ? 'checked' : ''} /></td>
+        <td><select data-f="layerId">${layerOpts}</select></td>
+        <td><button class="btn btn-danger" data-del="1" style="padding:2px 6px;">&times;</button></td>`;
+      tbody.appendChild(tr);
+    }
+  } else {
+    thead.innerHTML = '<tr><th>ID</th><th>From</th><th>To</th><th>Type</th><th>Length (m)</th><th>Area (m²)</th><th>k</th><th>R Override</th><th>Regulator</th><th>Fan ID</th><th></th></tr>';
+    const types = ['intake', 'working', 'return', 'shaft', 'exhaust', 'stopping', 'other'];
+    for (const b of state.branches) {
+      if (q && !b.id.toLowerCase().includes(q) && !b.airway_type.toLowerCase().includes(q) && !b.from_junction.toLowerCase().includes(q) && !b.to_junction.toLowerCase().includes(q)) continue;
+      const tr = document.createElement('tr');
+      if (state.selected?.kind === 'branch' && state.selected.id === b.id) tr.className = 'selected-row';
+      tr.dataset.kind = 'branch';
+      tr.dataset.id = b.id;
+      const typeOpts = types.map(t => `<option value="${t}" ${t === b.airway_type ? 'selected' : ''}>${t}</option>`).join('');
+      tr.innerHTML = `
+        <td><input data-f="id" type="text" value="${b.id}" /></td>
+        <td><input data-f="from_junction" type="text" value="${b.from_junction}" /></td>
+        <td><input data-f="to_junction" type="text" value="${b.to_junction}" /></td>
+        <td><select data-f="airway_type">${typeOpts}</select></td>
+        <td><input data-f="length_m" type="number" step="1" value="${b.length_m}" /></td>
+        <td><input data-f="area_m2" type="number" step="0.5" value="${b.area_m2}" /></td>
+        <td><input data-f="friction_k" type="number" step="0.001" value="${b.friction_k}" /></td>
+        <td><input data-f="resistance_override" type="number" step="1" value="${b.resistance_override ?? ''}" placeholder="Auto" /></td>
+        <td><input data-f="regulator_resistance" type="number" step="0.05" value="${b.regulator_resistance ?? 0}" /></td>
+        <td><input data-f="fan_id" type="text" value="${b.fan_id || ''}" /></td>
+        <td><button class="btn btn-danger" data-del="1" style="padding:2px 6px;">&times;</button></td>`;
+      tbody.appendChild(tr);
+    }
+  }
+}
+
+document.getElementById('sheet-body').addEventListener('click', e => {
+  const tr = e.target.closest('tr');
+  if (!tr) return;
+  const kind = tr.dataset.kind, id = tr.dataset.id;
+  if (e.target.dataset.del) {
+    pushHistory();
+    if (kind === 'junction') {
+      state.junctions = state.junctions.filter(j => j.id !== id);
+      state.branches = state.branches.filter(b => b.from_junction !== id && b.to_junction !== id);
+    } else {
+      state.branches = state.branches.filter(b => b.id !== id);
+    }
+    if (state.selected?.id === id) state.selected = null;
+    refreshUI();
+    return;
+  }
+  state.selected = { kind, id };
+  renderInspector();
+  draw();
+});
+
+document.getElementById('sheet-body').addEventListener('change', e => {
+  const tr = e.target.closest('tr');
+  const f = e.target.dataset.f;
+  if (!tr || !f) return;
+  const kind = tr.dataset.kind, id = tr.dataset.id;
+  const mpp = state.metersPerPixel || 1.0;
+
+  if (kind === 'junction') {
+    const j = state.junctions.find(x => x.id === id);
+    if (!j) return;
+    pushHistory();
+    if (f === 'id') {
+      const nid = e.target.value.trim();
+      if (nid && nid !== j.id && !state.junctions.some(x => x.id === nid)) {
+        const old = j.id;
+        j.id = nid;
+        for (const b of state.branches) {
+          if (b.from_junction === old) b.from_junction = nid;
+          if (b.to_junction === old) b.to_junction = nid;
+        }
+        if (state.selected?.id === old) state.selected.id = nid;
+      }
+    } else if (f === 'x') {
+      j.x = Number(e.target.value) || 0;
+      j.wx = j.x / mpp;
+      recomputeConnectedBranchLengths(new Set([j.id]));
+    } else if (f === 'y') {
+      j.y = Number(e.target.value) || 0;
+      j.wy = -j.y / mpp;
+      recomputeConnectedBranchLengths(new Set([j.id]));
+    } else if (f === 'z') {
+      j.z = Number(e.target.value) || 0;
+      j.rl_locked = true;
+      recomputeConnectedBranchLengths(new Set([j.id]));
+    } else if (f === 'rl_locked') {
+      j.rl_locked = e.target.checked;
+    } else if (f === 'is_surface') {
+      j.is_surface = e.target.checked;
+    } else if (f === 'layerId') {
+      j.layerId = e.target.value;
+    }
+    refreshUI();
+  } else {
+    const b = state.branches.find(x => x.id === id);
+    if (!b) return;
+    pushHistory();
+    if (f === 'id') {
+      const nid = e.target.value.trim();
+      if (nid && nid !== b.id && !state.branches.some(x => x.id === nid)) {
+        b.id = nid;
+        if (state.selected?.id === id) state.selected.id = nid;
+      }
+    } else if (f === 'from_junction' || f === 'to_junction' || f === 'airway_type' || f === 'fan_id') {
+      b[f] = e.target.value.trim();
+    } else if (f === 'resistance_override') {
+      b.resistance_override = e.target.value === '' ? null : Number(e.target.value);
+    } else {
+      b[f] = Number(e.target.value) || 0;
+    }
+    refreshUI();
+  }
+});
+
+// Direct Excel (.xlsx) Import into Digitizer + Spreadsheet
+document.getElementById('xlsx-file-input').addEventListener('change', async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const jSheet = wb.SheetNames.find(s => s.toLowerCase() === 'junctions') || wb.SheetNames[0];
+    const bSheet = wb.SheetNames.find(s => s.toLowerCase() === 'branches') || wb.SheetNames[1];
+    const fSheet = wb.SheetNames.find(s => s.toLowerCase() === 'fans');
+    if (!jSheet || !bSheet) throw new Error('Workbook needs Junctions and Branches sheets.');
+    const jRows = XLSX.utils.sheet_to_json(wb.Sheets[jSheet]);
+    const bRows = XLSX.utils.sheet_to_json(wb.Sheets[bSheet]);
+    const fRows = fSheet ? XLSX.utils.sheet_to_json(wb.Sheets[fSheet]) : [];
+    const fanMap = new Map();
+    for (const r of fRows) {
+      const fid = String(r.id || r.fan_id || '').trim();
+      if (!fid) continue;
+      if (!fanMap.has(fid)) fanMap.set(fid, { id: fid, name: r.name || fid, points: [] });
+      fanMap.get(fid).points.push({ flow_m3s: Number(r.flow_m3s ?? 0), pressure_pa: Number(r.pressure_pa ?? 0) });
+    }
+    importMv3dJson({
+      junctions: jRows.map(r => ({ ...r, is_surface: String(r.is_surface).toLowerCase() === 'true' || r.is_surface === true })),
+      branches: bRows,
+      fans: [...fanMap.values()],
+    });
+    showToast(`Imported ${file.name} (${jRows.length}J, ${bRows.length}B)`, 'ok');
+  } catch (err) {
+    showToast(`Excel import error: ${err.message}`, 'err');
+  }
+  e.target.value = '';
+});
+
 function refreshUI(save = true) {
   renderLayerList();
   renderInspector();
+  renderSpreadsheet();
   document.getElementById('cnt-j').textContent = state.junctions.length;
   document.getElementById('cnt-b').textContent = state.branches.length;
   const cf = document.getElementById('cross-from');
