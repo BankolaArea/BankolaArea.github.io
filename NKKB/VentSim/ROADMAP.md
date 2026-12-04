@@ -52,15 +52,22 @@ flowchart LR
   - **Bi-Directional Excel Data Table (`T`):** `Junctions`, `Branches`, and `Fans` tabs, vertical resize + Maximize (`⤢`), column sorting (`Z→Y→X`), toggled advanced `Filters`, `Apply to Filtered`, `Recalc 3D Lengths`, lossless `.xlsx` (`layerId`, `rl_locked`), and `Copy TSV` / `Ctrl+V` Paste.
   - **3D Studio Solver Log:** Pre-solve & post-solve diagnostics drawer (`#solver-log-drawer`) flagging missing fans, 1-portal circuits, dead-ends, disconnected islands, stopping-sealed airways, and stagnant branches.
 
+### Iteration 5 (v1.4) — Gemini Browser-MCP AI Harness & Bidirectional Handoff (Completed)
+- **Deliverables:** [ai/HARNESS.md](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/ai/HARNESS.md), [js/ai_harness.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/js/ai_harness.js), updates to [index.html](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/index.html), [plan_digitizer.html](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/plan_digitizer.html), [js/digitizer_app.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/js/digitizer_app.js), and [assets/ui-enhancements.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/assets/ui-enhancements.js).
+- **Capabilities:**
+  - **Plain-Text Harness + JS Orchestrator:** Ventilation engineering rules and workspace mode awareness (`studio_readonly` vs `plan_digitizer`) live in [ai/HARNESS.md](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/ai/HARNESS.md); [js/ai_harness.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/js/ai_harness.js) runs the Gemini Function Calling loop (`gemini-3.5-flash-lite` / `flash` / `pro`, key in `sessionStorage`).
+  - **12 Browser-MCP Tools & Safety:** Read/diagnostic tools (`get_network_summary`, `get_solver_diagnostics`, `inspect_junction`, `inspect_branch`, `find_branches`), guarded Plan Digitizer batch edits (`Allow Edits` + `Ctrl+Z` undo), and bidirectional handoff (`open_in_digitizer`, `send_to_studio`).
+  - **Observability & Self-Improvement:** Collapsible **Show Thoughts** (`thinkingConfig.includeThoughts`), cross-tab synced chat (`localStorage`), and `log_harness_feedback` stored in `localStorage['mv3d_ai_feedback_v1']` with an **Advice Log** viewer/exporter modal.
+  - **Bidirectional Studio ↔ Digitizer UI:** Separated **Plan Digitizer** (open as-is) and **Edit in Digitizer** (`#btn-open-digitizer`, hands off active Studio network with `Ctrl+Z` restore safety).
+
 ---
 
 ## Planned Iteration Cycles
 
-### Iteration 5 (v1.4) — Gemini Browser-MCP AI Harness & Oracle VM Telemetry
+### Iteration 5b (v1.4.1) — Oracle Cloud VM Proxy, Queueing & Central Telemetry
 - **Scope:**
-  - **In-Browser Gemini Agentic Harness:** User pastes their own Gemini API key (`sessionStorage`); Gemini connects directly via CORS using **Function Calling (`tools`)** with a **Read-Only / Allow AI Edits** toggle and `Ctrl+Z` undo protection.
-  - **Tool Registry:** Query tools (`get_solver_diagnostics`, `inspect_branch`, `list_dead_ends`, `find_blocked_paths`) and guarded edit tools (`update_junction`, `update_branch`, `set_fan_curve`, `connect_junctions`).
-  - **Oracle VM Async Telemetry & Self-Improvement Advice:** Optional client-side `POST` logging anonymized diagnostics, tool traces, and agent-generated `log_harness_feedback(...)` optimization suggestions to Oracle Cloud VM.
+  - Move `HARNESS.md` and Gemini API key / rate-limited queue onto an Oracle Cloud VM proxy so proprietary harness rules and API quotas are protected for mass deployment.
+  - Forward `log_harness_feedback(...)` suggestions and anonymized diagnostic traces from `localStorage` to the Oracle VM endpoint.
 
 ### Iteration 6 (v1.5) — Large-Mine Sparse Solver Performance
 - **Problem:** The current solver ([solver_worker-CGXXO3Gs.js](file:///c:/WEBMASTER/BankolaArea.github.io/NKKB/VentSim/assets/solver_worker-CGXXO3Gs.js)) uses dense $O(N^3)$ Gaussian elimination (`V()`), which slows down significantly on networks with 1,000+ junctions.
