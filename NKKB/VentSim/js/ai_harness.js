@@ -164,6 +164,11 @@ Rules:
       parameters: { type: 'OBJECT', properties: {} },
     },
     {
+      name: 'get_environment_context',
+      description: 'Get live UI/solver environment context: Physics & Numerical solver settings, solved summary/branch flows, Solver Log warnings, active selection, and Digitizer layers.',
+      parameters: { type: 'OBJECT', properties: {} },
+    },
+    {
       name: 'inspect_junction',
       description: 'Inspect a specific junction by ID, including coordinates (x,y,z), is_surface, and connected branches.',
       parameters: { type: 'OBJECT', properties: { id: { type: 'STRING' } }, required: ['id'] },
@@ -312,6 +317,28 @@ Rules:
     }
     if (name === 'get_solver_diagnostics') {
       return runDiagnosticsOnNet(net);
+    }
+    if (name === 'get_environment_context') {
+      if (dig) {
+        const lockedByLayer = {};
+        for (const j of dig.state.junctions || []) {
+          if (j.rl_locked) lockedByLayer[j.layerId] = (lockedByLayer[j.layerId] || 0) + 1;
+        }
+        return {
+          mode: 'plan_digitizer',
+          meters_per_pixel: dig.state.metersPerPixel,
+          layers: (dig.state.layers || []).map(l => ({
+            id: l.id, name: l.name, z: l.z, visible: Boolean(l.visible),
+            rl_locked_junctions: lockedByLayer[l.id] || 0,
+          })),
+          selected: dig.state.selected || null,
+          multi_selected_count: dig.state.multiSelected ? dig.state.multiSelected.size : 0,
+        };
+      }
+      if (typeof window.MV3D_STUDIO_CONTEXT === 'function') {
+        return { mode: 'studio_readonly', ...window.MV3D_STUDIO_CONTEXT() };
+      }
+      return { mode: 'studio_readonly', note: 'Studio context hook unavailable.' };
     }
     if (name === 'inspect_junction') {
       if (!net) return { error: 'No network loaded.' };
@@ -482,7 +509,8 @@ Rules:
     <div class="ai-head">
       <div class="ai-row"><strong>MineVent3D AI</strong><span class="badge" title="Loaded from ./ai/HARNESS.md">HARNESS.md</span></div>
       <div class="ai-row">
-        <button id="ai-advice-btn" class="btn" style="padding:3px 7px;">Advice Log (<span id="ai-advice-cnt">0</span>)</button>
+        <button id="ai-context-btn" class="btn" style="padding:3px 7px;" title="Download & copy a full .md diagnostic snapshot (no API key needed)">Get AI Context</button>
+        <button id="ai-advice-btn" class="btn" style="padding:3px 7px;">Advice (<span id="ai-advice-cnt">0</span>)</button>
         <button id="ai-close-btn" class="btn" style="padding:3px 7px;">&times;</button>
       </div>
     </div>
@@ -511,7 +539,11 @@ Rules:
     <form id="ai-form" class="ai-input-row">
       <input id="ai-prompt" type="text" placeholder="Ask about airflow, fans, stoppings..." style="flex:1;" />
       <button type="submit" id="ai-send" class="btn btn-primary">Send</button>
-    </form>`;
+    </form>
+    <div style="padding:4px 10px; font-size:10px; color:#8b949e; background:#090d13; border-top:1px solid #21262d; border-radius:0 0 10px 10px; display:flex; justify-content:space-between; gap:6px;">
+      <span>Arpan Halder · ECL, CIL</span>
+      <a href="mailto:cil.halder.arpan@gmail.com" style="color:#58a6ff; text-decoration:none;">cil.halder.arpan@gmail.com</a>
+    </div>`;
   document.body.appendChild(drawer);
 
   const advModal = document.createElement('div');
@@ -567,6 +599,82 @@ Rules:
 
   fab.addEventListener('click', () => drawer.classList.toggle('hidden'));
   document.getElementById('ai-close-btn').addEventListener('click', () => drawer.classList.add('hidden'));
+  function buildAiContextMarkdown() {
+    const net = getNetworkSnapshot();
+    const summary = executeTool('get_network_summary', {}, false);
+    const diag = executeTool('get_solver_diagnostics', {}, false);
+    const env = executeTool('get_environment_context', {}, false);
+    const lines = [
+      '# MineVent3D Studio — AI Diagnostic Context Snapshot',
+      '',
+      `- **Generated:** ${new Date().toISOString()}`,
+      `- **Active Workspace:** \`${env.mode || 'unknown'}\` (${window.location.pathname.split('/').pop() || 'index.html'})`,
+      '- **Author & Support:** Arpan Halder (`cil.halder.arpan@gmail.com`) — Deputy Manager (Mining), Nakrakonda Kumardihi B Colliery, Bankola Area, ECL, CIL',
+      '',
+      '## 1. Software & Engineering Primer',
+      'MineVent3D Studio is a 100% client-side 3D underground mine ventilation simulator (Nodal Newton-Raphson steady-state solver) paired with a 2D Raster Mine Plan Digitizer (`plan_digitizer.html`).',
+      '- **Surface Datum:** At least 2 `is_surface = true` portals (`0 Pa`) are normally needed (intake & exhaust). Underground dead-ends must NOT be `is_surface = true`.',
+      '- **Atkinson Resistance:** $R = (k \\cdot P \\cdot L) / A^3$ (or `resistance_override` when set, e.g. `800–2500` for stoppings).',
+      '- **Fans:** `branch.fan_id` must match `fans[].id` exactly; fan curve needs $\\ge 2$ strictly increasing `flow_m3s` points; fan blows `from_junction -> to_junction`.',
+      '- **Dead-Ends:** Underground junctions with degree $\\le 1$ carry `0.00 m³/s` unless looped.',
+      '',
+      '## 2. Network Summary & Automated Diagnostics',
+      '```json',
+      JSON.stringify({ summary, diagnostics: diag }, null, 2),
+      '```',
+      '',
+      '## 3. Live Environment, Solver Settings & Solved State',
+      '```json',
+      JSON.stringify(env, null, 2),
+      '```',
+    ];
+
+    if (net && Array.isArray(net.junctions) && Array.isArray(net.branches)) {
+      const portals = net.junctions.filter(j => j.is_surface);
+      const fanBranches = net.branches.filter(b => (b.fan_id || '').trim());
+      const stoppings = net.branches.filter(b => b.airway_type === 'stopping');
+      lines.push('', '## 4. Key Network Elements');
+      lines.push(`- **Surface Portals (${portals.length}):** ${portals.map(p => `${p.id} (z=${p.z})`).join(', ') || 'NONE'}`);
+      lines.push(`- **Fan Branches (${fanBranches.length}):** ${fanBranches.map(b => `${b.id} [${b.from_junction}->${b.to_junction}, fan=${b.fan_id}]`).join(', ') || 'NONE'}`);
+      lines.push(`- **Stoppings (${stoppings.length}):** ${stoppings.slice(0, 30).map(b => `${b.id} (R=${b.resistance_override ?? 'auto'})`).join(', ') || 'NONE'}`);
+
+      if (net.branches.length <= 120) {
+        lines.push('', '### Junctions Table', '| id | x | y | z | is_surface |', '|---|---:|---:|---:|:---:|');
+        for (const j of net.junctions) {
+          lines.push(`| ${j.id} | ${Number(j.x).toFixed(1)} | ${Number(j.y).toFixed(1)} | ${Number(j.z).toFixed(1)} | ${Boolean(j.is_surface)} |`);
+        }
+        lines.push('', '### Branches Table', '| id | from | to | type | L(m) | A(m²) | k | R_ov | fan_id |', '|---|---|---|---|---:|---:|---:|---:|---|');
+        for (const b of net.branches) {
+          lines.push(`| ${b.id} | ${b.from_junction} | ${b.to_junction} | ${b.airway_type} | ${Number(b.length_m).toFixed(1)} | ${b.area_m2} | ${b.friction_k} | ${b.resistance_override ?? ''} | ${b.fan_id || ''} |`);
+        }
+      } else {
+        lines.push('', `> Network has ${net.branches.length} branches (>120); full tables omitted to keep context compact.`);
+      }
+    }
+
+    if (chatHistory.length) {
+      const recent = chatHistory.slice(-8).map(t => {
+        const txt = (t.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join(' ');
+        const calls = (t.parts || []).filter(p => p.functionCall).map(p => `${p.functionCall.name}(${JSON.stringify(p.functionCall.args || {})})`);
+        return `- **${t.role}:** ${[txt, calls.join('; ')].filter(Boolean).join(' | ').slice(0, 300)}`;
+      });
+      lines.push('', '## 5. Recent AI Chat Trace', ...recent);
+    }
+    return lines.join('\n');
+  }
+
+  document.getElementById('ai-context-btn').addEventListener('click', async () => {
+    const md = buildAiContextMarkdown();
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'minevent3d_ai_context.md';
+    a.click();
+    let copied = false;
+    try { await navigator.clipboard.writeText(md); copied = true; } catch { }
+    addMsg('bot', `Exported minevent3d_ai_context.md (${md.length.toLocaleString()} chars)${copied ? ' and copied to clipboard' : ''}. Upload or paste it into any Chat AI!`);
+  });
+
   document.getElementById('ai-advice-btn').addEventListener('click', () => { renderAdviceModal(); advModal.classList.remove('hidden'); });
   document.getElementById('adv-close').addEventListener('click', () => advModal.classList.add('hidden'));
   document.getElementById('adv-clear').addEventListener('click', () => { localStorage.removeItem(FEEDBACK_STORAGE); updateAdviceBadge(); renderAdviceModal(); });

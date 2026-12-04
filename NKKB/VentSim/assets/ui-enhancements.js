@@ -350,5 +350,46 @@
       if (txt !== 'Solving...') setTimeout(() => runNetworkDiagnostics(txt), 50);
     }).observe(sumStatusEl, { childList: true, characterData: true, subtree: true });
   }
+
+  window.MV3D_STUDIO_CONTEXT = function getStudioContext() {
+    const val = id => document.getElementById(id)?.value ?? null;
+    const txt = id => document.getElementById(id)?.textContent?.trim() ?? null;
+    const branchEls = Array.from(document.querySelectorAll('#branch-list > *'));
+    const solvedBranches = branchEls.slice(0, 120).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const logEls = Array.from(document.querySelectorAll('#solver-log-body > *'));
+    const solverLog = logEls.map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    return {
+      summary: {
+        mine: txt('sum-mine'),
+        junctions: txt('sum-junctions'),
+        branches: txt('sum-branches'),
+        total_intake: txt('sum-intake'),
+        solver_status: txt('sum-status'),
+      },
+      settings: {
+        formula_mode: val('set-formula-mode'),
+        rho: val('set-rho'),
+        rho_ref: val('set-rho-ref'),
+        k_scale: val('set-k-scale'),
+        perim_c: val('set-perim-c'),
+        area_exp: val('set-area-exp'),
+        flow_exp: val('set-flow-exp'),
+        custom_expr: val('set-custom-expr'),
+        max_iter: val('set-max-iter'),
+        tol: val('set-tol'),
+        damping: val('set-damping'),
+      },
+      selected: {
+        id: txt('insp-id'),
+        flow: txt('insp-flow'),
+        dp: txt('insp-dp'),
+        velocity: txt('insp-vel'),
+        air_power_kw: txt('insp-power'),
+      },
+      solved_branches_count: branchEls.length,
+      solved_branches_preview: solvedBranches,
+      solver_log: solverLog,
+    };
+  };
 })();
 
