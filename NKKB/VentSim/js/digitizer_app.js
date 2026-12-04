@@ -1730,10 +1730,10 @@ document.getElementById('btn-export-mv3d').addEventListener('click', () => {
   showToast('Exported network.mv3d.json', 'ok');
 });
 
-document.getElementById('btn-send-studio').addEventListener('click', () => {
+function sendNetworkToStudio() {
   if (state.junctions.length < 2 || state.branches.length < 1) {
     showToast('Place at least 2 junctions and 1 branch first.', 'err');
-    return;
+    return { error: 'Need at least 2 junctions and 1 branch first.' };
   }
   const mv3d = buildMv3dJson();
   try {
@@ -1744,7 +1744,10 @@ document.getElementById('btn-send-studio').addEventListener('click', () => {
   } catch { }
   window.open('./index.html?handoff=1', '_blank');
   showToast('Sent network to MineVent3D Studio!', 'ok');
-});
+  return { ok: true, junctions: state.junctions.length, branches: state.branches.length };
+}
+
+document.getElementById('btn-send-studio').addEventListener('click', sendNetworkToStudio);
 
 document.getElementById('btn-export-xlsx').addEventListener('click', () => {
   if (state.junctions.length < 2 || state.branches.length < 1) {
@@ -2673,6 +2676,35 @@ updateHistoryButtons();
   window.addEventListener('resize', draw3D);
 })();
 
+// Reverse handoff receiver from MineVent3D Studio
+try {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('handoff') === '1') {
+    const raw = localStorage.getItem('mv3d_digitizer_handoff_network');
+    if (raw) {
+      setTimeout(() => {
+        try {
+          importMv3dJson(JSON.parse(raw));
+          showToast('Loaded network from Studio (Ctrl+Z to restore previous plan).', 'ok');
+        } catch (err) {
+          showToast(`Studio handoff failed: ${err.message}`, 'err');
+        }
+      }, 150);
+    }
+  }
+  const bc = new BroadcastChannel('mv3d_handoff');
+  bc.addEventListener('message', ev => {
+    if (ev.data?.type === 'load_in_digitizer' && ev.data.network) {
+      try {
+        importMv3dJson(ev.data.network);
+        showToast('Updated network from Studio (Ctrl+Z to restore previous plan).', 'ok');
+      } catch (err) {
+        showToast(`Studio sync failed: ${err.message}`, 'err');
+      }
+    }
+  });
+} catch { }
+
 window.MV3D_DIGITIZER = {
   state,
   pushHistory,
@@ -2681,4 +2713,6 @@ window.MV3D_DIGITIZER = {
   addBranchBetween,
   syncFanSidebarFromRows,
   buildMv3dJson,
+  importMv3dJson,
+  sendToStudio: sendNetworkToStudio,
 };

@@ -114,6 +114,26 @@
     });
   } catch {}
 
+  // Reverse handoff: Studio -> Raster Mine Plan Digitizer
+  window.MV3D_OPEN_IN_DIGITIZER = function openInDigitizer() {
+    const net = window.MV3D_STUDIO_NET;
+    if (!net || !Array.isArray(net.junctions) || net.junctions.length === 0) {
+      return { error: 'No active Studio network loaded. Load or generate a .mv3d.json first.' };
+    }
+    try {
+      localStorage.setItem('mv3d_digitizer_handoff_network', JSON.stringify(net));
+      const bc = new BroadcastChannel('mv3d_handoff');
+      bc.postMessage({ type: 'load_in_digitizer', network: net });
+      bc.close();
+    } catch {}
+    window.open('./plan_digitizer.html?handoff=1', '_blank');
+    return { ok: true, handedOff: true, junctions: net.junctions.length, branches: (net.branches || []).length };
+  };
+  document.getElementById('btn-open-digitizer')?.addEventListener('click', () => {
+    const res = window.MV3D_OPEN_IN_DIGITIZER();
+    if (res?.error) alert(res.error);
+  });
+
   // Solver Log & Ventilation Network Diagnostics
   let lastLoadedNetwork = null;
   const logDrawer = document.getElementById('solver-log-drawer');

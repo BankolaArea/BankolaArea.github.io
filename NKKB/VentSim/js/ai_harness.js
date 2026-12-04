@@ -5,9 +5,14 @@
   const KEY_STORAGE = 'mv3d_gemini_api_key';
   const FEEDBACK_STORAGE = 'mv3d_ai_feedback_v1';
   const MODEL_STORAGE = 'mv3d_ai_model';
+  const CHAT_STORAGE = 'mv3d_ai_chat_history_v1';
+  const THOUGHTS_STORAGE = 'mv3d_ai_show_thoughts';
 
   const FALLBACK_HARNESS_MD = `# MineVent3D Studio — AI Agent Harness
 You are MineVent3D AI, an underground mine ventilation assistant.
+Workspace Modes:
+- studio_readonly (index.html): Read-only + solver diagnostics. Edits CANNOT be applied here; call open_in_digitizer() to send the network to plan_digitizer.html for editing.
+- plan_digitizer (plan_digitizer.html): Full edit mode (requires Allow AI Edits, undoable via Ctrl+Z). Call send_to_studio() after edits to solve in Studio.
 Rules:
 1. At least 2 surface portals (is_surface=true) are needed for atmospheric intake & exhaust; never mark underground dead-ends as is_surface=true.
 2. Branch fan_id must match an entry in fans with >=2 strictly increasing flow_m3s points; fan blows from_junction -> to_junction.
@@ -24,7 +29,7 @@ Rules:
         cachedHarnessText = await res.text();
         return cachedHarnessText;
       }
-    } catch {}
+    } catch { }
     cachedHarnessText = FALLBACK_HARNESS_MD;
     return cachedHarnessText;
   }
@@ -52,7 +57,7 @@ Rules:
     list.push(entry);
     try {
       localStorage.setItem(FEEDBACK_STORAGE, JSON.stringify(list));
-    } catch {}
+    } catch { }
     updateAdviceBadge();
     return list.length;
   }
@@ -263,6 +268,16 @@ Rules:
       },
     },
     {
+      name: 'open_in_digitizer',
+      description: 'From MineVent3D Studio (studio_readonly), send the active network to Plan Digitizer (plan_digitizer.html) so edits can be made.',
+      parameters: { type: 'OBJECT', properties: {} },
+    },
+    {
+      name: 'send_to_studio',
+      description: 'From Plan Digitizer (plan_digitizer), send the current edited network to MineVent3D Studio (index.html) to run the 3D solver.',
+      parameters: { type: 'OBJECT', properties: {} },
+    },
+    {
       name: 'log_harness_feedback',
       description: 'Record a software bug, UX gap, missing tool, or token-optimization suggestion to localStorage for the developer.',
       parameters: {
@@ -319,6 +334,20 @@ Rules:
       if (args.airway_type) list = list.filter(b => b.airway_type === args.airway_type);
       if (args.has_fan === true) list = list.filter(b => Boolean((b.fan_id || '').trim()));
       return { total_matching: list.length, items: list.slice(0, lim) };
+    }
+    if (name === 'open_in_digitizer') {
+      if (dig) return { ok: true, note: 'Already in Plan Digitizer mode.' };
+      if (typeof window.MV3D_OPEN_IN_DIGITIZER === 'function') {
+        return window.MV3D_OPEN_IN_DIGITIZER();
+      }
+      return { error: 'Studio handoff hook is not available.' };
+    }
+    if (name === 'send_to_studio') {
+      if (!dig) return { ok: true, note: 'Already in MineVent3D Studio.' };
+      if (typeof dig.sendToStudio === 'function') {
+        return dig.sendToStudio();
+      }
+      return { error: 'Plan Digitizer sendToStudio hook is not available.' };
     }
     if (name === 'log_harness_feedback') {
       const count = appendFeedbackLog({
@@ -396,16 +425,20 @@ Rules:
   }
 
   // Swappable LLM Transport (Client-Side Gemini API; swap endpoint for Oracle VM later)
-  async function callGeminiTurn({ apiKey, model, systemText, contents }) {
+  async function callGeminiTurn({ apiKey, model, systemText, contents, showThoughts }) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const payload = {
+      systemInstruction: { parts: [{ text: systemText }] },
+      contents,
+      tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
+    };
+    if (showThoughts) {
+      payload.generationConfig = { thinkingConfig: { includeThoughts: true } };
+    }
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemText }] },
-        contents,
-        tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
-      }),
+      body: JSON.stringify(payload),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
@@ -427,6 +460,9 @@ Rules:
     .ai-msg.user { background: #1f3a5f; align-self: flex-end; max-width: 88%; }
     .ai-msg.bot { background: #0d1117; border: 1px solid #262c36; align-self: flex-start; max-width: 94%; }
     .ai-msg.tool { background: #121d2b; border-left: 3px solid #2f81f7; font-family: ui-monospace, monospace; font-size: 11px; color: #93c5fd; }
+    .ai-msg.thought { background: #131620; border-left: 3px solid #a371f7; color: #c9d1d9; font-size: 11px; max-width: 94%; }
+    .ai-msg.thought summary { cursor: pointer; color: #d2a8ff; font-weight: 600; user-select: none; }
+    .ai-thought-body { margin-top: 6px; white-space: pre-wrap; color: #9da7b3; }
     .ai-input-row { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid #262c36; background: #0d1117; border-radius: 0 0 10px 10px; }
     .ai-modal { position: fixed; inset: 0; background: #000a; z-index: 85; display: flex; align-items: center; justify-content: center; }
     .ai-modal-card { width: 680px; max-width: 94vw; max-height: 82vh; background: #161b22; border: 1px solid #2f81f7; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
@@ -453,14 +489,18 @@ Rules:
     <div class="ai-cfg">
       <div class="ai-row">
         <input id="ai-api-key" type="password" placeholder="Paste Gemini API Key (session-only)..." style="flex:1;" />
-        <select id="ai-model" style="width:135px;">
-          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+        <select id="ai-model" style="width:155px;">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+          <option value="gemini-3.5-pro">gemini-3.5-pro</option>
         </select>
       </div>
-      <div class="ai-row" style="justify-content:space-between;">
+      <div class="ai-row" style="justify-content:space-between; flex-wrap:wrap;">
         <label class="ai-row" style="cursor:pointer; font-size:11px;">
-          <input id="ai-allow-edits" type="checkbox" /> Allow AI Edits (Ctrl+Z undoable)
+          <input id="ai-allow-edits" type="checkbox" /> Allow Edits (Ctrl+Z)
+        </label>
+        <label class="ai-row" style="cursor:pointer; font-size:11px;">
+          <input id="ai-show-thoughts" type="checkbox" /> Show Thoughts
         </label>
         <button id="ai-clear-chat" class="btn" style="padding:2px 7px;">Clear Chat</button>
       </div>
@@ -495,7 +535,10 @@ Rules:
   const keyInput = document.getElementById('ai-api-key');
   const modelSel = document.getElementById('ai-model');
   keyInput.value = sessionStorage.getItem(KEY_STORAGE) || '';
-  modelSel.value = localStorage.getItem(MODEL_STORAGE) || 'gemini-2.5-flash';
+  const savedModel = localStorage.getItem(MODEL_STORAGE);
+  const validModels = Array.from(modelSel.options).map(o => o.value);
+  modelSel.value = validModels.includes(savedModel) ? savedModel : 'gemini-3.5-flash-lite';
+  localStorage.setItem(MODEL_STORAGE, modelSel.value);
   keyInput.addEventListener('input', () => sessionStorage.setItem(KEY_STORAGE, keyInput.value.trim()));
   modelSel.addEventListener('change', () => localStorage.setItem(MODEL_STORAGE, modelSel.value));
 
@@ -533,13 +576,64 @@ Rules:
   });
   document.getElementById('adv-copy-md').addEventListener('click', async () => {
     const md = getFeedbackLog().map(i => `- **[${i.category}]** (${i.timestamp}): ${i.problem} -> *Suggestion:* ${i.suggestion}`).join('\n');
-    try { await navigator.clipboard.writeText(md); } catch {}
+    try { await navigator.clipboard.writeText(md); } catch { }
   });
 
   const msgsEl = document.getElementById('ai-msgs');
   let chatHistory = [];
+
+  function saveChatHistory() {
+    try {
+      const trimmed = chatHistory.slice(-40);
+      localStorage.setItem(CHAT_STORAGE, JSON.stringify(trimmed));
+    } catch { }
+  }
+
+  function renderStoredChat() {
+    msgsEl.innerHTML = '';
+    if (!chatHistory.length) {
+      addMsg('bot', 'Paste your Gemini API key above and ask me to diagnose airflow issues, check fans/stoppings, or batch-edit your network.');
+      return;
+    }
+    for (const turn of chatHistory) {
+      const parts = turn.parts || [];
+      if (turn.role === 'user') {
+        const text = parts.filter(p => p.text).map(p => p.text).join('\n');
+        if (text) addMsg('user', text);
+      } else if (turn.role === 'model') {
+        const thoughts = parts.filter(p => p.thought && p.text).map(p => p.text).join('\n');
+        if (thoughts) addThoughtMsg(thoughts);
+        for (const p of parts) {
+          if (p.functionCall) addMsg('tool', `Tool: ${p.functionCall.name}(${JSON.stringify(p.functionCall.args || {})})`);
+          if (p.text && !p.thought) addMsg('bot', p.text);
+        }
+      }
+    }
+  }
+
+  function loadChatHistory() {
+    try {
+      const raw = localStorage.getItem(CHAT_STORAGE);
+      chatHistory = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(chatHistory)) chatHistory = [];
+    } catch {
+      chatHistory = [];
+    }
+    renderStoredChat();
+  }
+
+  const thoughtsChk = document.getElementById('ai-show-thoughts');
+  thoughtsChk.checked = localStorage.getItem(THOUGHTS_STORAGE) === '1';
+  thoughtsChk.addEventListener('change', () => localStorage.setItem(THOUGHTS_STORAGE, thoughtsChk.checked ? '1' : '0'));
+
+  loadChatHistory();
+  window.addEventListener('storage', ev => {
+    if (ev.key === CHAT_STORAGE) loadChatHistory();
+  });
+
   document.getElementById('ai-clear-chat').addEventListener('click', () => {
     chatHistory = [];
+    localStorage.removeItem(CHAT_STORAGE);
     msgsEl.innerHTML = '<div class="ai-msg bot">Chat cleared.</div>';
   });
 
@@ -550,6 +644,21 @@ Rules:
     msgsEl.appendChild(d);
     msgsEl.scrollTop = msgsEl.scrollHeight;
     return d;
+  }
+
+  function addThoughtMsg(text) {
+    const det = document.createElement('details');
+    det.className = 'ai-msg thought';
+    const sum = document.createElement('summary');
+    sum.textContent = 'Thought Process';
+    const body = document.createElement('div');
+    body.className = 'ai-thought-body';
+    body.textContent = text;
+    det.appendChild(sum);
+    det.appendChild(body);
+    msgsEl.appendChild(det);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+    return det;
   }
 
   document.getElementById('ai-form').addEventListener('submit', async e => {
@@ -563,21 +672,26 @@ Rules:
     promptEl.value = '';
     addMsg('user', q);
     chatHistory.push({ role: 'user', parts: [{ text: q }] });
+    saveChatHistory();
     const allowEdits = document.getElementById('ai-allow-edits').checked;
+    const showThoughts = thoughtsChk.checked;
     const systemText = await loadHarnessMarkdown();
     const sendBtn = document.getElementById('ai-send');
     sendBtn.disabled = true;
 
     try {
       for (let step = 0; step < 6; step++) {
-        const resp = await callGeminiTurn({ apiKey, model: modelSel.value, systemText, contents: chatHistory });
+        const resp = await callGeminiTurn({ apiKey, model: modelSel.value, systemText, contents: chatHistory, showThoughts });
         const cand = resp.candidates?.[0]?.content;
         if (!cand) throw new Error('Empty response from Gemini.');
         chatHistory.push(cand);
+        saveChatHistory();
 
         const parts = cand.parts || [];
         const calls = parts.filter(p => p.functionCall);
-        const texts = parts.filter(p => p.text).map(p => p.text).join('\n');
+        const thoughts = parts.filter(p => p.thought && p.text).map(p => p.text).join('\n');
+        const texts = parts.filter(p => p.text && !p.thought).map(p => p.text).join('\n');
+        if (thoughts) addThoughtMsg(thoughts);
         if (texts) addMsg('bot', texts);
         if (!calls.length) break;
 
@@ -589,6 +703,7 @@ Rules:
           funcResponses.push({ functionResponse: { name: fc.name, response: { result } } });
         }
         chatHistory.push({ role: 'user', parts: funcResponses });
+        saveChatHistory();
       }
     } catch (err) {
       addMsg('bot', `Error: ${err.message}`);
