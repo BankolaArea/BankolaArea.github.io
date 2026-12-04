@@ -2672,3 +2672,13 @@ updateHistoryButtons();
   }, { passive: false });
   window.addEventListener('resize', draw3D);
 })();
+
+window.MV3D_DIGITIZER = {
+  state,
+  pushHistory,
+  refreshUI,
+  recomputeConnectedBranchLengths,
+  addBranchBetween,
+  syncFanSidebarFromRows,
+  buildMv3dJson,
+};

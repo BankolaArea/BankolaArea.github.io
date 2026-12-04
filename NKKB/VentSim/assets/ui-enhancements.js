@@ -303,12 +303,12 @@
   document.getElementById('file-input')?.addEventListener('change', async e => {
     const f = e.target.files?.[0];
     if (!f) return;
-    try { lastLoadedNetwork = JSON.parse(await f.text()); runNetworkDiagnostics('Ready (Not Solved)'); } catch {}
+    try { lastLoadedNetwork = JSON.parse(await f.text()); window.MV3D_STUDIO_NET = lastLoadedNetwork; runNetworkDiagnostics('Ready (Not Solved)'); } catch {}
   });
   document.getElementById('btn-gen-upload')?.addEventListener('click', () => {
     try {
       const raw = document.getElementById('gen-preview')?.value;
-      if (raw) { lastLoadedNetwork = JSON.parse(raw); setTimeout(() => runNetworkDiagnostics(), 300); }
+      if (raw) { lastLoadedNetwork = JSON.parse(raw); window.MV3D_STUDIO_NET = lastLoadedNetwork; setTimeout(() => runNetworkDiagnostics(), 300); }
     } catch {}
   });
   const origFetch = window.fetch;
@@ -317,7 +317,7 @@
     try {
       const url = typeof args[0] === 'string' ? args[0] : (args[0]?.url || '');
       if (url.includes('.mv3d.json')) {
-        res.clone().json().then(data => { lastLoadedNetwork = data; runNetworkDiagnostics('Ready (Not Solved)'); }).catch(() => {});
+        res.clone().json().then(data => { lastLoadedNetwork = data; window.MV3D_STUDIO_NET = lastLoadedNetwork; runNetworkDiagnostics('Ready (Not Solved)'); }).catch(() => {});
       }
     } catch {}
     return res;

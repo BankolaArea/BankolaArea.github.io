@@ -1,0 +1,600 @@
+// MineVent3D AI Harness Orchestrator (Browser-MCP + Swappable Gemini / Oracle VM Transport)
+(function () {
+  'use strict';
+
+  const KEY_STORAGE = 'mv3d_gemini_api_key';
+  const FEEDBACK_STORAGE = 'mv3d_ai_feedback_v1';
+  const MODEL_STORAGE = 'mv3d_ai_model';
+
+  const FALLBACK_HARNESS_MD = `# MineVent3D Studio — AI Agent Harness
+You are MineVent3D AI, an underground mine ventilation assistant.
+Rules:
+1. At least 2 surface portals (is_surface=true) are needed for atmospheric intake & exhaust; never mark underground dead-ends as is_surface=true.
+2. Branch fan_id must match an entry in fans with >=2 strictly increasing flow_m3s points; fan blows from_junction -> to_junction.
+3. Underground dead-ends (degree <= 1) carry 0 m3/s. Stoppings use airway_type="stopping" and R=1200-2500 without sealing working faces.
+4. Always call get_network_summary and get_solver_diagnostics before answering. Respect READ_ONLY_MODE.
+5. Call log_harness_feedback(category, problem, suggestion) whenever a tool is missing, awkward, or token-heavy.`;
+
+  let cachedHarnessText = null;
+  async function loadHarnessMarkdown() {
+    if (cachedHarnessText) return cachedHarnessText;
+    try {
+      const res = await fetch('./ai/HARNESS.md');
+      if (res.ok) {
+        cachedHarnessText = await res.text();
+        return cachedHarnessText;
+      }
+    } catch {}
+    cachedHarnessText = FALLBACK_HARNESS_MD;
+    return cachedHarnessText;
+  }
+
+  function getNetworkSnapshot() {
+    if (window.MV3D_DIGITIZER) {
+      return window.MV3D_DIGITIZER.buildMv3dJson();
+    }
+    if (window.MV3D_STUDIO_NET) {
+      return window.MV3D_STUDIO_NET;
+    }
+    return null;
+  }
+
+  function getFeedbackLog() {
+    try {
+      return JSON.parse(localStorage.getItem(FEEDBACK_STORAGE) || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function appendFeedbackLog(entry) {
+    const list = getFeedbackLog();
+    list.push(entry);
+    try {
+      localStorage.setItem(FEEDBACK_STORAGE, JSON.stringify(list));
+    } catch {}
+    updateAdviceBadge();
+    return list.length;
+  }
+
+  function runDiagnosticsOnNet(net) {
+    if (!net || !Array.isArray(net.junctions) || !Array.isArray(net.branches)) {
+      return { error: 'No mine network currently loaded.' };
+    }
+    const js = net.junctions;
+    const bs = net.branches;
+    const fans = Array.isArray(net.fans) ? net.fans : [];
+    const fanMap = new Map(fans.map(f => [f.id, f]));
+    const jMap = new Map(js.map(j => [j.id, j]));
+    const errors = [];
+    const warnings = [];
+
+    const datums = js.filter(j => j.is_surface || j.fixed_pressure_pa != null);
+    if (datums.length === 0) errors.push('No surface portal (is_surface=true) or fixed_pressure_pa datum.');
+    else if (datums.length === 1) warnings.push(`Only 1 surface portal (${datums[0].id}) marked is_surface=true; exhaust portal may be missing.`);
+
+    const fanBranches = bs.filter(b => (b.fan_id || '').trim());
+    const fixedFlow = bs.filter(b => b.fixed_flow_m3s != null);
+    if (fanBranches.length === 0 && fixedFlow.length === 0) {
+      errors.push('No branch has fan_id or fixed_flow_m3s; airflow will be 0 m3/s.');
+    }
+    for (const b of fanBranches) {
+      const f = fanMap.get(b.fan_id);
+      const pts = f?.points || f?.curve || [];
+      if (!f) errors.push(`Branch ${b.id} references fan_id="${b.fan_id}" which is missing from fans.`);
+      else if (pts.length < 2) errors.push(`Fan "${b.fan_id}" on ${b.id} has < 2 curve points.`);
+    }
+
+    const adj = new Map(js.map(j => [j.id, []]));
+    const openAdj = new Map(js.map(j => [j.id, []]));
+    for (const b of bs) {
+      if (!jMap.has(b.from_junction) || !jMap.has(b.to_junction)) {
+        errors.push(`Branch ${b.id} references missing junction (${b.from_junction} -> ${b.to_junction}).`);
+        continue;
+      }
+      adj.get(b.from_junction).push(b.to_junction);
+      adj.get(b.to_junction).push(b.from_junction);
+      const highR = b.airway_type === 'stopping' || (b.resistance_override != null && b.resistance_override >= 500);
+      if (!highR) {
+        openAdj.get(b.from_junction).push(b.to_junction);
+        openAdj.get(b.to_junction).push(b.from_junction);
+      }
+    }
+
+    const deadEnds = js.filter(j => !j.is_surface && j.fixed_pressure_pa == null && (adj.get(j.id)?.length || 0) <= 1).map(j => j.id);
+    if (deadEnds.length) warnings.push(`${deadEnds.length} dead-end underground junction(s): ${deadEnds.slice(0, 10).join(', ')}`);
+
+    const deadSet = new Set(deadEnds);
+    for (const fb of fanBranches) {
+      if (deadSet.has(fb.from_junction) || deadSet.has(fb.to_junction)) {
+        errors.push(`Fan branch ${fb.id} (${fb.from_junction} -> ${fb.to_junction}) is connected to a dead-end.`);
+      }
+    }
+
+    if (datums.length > 0) {
+      const reach = new Set(datums.map(d => d.id));
+      const q = [...reach];
+      while (q.length) {
+        const cur = q.shift();
+        for (const nxt of adj.get(cur) || []) if (!reach.has(nxt)) { reach.add(nxt); q.push(nxt); }
+      }
+      const unreach = js.filter(j => !reach.has(j.id)).map(j => j.id);
+      if (unreach.length) errors.push(`${unreach.length} disconnected junction(s) unreachable from surface: ${unreach.slice(0, 8).join(', ')}`);
+
+      const openReach = new Set(datums.map(d => d.id));
+      const oq = [...openReach];
+      while (oq.length) {
+        const cur = oq.shift();
+        for (const nxt of openAdj.get(cur) || []) if (!openReach.has(nxt)) { openReach.add(nxt); oq.push(nxt); }
+      }
+      const sealed = js.filter(j => reach.has(j.id) && !openReach.has(j.id)).map(j => j.id);
+      if (sealed.length) warnings.push(`${sealed.length} junction(s) sealed behind stoppings/high-R: ${sealed.slice(0, 8).join(', ')}`);
+    }
+
+    const statusEl = document.getElementById('sum-status');
+    const intakeEl = document.getElementById('sum-intake');
+    return {
+      junction_count: js.length,
+      branch_count: bs.length,
+      fan_count: fans.length,
+      surface_portals: datums.map(d => d.id),
+      fan_branches: fanBranches.map(b => ({ id: b.id, from: b.from_junction, to: b.to_junction, fan_id: b.fan_id })),
+      studio_solver_status: statusEl ? statusEl.textContent : null,
+      studio_total_intake: intakeEl ? intakeEl.textContent : null,
+      errors,
+      warnings,
+    };
+  }
+
+  // MCP-Style Tool Declarations for Gemini Function Calling
+  const TOOL_DECLARATIONS = [
+    {
+      name: 'get_network_summary',
+      description: 'Get high-level counts, airway type breakdown, surface portals, and fan curves of the active network.',
+      parameters: { type: 'OBJECT', properties: {} },
+    },
+    {
+      name: 'get_solver_diagnostics',
+      description: 'Run topology, fan, dead-end, surface-datum, and stopping-isolation diagnostics on the active network.',
+      parameters: { type: 'OBJECT', properties: {} },
+    },
+    {
+      name: 'inspect_junction',
+      description: 'Inspect a specific junction by ID, including coordinates (x,y,z), is_surface, and connected branches.',
+      parameters: { type: 'OBJECT', properties: { id: { type: 'STRING' } }, required: ['id'] },
+    },
+    {
+      name: 'inspect_branch',
+      description: 'Inspect a specific branch by ID (endpoints, length_m, area_m2, friction_k, resistance_override, regulator_resistance, fan_id, airway_type).',
+      parameters: { type: 'OBJECT', properties: { id: { type: 'STRING' } }, required: ['id'] },
+    },
+    {
+      name: 'find_branches',
+      description: 'Search/filter branches by airway_type or fan presence (returns up to limit items).',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          airway_type: { type: 'STRING' },
+          has_fan: { type: 'BOOLEAN' },
+          limit: { type: 'INTEGER' },
+        },
+      },
+    },
+    {
+      name: 'update_junctions_batch',
+      description: 'Update z, is_surface, or rl_locked on one or more junctions in Plan Digitizer (requires Allow Edits).',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          updates: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                id: { type: 'STRING' },
+                z: { type: 'NUMBER' },
+                is_surface: { type: 'BOOLEAN' },
+                rl_locked: { type: 'BOOLEAN' },
+              },
+              required: ['id'],
+            },
+          },
+        },
+        required: ['updates'],
+      },
+    },
+    {
+      name: 'update_branches_batch',
+      description: 'Update airway_type, area_m2, friction_k, resistance_override, regulator_resistance, or fan_id on one or more branches in Plan Digitizer (requires Allow Edits).',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          updates: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                id: { type: 'STRING' },
+                airway_type: { type: 'STRING' },
+                area_m2: { type: 'NUMBER' },
+                friction_k: { type: 'NUMBER' },
+                resistance_override: { type: 'NUMBER' },
+                regulator_resistance: { type: 'NUMBER' },
+                fan_id: { type: 'STRING' },
+              },
+              required: ['id'],
+            },
+          },
+        },
+        required: ['updates'],
+      },
+    },
+    {
+      name: 'set_fan_curve',
+      description: 'Create or update a fan pressure-flow curve in Plan Digitizer (requires Allow Edits).',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          id: { type: 'STRING' },
+          name: { type: 'STRING' },
+          points: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: { flow_m3s: { type: 'NUMBER' }, pressure_pa: { type: 'NUMBER' } },
+              required: ['flow_m3s', 'pressure_pa'],
+            },
+          },
+        },
+        required: ['id', 'points'],
+      },
+    },
+    {
+      name: 'connect_junctions',
+      description: 'Create a new branch connecting two existing junctions in Plan Digitizer (requires Allow Edits).',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          from_junction: { type: 'STRING' },
+          to_junction: { type: 'STRING' },
+          airway_type: { type: 'STRING' },
+        },
+        required: ['from_junction', 'to_junction', 'airway_type'],
+      },
+    },
+    {
+      name: 'log_harness_feedback',
+      description: 'Record a software bug, UX gap, missing tool, or token-optimization suggestion to localStorage for the developer.',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          category: { type: 'STRING', description: 'harness_tool | token_opt | software_bug | ux_gap' },
+          problem: { type: 'STRING' },
+          suggestion: { type: 'STRING' },
+        },
+        required: ['category', 'problem', 'suggestion'],
+      },
+    },
+  ];
+
+  function executeTool(name, args, allowEdits) {
+    const net = getNetworkSnapshot();
+    const dig = window.MV3D_DIGITIZER;
+
+    if (name === 'get_network_summary') {
+      if (!net) return { error: 'No network loaded.' };
+      const byType = {};
+      for (const b of net.branches || []) byType[b.airway_type] = (byType[b.airway_type] || 0) + 1;
+      return {
+        mode: dig ? 'plan_digitizer' : 'studio_readonly',
+        allow_edits: allowEdits,
+        junctions: net.junctions?.length || 0,
+        branches: net.branches?.length || 0,
+        by_airway_type: byType,
+        surface_portals: (net.junctions || []).filter(j => j.is_surface).map(j => j.id),
+        fans: (net.fans || []).map(f => ({ id: f.id, points_count: (f.points || f.curve || []).length })),
+      };
+    }
+    if (name === 'get_solver_diagnostics') {
+      return runDiagnosticsOnNet(net);
+    }
+    if (name === 'inspect_junction') {
+      if (!net) return { error: 'No network loaded.' };
+      const j = (net.junctions || []).find(x => x.id === args.id);
+      if (!j) return { error: `Junction '${args.id}' not found.` };
+      const connected = (net.branches || []).filter(b => b.from_junction === j.id || b.to_junction === j.id).map(b => ({
+        id: b.id, dir: b.from_junction === j.id ? 'out' : 'in', other: b.from_junction === j.id ? b.to_junction : b.from_junction, airway_type: b.airway_type,
+      }));
+      return { ...j, connected_branches: connected };
+    }
+    if (name === 'inspect_branch') {
+      if (!net) return { error: 'No network loaded.' };
+      const b = (net.branches || []).find(x => x.id === args.id);
+      return b || { error: `Branch '${args.id}' not found.` };
+    }
+    if (name === 'find_branches') {
+      if (!net) return { error: 'No network loaded.' };
+      const lim = Math.min(40, Math.max(1, Number(args.limit) || 20));
+      let list = net.branches || [];
+      if (args.airway_type) list = list.filter(b => b.airway_type === args.airway_type);
+      if (args.has_fan === true) list = list.filter(b => Boolean((b.fan_id || '').trim()));
+      return { total_matching: list.length, items: list.slice(0, lim) };
+    }
+    if (name === 'log_harness_feedback') {
+      const count = appendFeedbackLog({
+        timestamp: new Date().toISOString(),
+        page: dig ? 'plan_digitizer' : 'index',
+        category: args.category || 'harness_tool',
+        problem: args.problem || '',
+        suggestion: args.suggestion || '',
+        network_stats: net ? { junctions: net.junctions?.length || 0, branches: net.branches?.length || 0 } : null,
+      });
+      return { ok: true, total_logged: count };
+    }
+
+    // Write tools
+    if (!allowEdits) return { error: 'READ_ONLY_MODE: Enable "Allow AI Edits" in the AI Assistant header to apply changes.' };
+    if (!dig) return { error: 'Direct graph edits are supported in Plan Digitizer. In 3D Studio, guide the user or edit in Plan Digitizer.' };
+
+    if (name === 'update_junctions_batch') {
+      const updates = Array.isArray(args.updates) ? args.updates : [];
+      dig.pushHistory();
+      const changedZ = new Set();
+      let count = 0;
+      for (const u of updates) {
+        const j = dig.state.junctions.find(x => x.id === u.id);
+        if (!j) continue;
+        if (u.z !== undefined && Number.isFinite(Number(u.z))) { j.z = Number(u.z); changedZ.add(j.id); }
+        if (u.is_surface !== undefined) j.is_surface = Boolean(u.is_surface);
+        if (u.rl_locked !== undefined) j.rl_locked = Boolean(u.rl_locked);
+        count++;
+      }
+      if (changedZ.size) dig.recomputeConnectedBranchLengths(changedZ);
+      dig.refreshUI();
+      return { ok: true, updated_junctions: count };
+    }
+    if (name === 'update_branches_batch') {
+      const updates = Array.isArray(args.updates) ? args.updates : [];
+      dig.pushHistory();
+      let count = 0;
+      for (const u of updates) {
+        const b = dig.state.branches.find(x => x.id === u.id);
+        if (!b) continue;
+        if (u.airway_type !== undefined) b.airway_type = u.airway_type;
+        if (u.area_m2 !== undefined) b.area_m2 = Number(u.area_m2);
+        if (u.friction_k !== undefined) b.friction_k = Number(u.friction_k);
+        if (u.resistance_override !== undefined) b.resistance_override = u.resistance_override === null ? null : Number(u.resistance_override);
+        if (u.regulator_resistance !== undefined) b.regulator_resistance = Number(u.regulator_resistance);
+        if (u.fan_id !== undefined) b.fan_id = String(u.fan_id);
+        count++;
+      }
+      dig.refreshUI();
+      return { ok: true, updated_branches: count };
+    }
+    if (name === 'set_fan_curve') {
+      const pts = Array.isArray(args.points) ? args.points : [];
+      if (pts.length < 2) return { error: 'Fan curve requires at least 2 points.' };
+      dig.pushHistory();
+      const fid = String(args.id || 'FAN_MAIN').trim();
+      const fname = String(args.name || fid).trim();
+      dig.state.fanRows = dig.state.fanRows.filter(r => r.id !== fid);
+      for (const p of pts) {
+        dig.state.fanRows.push({ id: fid, name: fname, flow_m3s: Number(p.flow_m3s), pressure_pa: Number(p.pressure_pa) });
+      }
+      dig.syncFanSidebarFromRows();
+      dig.refreshUI();
+      return { ok: true, fan_id: fid, points_count: pts.length };
+    }
+    if (name === 'connect_junctions') {
+      const j1 = dig.state.junctions.find(x => x.id === args.from_junction);
+      const j2 = dig.state.junctions.find(x => x.id === args.to_junction);
+      if (!j1 || !j2) return { error: 'Both from_junction and to_junction must exist.' };
+      const b = dig.addBranchBetween(j1, j2, args.airway_type || 'working', false, true);
+      return b ? { ok: true, branch_id: b.id, length_m: b.length_m } : { error: 'Failed to create branch.' };
+    }
+    return { error: `Unknown tool: ${name}` };
+  }
+
+  // Swappable LLM Transport (Client-Side Gemini API; swap endpoint for Oracle VM later)
+  async function callGeminiTurn({ apiKey, model, systemText, contents }) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemText }] },
+        contents,
+        tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+    return data;
+  }
+
+  // Inject Compact AI Assistant UI
+  const style = document.createElement('style');
+  style.textContent = `
+    .ai-fab { position: fixed; right: 16px; bottom: 16px; z-index: 70; background: #2f81f7; color: #fff; border: 1px solid #58a6ff; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 24px #0009; }
+    .ai-fab:hover { filter: brightness(1.1); }
+    .ai-drawer { position: fixed; right: 16px; bottom: 56px; width: 410px; max-width: calc(100vw - 32px); height: 540px; max-height: calc(100vh - 80px); z-index: 75; background: #161b22; border: 1px solid #2f81f7; border-radius: 10px; display: flex; flex-direction: column; box-shadow: 0 18px 48px #000c; color: #e6edf3; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; }
+    .ai-drawer.hidden, .ai-modal.hidden { display: none !important; }
+    .ai-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #0d1117; border-bottom: 1px solid #262c36; border-radius: 10px 10px 0 0; }
+    .ai-cfg { padding: 8px 10px; border-bottom: 1px solid #262c36; display: flex; flex-direction: column; gap: 6px; background: #10151d; }
+    .ai-row { display: flex; gap: 6px; align-items: center; }
+    .ai-msgs { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .ai-msg { padding: 8px 10px; border-radius: 8px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .ai-msg.user { background: #1f3a5f; align-self: flex-end; max-width: 88%; }
+    .ai-msg.bot { background: #0d1117; border: 1px solid #262c36; align-self: flex-start; max-width: 94%; }
+    .ai-msg.tool { background: #121d2b; border-left: 3px solid #2f81f7; font-family: ui-monospace, monospace; font-size: 11px; color: #93c5fd; }
+    .ai-input-row { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid #262c36; background: #0d1117; border-radius: 0 0 10px 10px; }
+    .ai-modal { position: fixed; inset: 0; background: #000a; z-index: 85; display: flex; align-items: center; justify-content: center; }
+    .ai-modal-card { width: 680px; max-width: 94vw; max-height: 82vh; background: #161b22; border: 1px solid #2f81f7; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
+  `;
+  document.head.appendChild(style);
+
+  const fab = document.createElement('button');
+  fab.id = 'btn-ai-fab';
+  fab.className = 'ai-fab';
+  fab.textContent = 'AI Assistant';
+  document.body.appendChild(fab);
+
+  const drawer = document.createElement('div');
+  drawer.id = 'ai-harness-drawer';
+  drawer.className = 'ai-drawer hidden';
+  drawer.innerHTML = `
+    <div class="ai-head">
+      <div class="ai-row"><strong>MineVent3D AI</strong><span class="badge" title="Loaded from ./ai/HARNESS.md">HARNESS.md</span></div>
+      <div class="ai-row">
+        <button id="ai-advice-btn" class="btn" style="padding:3px 7px;">Advice Log (<span id="ai-advice-cnt">0</span>)</button>
+        <button id="ai-close-btn" class="btn" style="padding:3px 7px;">&times;</button>
+      </div>
+    </div>
+    <div class="ai-cfg">
+      <div class="ai-row">
+        <input id="ai-api-key" type="password" placeholder="Paste Gemini API Key (session-only)..." style="flex:1;" />
+        <select id="ai-model" style="width:135px;">
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+        </select>
+      </div>
+      <div class="ai-row" style="justify-content:space-between;">
+        <label class="ai-row" style="cursor:pointer; font-size:11px;">
+          <input id="ai-allow-edits" type="checkbox" /> Allow AI Edits (Ctrl+Z undoable)
+        </label>
+        <button id="ai-clear-chat" class="btn" style="padding:2px 7px;">Clear Chat</button>
+      </div>
+    </div>
+    <div id="ai-msgs" class="ai-msgs">
+      <div class="ai-msg bot">Paste your Gemini API key above and ask me to diagnose airflow issues, check fans/stoppings, or batch-edit your network.</div>
+    </div>
+    <form id="ai-form" class="ai-input-row">
+      <input id="ai-prompt" type="text" placeholder="Ask about airflow, fans, stoppings..." style="flex:1;" />
+      <button type="submit" id="ai-send" class="btn btn-primary">Send</button>
+    </form>`;
+  document.body.appendChild(drawer);
+
+  const advModal = document.createElement('div');
+  advModal.id = 'ai-advice-modal';
+  advModal.className = 'ai-modal hidden';
+  advModal.innerHTML = `
+    <div class="ai-modal-card">
+      <div class="ai-head">
+        <strong>AI Harness Self-Improvement Advice Log (localStorage)</strong>
+        <div class="ai-row">
+          <button id="adv-dl-json" class="btn">Download .json</button>
+          <button id="adv-copy-md" class="btn">Copy Markdown</button>
+          <button id="adv-clear" class="btn btn-danger">Clear</button>
+          <button id="adv-close" class="btn">&times;</button>
+        </div>
+      </div>
+      <div id="adv-list" style="padding:12px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;"></div>
+    </div>`;
+  document.body.appendChild(advModal);
+
+  const keyInput = document.getElementById('ai-api-key');
+  const modelSel = document.getElementById('ai-model');
+  keyInput.value = sessionStorage.getItem(KEY_STORAGE) || '';
+  modelSel.value = localStorage.getItem(MODEL_STORAGE) || 'gemini-2.5-flash';
+  keyInput.addEventListener('input', () => sessionStorage.setItem(KEY_STORAGE, keyInput.value.trim()));
+  modelSel.addEventListener('change', () => localStorage.setItem(MODEL_STORAGE, modelSel.value));
+
+  function updateAdviceBadge() {
+    document.getElementById('ai-advice-cnt').textContent = getFeedbackLog().length;
+  }
+  updateAdviceBadge();
+
+  function renderAdviceModal() {
+    const list = getFeedbackLog();
+    const wrap = document.getElementById('adv-list');
+    if (!list.length) {
+      wrap.innerHTML = '<div class="muted">No AI harness feedback recorded yet.</div>';
+      return;
+    }
+    wrap.innerHTML = '';
+    for (const item of [...list].reverse()) {
+      const div = document.createElement('div');
+      div.style.cssText = 'padding:8px 10px; background:#0d1117; border:1px solid #262c36; border-radius:6px;';
+      div.innerHTML = `<div class="muted" style="margin-bottom:4px;"><b>[${item.category}]</b> · ${item.timestamp} · ${item.page}</div>
+        <div><b>Problem:</b> ${item.problem}</div>
+        <div style="color:#7ee787; margin-top:3px;"><b>Suggestion:</b> ${item.suggestion}</div>`;
+      wrap.appendChild(div);
+    }
+  }
+
+  fab.addEventListener('click', () => drawer.classList.toggle('hidden'));
+  document.getElementById('ai-close-btn').addEventListener('click', () => drawer.classList.add('hidden'));
+  document.getElementById('ai-advice-btn').addEventListener('click', () => { renderAdviceModal(); advModal.classList.remove('hidden'); });
+  document.getElementById('adv-close').addEventListener('click', () => advModal.classList.add('hidden'));
+  document.getElementById('adv-clear').addEventListener('click', () => { localStorage.removeItem(FEEDBACK_STORAGE); updateAdviceBadge(); renderAdviceModal(); });
+  document.getElementById('adv-dl-json').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(getFeedbackLog(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mv3d_ai_advice_log.json'; a.click();
+  });
+  document.getElementById('adv-copy-md').addEventListener('click', async () => {
+    const md = getFeedbackLog().map(i => `- **[${i.category}]** (${i.timestamp}): ${i.problem} -> *Suggestion:* ${i.suggestion}`).join('\n');
+    try { await navigator.clipboard.writeText(md); } catch {}
+  });
+
+  const msgsEl = document.getElementById('ai-msgs');
+  let chatHistory = [];
+  document.getElementById('ai-clear-chat').addEventListener('click', () => {
+    chatHistory = [];
+    msgsEl.innerHTML = '<div class="ai-msg bot">Chat cleared.</div>';
+  });
+
+  function addMsg(cls, text) {
+    const d = document.createElement('div');
+    d.className = `ai-msg ${cls}`;
+    d.textContent = text;
+    msgsEl.appendChild(d);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+    return d;
+  }
+
+  document.getElementById('ai-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const promptEl = document.getElementById('ai-prompt');
+    const q = promptEl.value.trim();
+    const apiKey = keyInput.value.trim();
+    if (!q) return;
+    if (!apiKey) { addMsg('bot', 'Please paste your Gemini API key above first.'); return; }
+
+    promptEl.value = '';
+    addMsg('user', q);
+    chatHistory.push({ role: 'user', parts: [{ text: q }] });
+    const allowEdits = document.getElementById('ai-allow-edits').checked;
+    const systemText = await loadHarnessMarkdown();
+    const sendBtn = document.getElementById('ai-send');
+    sendBtn.disabled = true;
+
+    try {
+      for (let step = 0; step < 6; step++) {
+        const resp = await callGeminiTurn({ apiKey, model: modelSel.value, systemText, contents: chatHistory });
+        const cand = resp.candidates?.[0]?.content;
+        if (!cand) throw new Error('Empty response from Gemini.');
+        chatHistory.push(cand);
+
+        const parts = cand.parts || [];
+        const calls = parts.filter(p => p.functionCall);
+        const texts = parts.filter(p => p.text).map(p => p.text).join('\n');
+        if (texts) addMsg('bot', texts);
+        if (!calls.length) break;
+
+        const funcResponses = [];
+        for (const p of calls) {
+          const fc = p.functionCall;
+          addMsg('tool', `Tool: ${fc.name}(${JSON.stringify(fc.args || {})})`);
+          const result = executeTool(fc.name, fc.args || {}, allowEdits);
+          funcResponses.push({ functionResponse: { name: fc.name, response: { result } } });
+        }
+        chatHistory.push({ role: 'user', parts: funcResponses });
+      }
+    } catch (err) {
+      addMsg('bot', `Error: ${err.message}`);
+    } finally {
+      sendBtn.disabled = false;
+    }
+  });
+})();
+
