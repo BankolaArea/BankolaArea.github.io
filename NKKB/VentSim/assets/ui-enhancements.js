@@ -675,5 +675,279 @@
       sel.appendChild(grp);
     }).catch(() => {});
   })();
+
+  // Auto-Size Regulator (Suggest-First for Case 1 Direct & Case 2 Cross-Branch Regulation)
+  (function initRegulatorSizer() {
+    const inspForm = document.getElementById('inspector-form');
+    const inspIdEl = document.getElementById('insp-id');
+    const inspRegEl = document.getElementById('insp-regulator');
+    const targetSel = document.getElementById('reg-target-branch');
+    const targetFlowEl = document.getElementById('reg-target-flow');
+    const calcBtn = document.getElementById('btn-calc-regulator');
+    const resultBox = document.getElementById('reg-sizer-result');
+    if (!inspForm || !inspIdEl || !inspRegEl || !targetSel || !targetFlowEl || !calcBtn || !resultBox) return;
+
+    function getPhysicsConfig() {
+      const num = (id, fb) => {
+        const v = Number(document.getElementById(id)?.value);
+        return Number.isFinite(v) ? v : fb;
+      };
+      return {
+        formulaMode: document.getElementById('set-formula-mode')?.value || 'atkinson',
+        rho: num('set-rho', 1.2),
+        rhoRef: num('set-rho-ref', 1.2),
+        kScale: num('set-k-scale', 1.0),
+        perimC: num('set-perim-c', 4.0),
+        areaExp: num('set-area-exp', 3.0),
+        flowExp: num('set-flow-exp', 2.0),
+        customExpr: document.getElementById('set-custom-expr')?.value || '',
+        maxIterations: num('set-max-iter', 200),
+        tol: num('set-tol', 1e-4),
+        damping: num('set-damping', 0.6),
+      };
+    }
+
+    function solveInTempWorker(netObj, physicsConfig) {
+      return new Promise((resolve, reject) => {
+        const w = new Worker('./assets/solver_worker-CGXXO3Gs.js');
+        const reqId = `reg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const timer = setTimeout(() => {
+          w.terminate();
+          reject(new Error('Regulator solver timed out.'));
+        }, 15000);
+        w.onmessage = ev => {
+          if (!ev.data || ev.data.id !== reqId) return;
+          clearTimeout(timer);
+          w.terminate();
+          if (ev.data.ok) resolve(ev.data.result);
+          else reject(new Error(ev.data.error || 'Solver error'));
+        };
+        w.onerror = err => {
+          clearTimeout(timer);
+          w.terminate();
+          reject(new Error(err?.message || 'Worker error'));
+        };
+        w.postMessage({ id: reqId, type: 'solveSteady', network: netObj, physicsConfig });
+      });
+    }
+
+    function showResult(kind, html) {
+      resultBox.className = `reg-sizer-result ${kind}`;
+      resultBox.innerHTML = html;
+      resultBox.classList.remove('hidden');
+    }
+
+    function populateTargetBranches() {
+      const curId = (inspIdEl.value || '').trim();
+      const prevVal = targetSel.value;
+      targetSel.innerHTML = '<option value="__self__">This Branch (Direct Regulation)</option>';
+      const branches = window.MV3D_STUDIO_NET?.branches || [];
+      for (const b of branches) {
+        if (!b?.id || b.id === curId) continue;
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = `${b.id} (${b.airway_type || 'branch'})`;
+        targetSel.appendChild(opt);
+      }
+      if (prevVal && Array.from(targetSel.options).some(o => o.value === prevVal)) {
+        targetSel.value = prevVal;
+      } else {
+        targetSel.value = '__self__';
+      }
+      resultBox.classList.add('hidden');
+      resultBox.innerHTML = '';
+    }
+
+    let lastInspId = '';
+    setInterval(() => {
+      const cur = (inspIdEl.value || '').trim();
+      if (cur && cur !== lastInspId) {
+        lastInspId = cur;
+        populateTargetBranches();
+      }
+    }, 200);
+
+    // Keep MV3D_STUDIO_NET synced when user clicks Apply & Re-Solve in Property Inspector
+    inspForm.addEventListener('submit', () => {
+      const curId = (inspIdEl.value || '').trim();
+      const b = window.MV3D_STUDIO_NET?.branches?.find(x => x.id === curId);
+      if (!b) return;
+      const gNum = id => Number(document.getElementById(id)?.value);
+      const l = gNum('insp-length'); if (Number.isFinite(l) && l > 0) b.length_m = l;
+      const a = gNum('insp-area'); if (Number.isFinite(a) && a > 0) b.area_m2 = a;
+      const k = gNum('insp-k'); if (Number.isFinite(k) && k >= 0) b.friction_k = k;
+      const x = gNum('insp-shock'); if (Number.isFinite(x) && x >= 0) b.shock_loss_factor = x;
+      const roRaw = document.getElementById('insp-resistance')?.value?.trim();
+      b.resistance_override = roRaw ? Number(roRaw) : null;
+      const reg = gNum('insp-regulator');
+      b.regulator_resistance = Number.isFinite(reg) && reg >= 0 ? reg : 0;
+    });
+
+    function estimateOpeningArea(rReg, rho) {
+      if (!(rReg > 0)) return Infinity;
+      const cd = 0.65;
+      return Math.sqrt(Math.max(0.1, rho || 1.2) / (2 * cd * cd * rReg));
+    }
+
+    function attachApplyHandler(rSuggested) {
+      const applyBtn = document.getElementById('btn-apply-reg-suggestion');
+      if (!applyBtn) return;
+      applyBtn.addEventListener('click', () => {
+        inspRegEl.value = rSuggested.toFixed(4);
+        const submitBtn = inspForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.click();
+        else inspForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+    }
+
+    calcBtn.addEventListener('click', async () => {
+      const net = window.MV3D_STUDIO_NET;
+      const regBranchId = (inspIdEl.value || '').trim();
+      if (!net || !regBranchId) {
+        showResult('err', 'Load a mine network and select a branch first.');
+        return;
+      }
+      const qTarget = Number(targetFlowEl.value);
+      if (!Number.isFinite(qTarget) || qTarget <= 0) {
+        showResult('err', 'Enter a positive Target Flow Q (m³/s).');
+        return;
+      }
+
+      const selTarget = targetSel.value;
+      const isDirect = !selTarget || selTarget === '__self__' || selTarget === regBranchId;
+      const targetBranchId = isDirect ? regBranchId : selTarget;
+      const physics = getPhysicsConfig();
+
+      calcBtn.disabled = true;
+      const origLabel = calcBtn.textContent;
+      calcBtn.textContent = 'Solving...';
+      showResult('ok', 'Running steady-state solver to size regulator...');
+
+      try {
+        const lastFlows = window.__MV3D_LAST_SOLVE__?.result?.branch_flows_m3s || {};
+        const curRegQ = Number(lastFlows[regBranchId] ?? parseFloat(inspFlow?.textContent) ?? 0);
+
+        if (isDirect) {
+          // Case 1: Direct Regulation (Put regulator on regBranchId to get qTarget on regBranchId)
+          const clone = JSON.parse(JSON.stringify(net));
+          const bReg = clone.branches.find(b => b.id === regBranchId);
+          if (!bReg) throw new Error(`Branch '${regBranchId}' not found.`);
+          const sign = curRegQ < -1e-6 ? -1 : 1;
+          bReg.regulator_resistance = 0;
+          bReg.fixed_flow_m3s = sign * qTarget;
+
+          const res = await solveInTempWorker(clone, physics);
+          if (!res.converged) {
+            showResult('warn', `Solver did not fully converge (max residual ${Number(res.max_residual).toExponential(2)} m³/s). Try a flow closer to current flow.`);
+            return;
+          }
+          const pFrom = res.junction_pressures_pa?.[bReg.from_junction] ?? 0;
+          const pTo = res.junction_pressures_pa?.[bReg.to_junction] ?? 0;
+          const dpAvail = sign * (pFrom - pTo);
+          const rGallery = res.branch_resistances?.[regBranchId] ?? 0;
+          const dpGallery = rGallery * qTarget * qTarget;
+          const dpReg = dpAvail - dpGallery;
+
+          if (dpReg <= 0.1) {
+            showResult(
+              'warn',
+              `<b>Passive regulator cannot achieve ${qTarget.toFixed(2)} m³/s here.</b><br/>` +
+              `Available ΔP = <code>${dpAvail.toFixed(1)} Pa</code> ≤ Gallery loss = <code>${dpGallery.toFixed(1)} Pa</code>.<br/>` +
+              `You need a <b>booster fan</b> (≥ <code>${Math.abs(dpReg).toFixed(0)} Pa</code>) or lower airway resistance.`
+            );
+            return;
+          }
+
+          const rSuggested = dpReg / (qTarget * qTarget);
+          const openArea = estimateOpeningArea(rSuggested, physics.rho);
+          const curMag = Math.abs(curRegQ);
+          showResult(
+            'ok',
+            `<b>Suggested Regulator (Direct):</b><br/>` +
+            `• Recommended <code>R_reg</code>: <b>${rSuggested.toFixed(3)} N·s²/m⁸</b><br/>` +
+            `• Est. Opening Area: <b>${openArea.toFixed(2)} m²</b> (branch area ${bReg.area_m2} m²)<br/>` +
+            `• Predicted Flow on <code>${regBranchId}</code>: <b>${qTarget.toFixed(2)} m³/s</b> (currently ${Number.isFinite(curMag) ? curMag.toFixed(2) : '—'} m³/s)<br/>` +
+            `<button type="button" id="btn-apply-reg-suggestion" class="btn btn-primary" style="width:100%; margin-top:6px;">Apply R_reg &amp; Re-Solve</button>`
+          );
+          attachApplyHandler(rSuggested);
+        } else {
+          // Case 2: Cross-Branch Regulation (Put regulator on regBranchId to increase targetBranchId to qTarget)
+          const evalWithR = async rVal => {
+            const clone = JSON.parse(JSON.stringify(net));
+            const bReg = clone.branches.find(b => b.id === regBranchId);
+            if (!bReg) throw new Error(`Branch '${regBranchId}' not found.`);
+            bReg.regulator_resistance = rVal;
+            bReg.fixed_flow_m3s = null;
+            const res = await solveInTempWorker(clone, physics);
+            return {
+              qTgt: Math.abs(res.branch_flows_m3s?.[targetBranchId] ?? 0),
+              qReg: Math.abs(res.branch_flows_m3s?.[regBranchId] ?? 0),
+            };
+          };
+
+          const base = await evalWithR(0);
+          if (qTarget <= base.qTgt + 0.02) {
+            showResult(
+              'warn',
+              `<b>No restriction needed on <code>${regBranchId}</code>:</b><br/>` +
+              `With <code>R_reg = 0</code>, target <code>${targetBranchId}</code> already receives <b>${base.qTgt.toFixed(2)} m³/s</b> (≥ ${qTarget.toFixed(2)} m³/s).`
+            );
+            return;
+          }
+
+          const sealed = await evalWithR(1e5);
+          if (qTarget > sealed.qTgt - 0.02) {
+            showResult(
+              'warn',
+              `<b>Target ${qTarget.toFixed(2)} m³/s is infeasible via passive regulator on <code>${regBranchId}</code>.</b><br/>` +
+              `Unregulated: <b>${base.qTgt.toFixed(2)} m³/s</b> → Even sealing <code>${regBranchId}</code> only raises <code>${targetBranchId}</code> to <b>${sealed.qTgt.toFixed(2)} m³/s</b>.<br/>` +
+              `Consider a booster fan or enlarging <code>${targetBranchId}</code>.`
+            );
+            return;
+          }
+
+          // Logarithmic bracket search followed by bisection
+          let rLo = 0, rHi = 1e5;
+          const steps = [0.05, 0.2, 1, 5, 25, 100, 500, 2500, 15000, 1e5];
+          for (const rTest of steps) {
+            const ev = await evalWithR(rTest);
+            if (ev.qTgt >= qTarget) {
+              rHi = rTest;
+              break;
+            }
+            rLo = rTest;
+          }
+
+          let bestR = (rLo + rHi) / 2;
+          let bestEv = await evalWithR(bestR);
+          for (let i = 0; i < 14; i++) {
+            if (Math.abs(bestEv.qTgt - qTarget) < 0.03) break;
+            if (bestEv.qTgt < qTarget) rLo = bestR;
+            else rHi = bestR;
+            bestR = (rLo + rHi) / 2;
+            bestEv = await evalWithR(bestR);
+          }
+
+          const bRegOrig = net.branches.find(b => b.id === regBranchId);
+          const openArea = estimateOpeningArea(bestR, physics.rho);
+          showResult(
+            'ok',
+            `<b>Suggested Regulator (Cross-Branch):</b><br/>` +
+            `• Recommended <code>R_reg</code> on <code>${regBranchId}</code>: <b>${bestR.toFixed(3)} N·s²/m⁸</b><br/>` +
+            `• Est. Opening Area: <b>${openArea.toFixed(2)} m²</b>${bRegOrig ? ` (branch area ${bRegOrig.area_m2} m²)` : ''}<br/>` +
+            `• <code>${regBranchId}</code> flow: ${Math.abs(curRegQ).toFixed(2)} → <b>${bestEv.qReg.toFixed(2)} m³/s</b><br/>` +
+            `• <code>${targetBranchId}</code> flow: ${base.qTgt.toFixed(2)} → <b>${bestEv.qTgt.toFixed(2)} m³/s</b><br/>` +
+            `<button type="button" id="btn-apply-reg-suggestion" class="btn btn-primary" style="width:100%; margin-top:6px;">Apply R_reg &amp; Re-Solve</button>`
+          );
+          attachApplyHandler(bestR);
+        }
+      } catch (err) {
+        showResult('err', `Calculation failed: ${err?.message || err}`);
+      } finally {
+        calcBtn.disabled = false;
+        calcBtn.textContent = origLabel;
+      }
+    });
+  })();
 })();
 

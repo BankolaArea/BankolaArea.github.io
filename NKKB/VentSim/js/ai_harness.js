@@ -535,6 +535,7 @@ Rules:
         </div>
         <strong style="font-size:11px; text-transform:uppercase; letter-spacing:0.4px; color:#8b949e;">Documentation &amp; Guides</strong>
         <div class="ai-help-links">
+          <a class="ai-help-link" href="./docs/walkthrough.html" target="_blank" style="grid-column:1 / -1; border-color:#2f81f7; background:rgba(47,129,247,0.12);">Walkthrough Tutorial (Visual Guide with Screenshots)<span>Step-by-step guide: network setup, shaft leakage, goaf, aux ducts &amp; Auto-Size Regulator</span></a>
           <a class="ai-help-link" href="./docs/MODELING_STRATEGIES.md" target="_blank">Modeling Strategies<span>Shaft leakage, goaf, overcasts &amp; aux ducts</span></a>
           <a class="ai-help-link" href="./docs/AI_SOLVER_LOG_GUIDE.md" target="_blank">AI Solver Log Guide<span>Read Verbose Log &amp; fix convergence</span></a>
           <a class="ai-help-link" href="./docs/DESIGN_TUTORIAL.md" target="_blank">Design &amp; Fan Tutorial<span>Circuit rules &amp; fan attachment</span></a>

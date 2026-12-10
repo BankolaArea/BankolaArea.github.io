@@ -87,6 +87,34 @@
     .log-entry.ok { border-left-color: var(--accent); color: #7ee787; }
     .log-badge-warn { background: #3b2a0a !important; color: #f2cc60 !important; border-color: var(--warn) !important; }
     .log-badge-err { background: #3b1c1c !important; color: #ffa198 !important; border-color: var(--danger) !important; }
+    .reg-sizer-box {
+      background: #0d1117;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 4px 0 8px;
+    }
+    .reg-sizer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #79c0ff;
+      margin-bottom: 6px;
+    }
+    .reg-sizer-result {
+      margin-top: 6px;
+      padding: 8px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      background: #161b22;
+      border: 1px solid var(--panel-border);
+    }
+    .reg-sizer-result.ok { border-left: 3px solid var(--accent); }
+    .reg-sizer-result.warn { border-left: 3px solid var(--warn); color: #f2cc60; }
+    .reg-sizer-result.err { border-left: 3px solid var(--danger); color: #ffa198; }
   </style>
 </head>
 <body>
@@ -152,7 +180,8 @@
         <!-- Empty State Prompt (shown until a network is loaded) -->
         <div id="empty-state" class="empty-state">
           <h3>No Mine Network Loaded</h3>
-          <p style="margin-bottom:0;">Use the top toolbar above to <strong>Open .mv3d.json</strong>, <strong>Generate .mv3d.json</strong> from Excel/DXF, launch the <strong>Plan Digitizer</strong>, or open the <strong>Tutorial Guide</strong> for sample mines.</p>
+          <p style="margin-bottom:8px;">Use the top toolbar above to <strong>Open .mv3d.json</strong>, <strong>Generate .mv3d.json</strong> from Excel/DXF, launch the <strong>Plan Digitizer</strong>, or open the <strong>Tutorial Guide</strong> for sample mines.</p>
+          <p style="margin-bottom:0; font-size:12px;"><a href="./docs/walkthrough.html" target="_blank" style="color:#58a6ff; text-decoration:none; font-weight:600;">New here? Open the Walkthrough Tutorial (with Screenshots) &nearr;</a></p>
           <div class="empty-actions hidden">
             <button id="empty-btn-generate" class="btn btn-primary" tabindex="-1">Generate .mv3d.json</button>
             <button id="empty-btn-tutorial" class="btn btn-accent" tabindex="-1">Tutorial Guide</button>
@@ -173,7 +202,10 @@
         <div id="tutorial-card" class="tutorial-card hidden">
           <div class="tutorial-header">
             <span class="tut-badge">Sample Library &amp; Guide</span>
-            <button id="tut-close" class="icon-btn" title="Close">&times;</button>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <a href="./docs/walkthrough.html" target="_blank" style="font-size:11.5px; color:#58a6ff; text-decoration:none; font-weight:600;" title="Open full illustrated HTML walkthrough">Full Walkthrough &nearr;</a>
+              <button id="tut-close" class="icon-btn" title="Close">&times;</button>
+            </div>
           </div>
           <h4 style="margin-bottom:6px;">Load a Mine Network</h4>
           <p id="tut-sample-desc" style="margin-bottom:10px;">
@@ -285,6 +317,26 @@
             <div class="field">
               <label>Regulator Resistance (N·s²/m⁸)</label>
               <input id="insp-regulator" type="number" step="0.05" min="0" />
+            </div>
+            <div class="reg-sizer-box" id="reg-sizer-box">
+              <div class="reg-sizer-head">
+                <span>Auto-Size Regulator (Suggest Only)</span>
+                <span class="muted" style="font-size:10px;">Direct / Cross-Branch</span>
+              </div>
+              <div class="field" style="margin-bottom:6px;">
+                <label>Target Branch (to achieve flow)</label>
+                <select id="reg-target-branch">
+                  <option value="__self__">This Branch (Direct Regulation)</option>
+                </select>
+              </div>
+              <div class="gen-row" style="gap:6px; align-items:flex-end; margin-bottom:2px;">
+                <div class="field" style="flex:1; margin-bottom:0;">
+                  <label>Target Flow Q (m³/s)</label>
+                  <input id="reg-target-flow" type="number" step="0.5" min="0.1" placeholder="e.g. 20" />
+                </div>
+                <button type="button" id="btn-calc-regulator" class="btn btn-secondary" style="white-space:nowrap;">Calculate</button>
+              </div>
+              <div id="reg-sizer-result" class="reg-sizer-result hidden"></div>
             </div>
             <div class="field readonly-box">
               <label>Effective Resistance R (N·s²/m⁸)</label>
