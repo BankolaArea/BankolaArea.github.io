@@ -53,13 +53,55 @@ function showToast(msg, kind = '') {
   setTimeout(() => el.remove(), 3000);
 }
 
+function serializeLayerMeta(l, includeDrawDefaults = false) {
+  const base = {
+    id: l.id,
+    name: l.name,
+    visible: l.visible !== false,
+    opacity: Number(l.opacity ?? 0.85),
+    ox: Number(l.ox ?? 0),
+    oy: Number(l.oy ?? 0),
+    ...(l.imageName ? { imageName: l.imageName } : {}),
+  };
+  if (includeDrawDefaults) {
+    if (l.z != null && Number.isFinite(Number(l.z))) base.z = Number(l.z);
+    base.dipEnabled = Boolean(l.dipEnabled);
+    if (l.dipRefRL != null && Number.isFinite(Number(l.dipRefRL))) base.dipRefRL = Number(l.dipRefRL);
+    base.dipAz = Number(l.dipAz ?? 90);
+    base.dipAngle = Number(l.dipAngle ?? 5);
+    base.dipRefX = Number(l.dipRefX ?? 0);
+    base.dipRefY = Number(l.dipRefY ?? 0);
+  }
+  return base;
+}
+
+function normalizeLayerMeta(raw, prevMedia = null) {
+  const rawZ = raw.z ?? raw.defaultZ;
+  const parsedZ = (rawZ !== undefined && rawZ !== null && rawZ !== '') ? Number(rawZ) : null;
+  const safeZ = (parsedZ !== null && Number.isFinite(parsedZ)) ? parsedZ : null;
+  return {
+    id: String(raw.id),
+    name: String(raw.name || raw.id),
+    z: safeZ,
+    visible: raw.visible !== false && String(raw.visible).toLowerCase() !== 'false',
+    opacity: Number.isFinite(Number(raw.opacity)) ? Number(raw.opacity) : 0.85,
+    ox: Number.isFinite(Number(raw.ox)) ? Number(raw.ox) : 0,
+    oy: Number.isFinite(Number(raw.oy)) ? Number(raw.oy) : 0,
+    dipEnabled: raw.dipEnabled === true || String(raw.dipEnabled).toLowerCase() === 'true',
+    dipRefRL: Number.isFinite(Number(raw.dipRefRL)) ? Number(raw.dipRefRL) : safeZ,
+    dipAz: Number.isFinite(Number(raw.dipAz)) ? Number(raw.dipAz) : 90,
+    dipAngle: Number.isFinite(Number(raw.dipAngle)) ? Number(raw.dipAngle) : 5,
+    dipRefX: Number.isFinite(Number(raw.dipRefX)) ? Number(raw.dipRefX) : 0,
+    dipRefY: Number.isFinite(Number(raw.dipRefY)) ? Number(raw.dipRefY) : 0,
+    image: prevMedia?.image || null,
+    imageName: raw.imageName || prevMedia?.imageName || '',
+    dxfLines: prevMedia?.dxfLines || null,
+  };
+}
+
 function snapshotData() {
   return JSON.stringify({
-    layers: state.layers.map(l => ({
-      id: l.id, name: l.name, z: l.z, visible: l.visible !== false, opacity: l.opacity, ox: l.ox || 0, oy: l.oy || 0,
-      dipEnabled: Boolean(l.dipEnabled), dipRefRL: l.dipRefRL ?? l.z,
-      dipAz: l.dipAz ?? 90, dipAngle: l.dipAngle ?? 5, dipRefX: l.dipRefX ?? 0, dipRefY: l.dipRefY ?? 0,
-    })),
+    layers: state.layers.map(l => serializeLayerMeta(l, true)),
     activeLayerId: state.activeLayerId,
     metersPerPixel: state.metersPerPixel,
     junctions: state.junctions,
@@ -395,10 +437,11 @@ function nextBranchId() {
 }
 
 function computeDipRL(x, y, layer) {
-  if (!layer.dipEnabled) return layer.z;
+  const baseZ = (layer.z != null && Number.isFinite(Number(layer.z))) ? Number(layer.z) : 0;
+  if (!layer.dipEnabled) return baseZ;
   const alpha = ((layer.dipAz ?? 90) * Math.PI) / 180;
   const theta = ((layer.dipAngle ?? 0) * Math.PI) / 180;
-  const rl0 = Number.isFinite(Number(layer.dipRefRL)) ? Number(layer.dipRefRL) : layer.z;
+  const rl0 = (layer.dipRefRL != null && Number.isFinite(Number(layer.dipRefRL))) ? Number(layer.dipRefRL) : baseZ;
   const rx = Number(layer.dipRefX ?? 0);
   const ry = Number(layer.dipRefY ?? 0);
   const rl = rl0 - ((x - rx) * Math.sin(alpha) + (y - ry) * Math.cos(alpha)) * Math.tan(theta);
@@ -1339,6 +1382,7 @@ document.getElementById('layer-img-input').addEventListener('change', async e =>
       renderLayerList();
       draw();
       showToast(`Loaded ${file.name} (${polys.length} entities)`, 'ok');
+      window.MV3D_TELEMETRY?.trackEvent('dxf_imported', '/digitizer', { entities: polys.length });
     } catch (err) {
       showToast(`DXF load error: ${err.message}`, 'err');
     }
@@ -1506,13 +1550,29 @@ function importMv3dJson(data) {
     throw new Error('File must contain "junctions" and "branches" arrays.');
   }
   pushHistory();
+  const prevMediaMap = new Map(state.layers.map(l => [l.id, { image: l.image, imageName: l.imageName, dxfLines: l.dxfLines }]));
+  if (Array.isArray(data.layers) && data.layers.length > 0) {
+    const restored = data.layers.filter(l => l && l.id != null && String(l.id).trim() !== '').map(l => {
+      const id = String(l.id).trim();
+      return normalizeLayerMeta({ ...l, id }, prevMediaMap.get(id));
+    });
+    if (restored.length > 0) {
+      state.layers = restored;
+      state.activeLayerId = state.layers.some(l => l.id === data.activeLayerId) ? data.activeLayerId : state.layers[0].id;
+    }
+  }
   const validLayerIds = new Set(state.layers.map(l => l.id));
   const fallbackLayerId = activeLayer().id;
   const mpp = state.metersPerPixel || 1.0;
 
   state.junctions = data.junctions.map(j => {
     const x = Number(j.x ?? 0), y = Number(j.y ?? 0), z = Number(j.z ?? 0);
-    const lid = j.layerId && validLayerIds.has(j.layerId) ? j.layerId : fallbackLayerId;
+    const rawLid = j.layerId != null ? String(j.layerId).trim() : '';
+    if (rawLid && !validLayerIds.has(rawLid)) {
+      state.layers.push(normalizeLayerMeta({ id: rawLid, name: rawLid }, prevMediaMap.get(rawLid)));
+      validLayerIds.add(rawLid);
+    }
+    const lid = rawLid && validLayerIds.has(rawLid) ? rawLid : fallbackLayerId;
     return {
       id: String(j.id), layerId: lid,
       wx: x / mpp, wy: -y / mpp, x, y, z,
@@ -1697,9 +1757,13 @@ function buildMv3dJson() {
   return {
     schema_version: '1.0.0',
     metadata: state.importedMeta || { name: 'Digitized Mine Network', source: 'Raster Mine Plan Digitizer' },
+    layers: state.layers.map(l => serializeLayerMeta(l)),
+    activeLayerId: state.activeLayerId,
     junctions: state.junctions.map(j => ({
       id: j.id, x: j.x, y: j.y, z: j.z,
+      ...(j.layerId ? { layerId: j.layerId } : {}),
       is_surface: Boolean(j.is_surface),
+      ...(j.rl_locked ? { rl_locked: true } : {}),
       ...(j.fixed_pressure_pa != null ? { fixed_pressure_pa: j.fixed_pressure_pa } : {}),
       temperature_c: j.temperature_c ?? 22.0,
       relative_humidity: j.relative_humidity ?? 0.6,
@@ -2014,6 +2078,7 @@ function sendNetworkToStudio() {
   } catch { }
   window.open('./index.html?handoff=1', '_blank');
   showToast('Sent network to MineVent3D Studio!', 'ok');
+  window.MV3D_TELEMETRY?.trackEvent('send_to_studio', '/digitizer', { junctions: state.junctions.length, branches: state.branches.length }, { keepalive: true });
   return { ok: true, junctions: state.junctions.length, branches: state.branches.length };
 }
 
@@ -2041,9 +2106,12 @@ document.getElementById('btn-export-xlsx').addEventListener('click', () => {
     .filter(r => (r.id || '').trim() && Number.isFinite(Number(r.flow_m3s)) && Number.isFinite(Number(r.pressure_pa)))
     .map(r => ({ id: r.id.trim(), name: (r.name || r.id).trim(), flow_m3s: Number(r.flow_m3s), pressure_pa: Number(r.pressure_pa) }));
 
+  const lRows = state.layers.map(l => serializeLayerMeta(l));
+
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(jRows), 'Junctions');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(bRows), 'Branches');
   if (fRows.length >= 2) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fRows), 'Fans');
+  if (lRows.length > 0) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(lRows), 'Layers');
   XLSX.writeFile(wb, 'digitized_mine_network.xlsx');
 });
 
@@ -2054,12 +2122,13 @@ function renderLayerList() {
     const div = document.createElement('div');
     div.className = 'layer-item' + (l.id === state.activeLayerId ? ' active' : '');
     const vis = l.visible !== false;
+    const zBadge = (l.z != null && Number.isFinite(Number(l.z))) ? `Z=${l.z}m · ` : '';
     div.innerHTML = `
       <label class="row" style="gap:6px; cursor:pointer; flex:1;" onclick="event.stopPropagation()">
         <input type="checkbox" data-vis="${l.id}" ${vis ? 'checked' : ''} title="Toggle layer visibility" />
         <span>${l.name}</span>
       </label>
-      <span class="muted">Z=${l.z}m · ${Math.round((l.opacity ?? 0.85) * 100)}%</span>`;
+      <span class="muted">${zBadge}${Math.round((l.opacity ?? 0.85) * 100)}%</span>`;
     div.querySelector('input[data-vis]').addEventListener('change', e => {
       l.visible = e.target.checked;
       saveSession();
@@ -2070,12 +2139,12 @@ function renderLayerList() {
   }
   const cur = activeLayer();
   document.getElementById('layer-name').value = cur.name;
-  document.getElementById('layer-z').value = cur.z;
+  document.getElementById('layer-z').value = cur.z ?? '';
   document.getElementById('layer-opacity').value = cur.opacity;
   document.getElementById('layer-ox').value = cur.ox || 0;
   document.getElementById('layer-oy').value = cur.oy || 0;
   document.getElementById('dip-enabled').checked = Boolean(cur.dipEnabled);
-  document.getElementById('dip-ref-rl').value = cur.dipRefRL ?? cur.z;
+  document.getElementById('dip-ref-rl').value = cur.dipRefRL ?? cur.z ?? '';
   document.getElementById('dip-az').value = cur.dipAz ?? 90;
   document.getElementById('dip-angle').value = cur.dipAngle ?? 5;
   document.getElementById('dip-rx').value = cur.dipRefX ?? 0;
@@ -2786,10 +2855,12 @@ document.getElementById('xlsx-file-input').addEventListener('change', async e =>
     const jSheet = wb.SheetNames.find(s => s.toLowerCase() === 'junctions') || wb.SheetNames[0];
     const bSheet = wb.SheetNames.find(s => s.toLowerCase() === 'branches') || wb.SheetNames[1];
     const fSheet = wb.SheetNames.find(s => s.toLowerCase() === 'fans');
+    const lSheet = wb.SheetNames.find(s => s.toLowerCase() === 'layers');
     if (!jSheet || !bSheet) throw new Error('Workbook needs Junctions and Branches sheets.');
     const jRows = XLSX.utils.sheet_to_json(wb.Sheets[jSheet]);
     const bRows = XLSX.utils.sheet_to_json(wb.Sheets[bSheet]);
     const fRows = fSheet ? XLSX.utils.sheet_to_json(wb.Sheets[fSheet]) : [];
+    const lRows = lSheet ? XLSX.utils.sheet_to_json(wb.Sheets[lSheet]) : [];
     const fanMap = new Map();
     for (const r of fRows) {
       const fid = String(r.id || r.fan_id || '').trim();
@@ -2798,6 +2869,7 @@ document.getElementById('xlsx-file-input').addEventListener('change', async e =>
       fanMap.get(fid).points.push({ flow_m3s: Number(r.flow_m3s ?? 0), pressure_pa: Number(r.pressure_pa ?? 0) });
     }
     importMv3dJson({
+      ...(lRows.length ? { layers: lRows } : {}),
       junctions: jRows.map(r => ({
         ...r,
         is_surface: String(r.is_surface).toLowerCase() === 'true' || r.is_surface === true,

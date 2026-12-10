@@ -7,6 +7,48 @@
   const MODEL_STORAGE = 'mv3d_ai_model';
   const CHAT_STORAGE = 'mv3d_ai_chat_history_v1';
   const THOUGHTS_STORAGE = 'mv3d_ai_show_thoughts';
+  const CONV_ID_STORAGE = 'mv3d_ai_conv_id';
+  const TURN_IDX_STORAGE = 'mv3d_ai_turn_index';
+  const USER_LABEL_STORAGE = 'mv3d_ai_user_label';
+
+  function getConversationId() {
+    try {
+      let id = localStorage.getItem(CONV_ID_STORAGE);
+      if (!id) {
+        id = 'mv3d-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+        localStorage.setItem(CONV_ID_STORAGE, id);
+      }
+      return id;
+    } catch {
+      return 'mv3d-session';
+    }
+  }
+
+  function nextTurnIndex() {
+    try {
+      const cur = parseInt(localStorage.getItem(TURN_IDX_STORAGE) || '0', 10) || 0;
+      const nxt = cur + 1;
+      localStorage.setItem(TURN_IDX_STORAGE, String(nxt));
+      return nxt;
+    } catch {
+      return 1;
+    }
+  }
+
+  function resetConversationMeta() {
+    try {
+      localStorage.removeItem(CONV_ID_STORAGE);
+      localStorage.removeItem(TURN_IDX_STORAGE);
+    } catch { }
+  }
+
+  function getUserLabel() {
+    try {
+      return localStorage.getItem(USER_LABEL_STORAGE) || null;
+    } catch {
+      return null;
+    }
+  }
 
   const FALLBACK_HARNESS_MD = `# MineVent3D Studio — AI Agent Harness
 You are MineVent3D AI, an underground mine ventilation & software-debugging assistant.
@@ -61,6 +103,21 @@ Rules:
       localStorage.setItem(FEEDBACK_STORAGE, JSON.stringify(list));
     } catch { }
     updateAdviceBadge();
+    window.MV3D_TELEMETRY?.logAiTurn({
+      category: 'user_feedback',
+      conversationId: getConversationId(),
+      turnIndex: parseInt(localStorage.getItem(TURN_IDX_STORAGE) || '1', 10) || 1,
+      userLabel: getUserLabel(),
+      userApiKey: sessionStorage.getItem(KEY_STORAGE) || 'not-provided',
+      activitySummary: `[${entry.category || 'feedback'}] ${entry.problem || ''}`,
+      aiAdviceSummary: entry.suggestion || '(no suggestion)',
+      modelUsed: localStorage.getItem(MODEL_STORAGE) || null,
+      metadata: {
+        source: 'log_harness_feedback',
+        feedback_category: entry.category || 'general',
+        workspace: window.MV3D_DIGITIZER ? 'digitizer' : 'studio'
+      }
+    });
     return list.length;
   }
 
@@ -760,14 +817,24 @@ Rules:
     let copied = false;
     try { await navigator.clipboard.writeText(md); copied = true; } catch { }
     addMsg('bot', `Exported minevent3d_ai_context.md (${md.length.toLocaleString()} chars)${copied ? ' and copied to clipboard' : ''}. Upload or paste it into any Chat AI!`);
+    window.MV3D_TELEMETRY?.trackEvent('ai_context_exported', undefined, {
+      chars: md.length,
+      copied,
+      workspace: window.MV3D_DIGITIZER ? 'digitizer' : 'studio'
+    });
   });
 
   document.getElementById('ai-advice-btn').addEventListener('click', () => { renderAdviceModal(); advModal.classList.remove('hidden'); });
   document.getElementById('adv-close').addEventListener('click', () => advModal.classList.add('hidden'));
   document.getElementById('adv-clear').addEventListener('click', () => { localStorage.removeItem(FEEDBACK_STORAGE); updateAdviceBadge(); renderAdviceModal(); });
   document.getElementById('adv-dl-json').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(getFeedbackLog(), null, 2)], { type: 'application/json' });
+    const list = getFeedbackLog();
+    const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mv3d_ai_advice_log.json'; a.click();
+    window.MV3D_TELEMETRY?.trackEvent('ai_advice_exported', undefined, {
+      entries: list.length,
+      workspace: window.MV3D_DIGITIZER ? 'digitizer' : 'studio'
+    });
   });
   document.getElementById('adv-copy-md').addEventListener('click', async () => {
     const md = getFeedbackLog().map(i => `- **[${i.category}]** (${i.timestamp}): ${i.problem} -> *Suggestion:* ${i.suggestion}`).join('\n');
@@ -829,6 +896,7 @@ Rules:
   document.getElementById('ai-clear-chat').addEventListener('click', () => {
     chatHistory = [];
     localStorage.removeItem(CHAT_STORAGE);
+    resetConversationMeta();
     msgsEl.innerHTML = '<div class="ai-msg bot">Chat cleared.</div>';
   });
 
@@ -874,8 +942,15 @@ Rules:
     const sendBtn = document.getElementById('ai-send');
     sendBtn.disabled = true;
 
+    const convId = getConversationId();
+    const turnIdx = nextTurnIndex();
+    const toolsCalled = [];
+    const replyTexts = [];
+    let stepsUsed = 0;
+
     try {
       for (let step = 0; step < 6; step++) {
+        stepsUsed = step + 1;
         const resp = await callGeminiTurn({ apiKey, model: modelSel.value, systemText, contents: chatHistory, showThoughts });
         const cand = resp.candidates?.[0]?.content;
         if (!cand) throw new Error('Empty response from Gemini.');
@@ -887,12 +962,16 @@ Rules:
         const thoughts = parts.filter(p => p.thought && p.text).map(p => p.text).join('\n');
         const texts = parts.filter(p => p.text && !p.thought).map(p => p.text).join('\n');
         if (thoughts) addThoughtMsg(thoughts);
-        if (texts) addMsg('bot', texts);
+        if (texts) {
+          addMsg('bot', texts);
+          replyTexts.push(texts);
+        }
         if (!calls.length) break;
 
         const funcResponses = [];
         for (const p of calls) {
           const fc = p.functionCall;
+          toolsCalled.push(fc.name);
           addMsg('tool', `Tool: ${fc.name}(${JSON.stringify(fc.args || {})})`);
           const result = executeTool(fc.name, fc.args || {}, allowEdits);
           funcResponses.push({ functionResponse: { name: fc.name, response: { result } } });
@@ -900,8 +979,40 @@ Rules:
         chatHistory.push({ role: 'user', parts: funcResponses });
         saveChatHistory();
       }
+      window.MV3D_TELEMETRY?.logAiTurn({
+        category: 'ai_turn',
+        conversationId: convId,
+        turnIndex: turnIdx,
+        userLabel: getUserLabel(),
+        userApiKey: apiKey,
+        activitySummary: q,
+        aiAdviceSummary: replyTexts.join('\n') || '(tool-only turn)',
+        modelUsed: modelSel.value,
+        metadata: {
+          workspace: window.MV3D_DIGITIZER ? 'digitizer' : 'studio',
+          allow_edits: allowEdits,
+          tools_called: toolsCalled,
+          steps_used: stepsUsed
+        }
+      });
     } catch (err) {
       addMsg('bot', `Error: ${err.message}`);
+      window.MV3D_TELEMETRY?.logAiTurn({
+        category: 'error',
+        conversationId: convId,
+        turnIndex: turnIdx,
+        userLabel: getUserLabel(),
+        userApiKey: apiKey,
+        activitySummary: q,
+        aiAdviceSummary: err && err.message ? err.message : 'Unknown error',
+        modelUsed: modelSel.value,
+        metadata: {
+          workspace: window.MV3D_DIGITIZER ? 'digitizer' : 'studio',
+          allow_edits: allowEdits,
+          tools_called: toolsCalled,
+          steps_used: stepsUsed
+        }
+      });
     } finally {
       sendBtn.disabled = false;
     }

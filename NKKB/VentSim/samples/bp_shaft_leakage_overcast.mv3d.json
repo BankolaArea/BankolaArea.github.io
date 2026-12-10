@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "metadata": {
-    "name": "Sample 3: Bord-and-Pillar — Shaft Leakage, Overcast & Regulator",
+    "name": "Sample 3: Bord-and-Pillar \u2014 Shaft Leakage, Overcast & Regulator",
     "mine_name": "Bankola B&P Model A",
     "crs": "LOCAL",
     "utm_origin": [
@@ -12,6 +12,25 @@
     "air_density_default": 1.2,
     "units": "SI"
   },
+  "layers": [
+    {
+      "id": "TRUNK",
+      "name": "Main Trunk Roadways & Shafts",
+      "visible": true,
+      "opacity": 0.85,
+      "ox": 0,
+      "oy": 0
+    },
+    {
+      "id": "S1",
+      "name": "Seam 1 (RL -180 m)",
+      "visible": true,
+      "opacity": 0.85,
+      "ox": 0,
+      "oy": 0
+    }
+  ],
+  "activeLayerId": "S1",
   "junctions": [
     {
       "id": "SURF_DC",
@@ -20,7 +39,8 @@
       "z": 0,
       "is_surface": true,
       "temperature_c": 18,
-      "relative_humidity": 0.5
+      "relative_humidity": 0.5,
+      "layerId": "TRUNK"
     },
     {
       "id": "SURF_UC",
@@ -29,7 +49,8 @@
       "z": 0,
       "is_surface": true,
       "temperature_c": 25,
-      "relative_humidity": 0.78
+      "relative_humidity": 0.78,
+      "layerId": "TRUNK"
     },
     {
       "id": "DC_BOT",
@@ -38,7 +59,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 21,
-      "relative_humidity": 0.55
+      "relative_humidity": 0.55,
+      "layerId": "TRUNK"
     },
     {
       "id": "UC_BOT",
@@ -47,7 +69,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 26,
-      "relative_humidity": 0.75
+      "relative_humidity": 0.75,
+      "layerId": "TRUNK"
     },
     {
       "id": "UC_FAN_IN",
@@ -56,7 +79,8 @@
       "z": -12,
       "is_surface": false,
       "temperature_c": 25.5,
-      "relative_humidity": 0.76
+      "relative_humidity": 0.76,
+      "layerId": "TRUNK"
     },
     {
       "id": "P1_H1_C1",
@@ -65,7 +89,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H2_C1",
@@ -74,7 +99,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H3_C1",
@@ -83,7 +109,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H4_C1",
@@ -92,7 +119,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H1_C2",
@@ -101,7 +129,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H2_C2",
@@ -110,7 +139,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H3_C2",
@@ -119,7 +149,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H4_C2",
@@ -128,7 +159,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H1_C3",
@@ -137,7 +169,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H2_C3",
@@ -146,7 +179,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H3_C3",
@@ -155,7 +189,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H4_C3",
@@ -164,7 +199,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H1_C4",
@@ -173,7 +209,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H2_C4",
@@ -182,7 +219,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H3_C4",
@@ -191,7 +229,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H4_C4",
@@ -200,7 +239,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H1_C5",
@@ -209,7 +249,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H2_C5",
@@ -218,7 +259,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H3_C5",
@@ -227,7 +269,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "P1_H4_C5",
@@ -236,7 +279,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "OC_RAMP_UP",
@@ -245,7 +289,8 @@
       "z": -176,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "OC_RAMP_DN",
@@ -254,7 +299,8 @@
       "z": -176,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "EAST_FACE_IN",
@@ -263,7 +309,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     },
     {
       "id": "EAST_FACE_OUT",
@@ -272,7 +319,8 @@
       "z": -180,
       "is_surface": false,
       "temperature_c": 22,
-      "relative_humidity": 0.6
+      "relative_humidity": 0.6,
+      "layerId": "S1"
     }
   ],
   "fans": [

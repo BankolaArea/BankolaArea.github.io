@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MineVent3D Studio — Walkthrough &amp; User Tutorial</title>
   <script src="../js/view_mode.js"></script>
+  <script src="../js/telemetry.js"></script>
   <link rel="stylesheet" href="../assets/mobile-mode.css" />
   <style>
     :root {
@@ -416,8 +417,8 @@
         <div class="quick-links">
           <a class="pill-btn primary" href="../index.html">Open MineVent3D Studio</a>
           <a class="pill-btn" href="../plan_digitizer.html">Open Plan Digitizer</a>
-          <a class="pill-btn" href="./MODELING_STRATEGIES.md">Modeling Strategies (.md)</a>
-          <a class="pill-btn" href="./DESIGN_TUTORIAL.md">Design Tutorial (.md)</a>
+          <a class="pill-btn" href="./modeling_strategies.html">Modeling Strategies</a>
+          <a class="pill-btn" href="./design_tutorial.html">Design Tutorial</a>
         </div>
       </div>
 
@@ -492,7 +493,7 @@
           The digitizer is built specifically for underground mine geometry:
         </p>
         <ul>
-          <li><strong>Multi-Seam Layers &amp; Underlays:</strong> Add separate layers for Seam 1, Seam 2, etc., each with its own elevation <code>Z (m)</code> and raster image or ASCII <code>.dxf</code> underlay.</li>
+          <li><strong>Multi-Seam &amp; Trunk Layers:</strong> Organize roadways into separate layers (e.g., <code>TRUNK</code> for main trunk roadways &amp; shafts, <code>S1</code>, <code>S2</code> for seams) with raster image or ASCII <code>.dxf</code> underlays and an optional default elevation <code>Z (m)</code> for new junctions. Layer definitions and junction <code>layerId</code> assignments are saved intrinsically inside both <code>.mv3d.json</code> and <code>.xlsx</code> for future editing.</li>
           <li><strong>Scale Calibration:</strong> Use <strong>Scale</strong> to click two known points on your plan (e.g., a 30 m pillar) so all branch lengths are computed in real meters.</li>
           <li><strong>Polyline (<code>P</code>) + Auto-Intersect:</strong> Draw long galleries across crosscuts and let Auto-Intersect automatically split and join intersections. Hold <code>Alt</code> while drawing to cross over another airway without connecting (for overcasts).</li>
           <li><strong>Stamp Panel (<code>G</code>) &amp; Magic Wand (<code>W</code>):</strong> Stamp an entire Bord-and-Pillar grid in seconds or skeletonize corridors from a raster plan.</li>
@@ -506,7 +507,7 @@
         <h3 id="workflow-excel"><span class="step-badge">Option C</span> Excel (<code>.xlsx</code>) &amp; <code>.mv3d.json</code> Generator</h3>
         <p>
           For large multi-seam mines or survey spreadsheets, use <strong>Generate .mv3d.json</strong> in Studio (or export <code>.xlsx</code> from the Digitizer).
-          An Excel workbook uses three sheets—<code>Junctions</code>, <code>Branches</code>, and <code>Fans</code>—making it easy to manage hundreds of airways and multiple booster fans in tabular form.
+          An Excel workbook uses <code>Junctions</code>, <code>Branches</code>, optional <code>Fans</code>, and optional <code>Layers</code> sheets (with <code>layerId</code> on junctions), making it easy to manage hundreds of airways, multiple booster fans, and seam/trunk layer organization in tabular form.
         </p>
       </section>
 

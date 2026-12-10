@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MineVent3D Studio — B&P Modeling Strategies</title>
+  <script src="../js/view_mode.js"></script>
+  <script src="../js/telemetry.js"></script>
+  <link rel="stylesheet" href="../assets/mobile-mode.css" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1c222b;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --primary: #2f81f7;
+      --accent: #3fb950;
+      --warn: #d29922;
+      --danger: #f85149;
+      --code-bg: #0b0f14;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .toc {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+    }
+
+    .toc-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .toc-brand .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .toc-sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toc h4 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin: 16px 0 8px;
+    }
+
+    .toc a {
+      display: block;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13.5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      margin-bottom: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .toc a:hover {
+      background: var(--surface-2);
+      color: var(--primary);
+    }
+
+    .toc a.sub {
+      padding-left: 22px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .toc a.sub:hover {
+      color: var(--text);
+    }
+
+    .content {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 44px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, rgba(47, 129, 247, 0.14), rgba(63, 185, 80, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-bottom: 36px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      background: rgba(63, 185, 80, 0.12);
+      border: 1px solid rgba(63, 185, 80, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #c9d1d9;
+      font-size: 15.5px;
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .pill-btn {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .pill-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .pill-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    /* Headings & Sections */
+    section {
+      margin-bottom: 48px;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      color: #f0f6fc;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin: 24px 0 10px;
+      color: #79c0ff;
+    }
+
+    p { margin: 0 0 14px; }
+
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+    }
+
+    li { margin-bottom: 6px; }
+
+    code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: #a5d6ff;
+    }
+
+    /* Cards & Callouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+      margin: 16px 0 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .card h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: #f0f6fc;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 16px 0 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-left: 4px solid var(--primary);
+    }
+
+    .callout.tip { border-left-color: var(--accent); }
+    .callout.warn { border-left-color: var(--warn); }
+
+    .callout-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .callout.tip .callout-title { color: var(--accent); }
+    .callout.warn .callout-title { color: var(--warn); }
+
+    /* Figures / Screenshots */
+    figure {
+      margin: 18px 0 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-bottom: 1px solid var(--border);
+    }
+
+    figcaption {
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+
+    figcaption strong {
+      color: var(--text);
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 22px;
+      font-size: 13.5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-2);
+      color: #f0f6fc;
+      font-weight: 600;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .step-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .formula {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      color: #7ee787;
+      margin: 10px 0 16px;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .toc { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .content { padding: 24px 18px 60px; }
+    }
+    .wt-btn {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wt-btn:hover { background: #30363d; }
+  </style>
+  
+  <style>
+    .content table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13.5px; }
+    .content th, .content td { border: 1px solid var(--border); padding: 8px 11px; text-align: left; }
+    .content th { background: var(--surface); color: var(--text); font-weight: 600; }
+    .content tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    .content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; }
+    .content pre code { background: transparent; padding: 0; border: none; }
+    .content blockquote { margin: 14px 0; padding: 10px 14px; border-left: 3px solid var(--primary); background: var(--surface); border-radius: 0 6px 6px 0; color: var(--muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+    .content h1 { font-size: 28px; margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .content h2 { margin-top: 32px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .content h3 { margin-top: 22px; }
+    .toc .toc-list ul { list-style: none; padding-left: 0; margin: 0; }
+    .toc .toc-list li { margin: 2px 0; }
+    .toc .toc-list ul ul { padding-left: 12px; }
+    .toc .toc-list a { display: block; padding: 4px 8px; border-radius: 5px; color: var(--muted); text-decoration: none; font-size: 13px; }
+    .toc .toc-list a:hover { background: var(--surface-2); color: var(--text); }
+  </style>
+
+</head>
+<body class="mv3d-walkthrough-page">
+  <header class="m-wt-topbar m-only">
+    <button type="button" id="m-wt-toc-btn" class="wt-btn" aria-expanded="false">&#9776; Contents</button>
+    <span style="font-weight:700; font-size:13px;">MineVent3D Studio — B&P Modeling Strategies</span>
+    <button type="button" class="wt-btn mv3d-view-toggle" data-view-mode-toggle="1">Mode</button>
+  </header>
+  <div id="m-wt-backdrop" class="m-wt-backdrop"></div>
+  <div class="layout">
+    <aside class="toc" id="wt-toc">
+      <div class="toc-brand">
+        <span class="dot"></span>
+        <span>MineVent3D Studio</span>
+      </div>
+      <div class="toc-sub" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span>Documentation</span>
+        <button type="button" class="wt-btn mv3d-view-toggle" data-view-mode-toggle="1" title="Switch Desktop / Mobile layout">Mode</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;">
+        <a class="pill-btn" href="./walkthrough.html" style="text-align:center;">&#8592; Walkthrough</a>
+        <a class="pill-btn" href="../index.html" style="text-align:center;">Open 3D Studio</a>
+        <a class="pill-btn" href="../plan_digitizer.html" style="text-align:center;">Open Plan Digitizer</a>
+      </div>
+      <div class="toc-list">
+        <div class="toc">
+<ul>
+<li><a href="#minevent3d-studio-practical-mine-ventilation-modeling-strategies">MineVent3D Studio — Practical Mine Ventilation Modeling Strategies</a><ul>
+<li><a href="#1-shaft-airlock-pit-bottom-leakage">1. Shaft, Airlock &amp; Pit-Bottom Leakage</a></li>
+<li><a href="#2-goaf-gob-caved-zone-modeling">2. Goaf (Gob) &amp; Caved Zone Modeling</a><ul>
+<li><a href="#strategy-a-lumped-leakage-bridge-best-for-total-air-loss">Strategy A: Lumped Leakage Bridge (Best for Total Air Loss)</a></li>
+<li><a href="#strategy-b-goaf-fringe-bleeder-matrix-best-for-multi-stopping-bleeder-flow">Strategy B: Goaf Fringe / Bleeder Matrix (Best for Multi-Stopping &amp; Bleeder Flow)</a></li>
+</ul>
+</li>
+<li><a href="#3-overcasts-air-crossings-zero-mixing-crossovers">3. Overcasts / Air Crossings (Zero-Mixing Crossovers)</a></li>
+<li><a href="#4-regulators-ventilation-doors-brattice-curtains">4. Regulators, Ventilation Doors &amp; Brattice Curtains</a></li>
+<li><a href="#5-auxiliary-fan-duct-loops-blind-development-headings">5. Auxiliary Fan &amp; Duct Loops (Blind Development Headings)</a></li>
+<li><a href="#6-fixed-quantity-sizing-fixed_flow_m3s-for-regulator-design">6. Fixed-Quantity Sizing (fixed_flow_m3s) for Regulator Design</a></li>
+<li><a href="#7-subsidence-cracks-boreholes-surface-leakage">7. Subsidence Cracks, Boreholes &amp; Surface Leakage</a></li>
+<li><a href="#8-pre-solver-validation-checklist">8. Pre-Solver Validation Checklist</a></li>
+<li><a href="#9-ready-to-run-bord-and-pillar-sample-networks">9. Ready-to-Run Bord-and-Pillar Sample Networks</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+      </div>
+    </aside>
+    <main class="content">
+      <h1 id="minevent3d-studio-practical-mine-ventilation-modeling-strategies">MineVent3D Studio — Practical Mine Ventilation Modeling Strategies</h1>
+<p>Because MineVent3D's Nodal Newton-Raphson solver (<a href="../assets/solver_worker-CGXXO3Gs.js">solver_worker-CGXXO3Gs.js</a>) models every branch using Atkinson's law ($\Delta P = R\,|Q|\,Q$, or a custom <code>resistance_override</code> / <code>regulator_resistance</code> / <code>fan_id</code> / <code>fixed_flow_m3s</code>), you can represent complex underground features by combining these primitives creatively.</p>
+<hr />
+<h2 id="1-shaft-airlock-pit-bottom-leakage">1. Shaft, Airlock &amp; Pit-Bottom Leakage</h2>
+<p>In real mines, air short-circuits from the downcast shaft or intake trunk into the upcast shaft or fan drift through <strong>pit-bottom airlocks</strong>, <strong>skip/cage shaft doors</strong>, <strong>surface evasee airlocks</strong>, or <strong>shaft-pillar crosscuts</strong>.</p>
+<ul>
+<li><strong>How to model it:</strong></li>
+<li>Connect a virtual branch between the intake-side junction (e.g., <code>DC_BOTTOM</code> or <code>DC_COLLAR</code>) and the return-side junction (e.g., <code>UC_BOTTOM</code> or <code>UC_FAN_IN</code>).</li>
+<li>Set <code>airway_type = "stopping"</code> (renders as a thin amber line in 3D).</li>
+<li>Set <code>resistance_override</code> to match the leakage path's effective resistance:<ul>
+<li><strong>Leaky pit-bottom airlock / shaft doors:</strong> <code>100 – 500 N·s²/m⁸</code></li>
+<li><strong>Well-maintained airlock / concrete stopping:</strong> <code>800 – 2,500 N·s²/m⁸</code></li>
+</ul>
+</li>
+<li><strong>Field calibration formula:</strong> If you measure pressure difference $\Delta P$ ($\text{Pa}$) across the airlock and leakage flow $Q$ ($\text{m}^3/\text{s}$):
+  $$R = \frac{\Delta P}{Q^2}$$
+  Enter that $R$ directly into <code>resistance_override</code>.</li>
+</ul>
+<hr />
+<h2 id="2-goaf-gob-caved-zone-modeling">2. Goaf (Gob) &amp; Caved Zone Modeling</h2>
+<p>A caved goaf is not a single gallery—it is a porous, fractured zone where air seeps from higher-pressure intake borders toward lower-pressure return or bleeder airways. Since the solver has no dedicated <code>goaf</code> airway type, you can model it using <strong>virtual high-resistance <code>stopping</code> (or <code>other</code>) branches</strong>:</p>
+<h3 id="strategy-a-lumped-leakage-bridge-best-for-total-air-loss">Strategy A: Lumped Leakage Bridge (Best for Total Air Loss)</h3>
+<p>If you only need to capture how much air is lost <em>through</em> a sealed panel or goaf:
+1. Place 1 or 2 virtual <code>stopping</code> branches from the <strong>intake-side</strong> boundary junction(s) to the <strong>return/bleeder-side</strong> junction(s).
+2. Calibrate <code>resistance_override = ΔP / Q²</code> from your ventilation survey across the panel.</p>
+<h3 id="strategy-b-goaf-fringe-bleeder-matrix-best-for-multi-stopping-bleeder-flow">Strategy B: Goaf Fringe / Bleeder Matrix (Best for Multi-Stopping &amp; Bleeder Flow)</h3>
+<p>If you want to see pressure distribution and fringe leakage along multiple sealed crosscuts:
+1. Keep the perimeter isolation stoppings (<code>airway_type = "stopping"</code>, <code>resistance_override = 800–2500</code>) along the intake and return gate roads.
+2. Add internal diagonal or cross-grid virtual <code>stopping</code> branches inside the goaf connecting the inbye side of the perimeter stoppings to the return/bleeder junctions:
+   - <strong>Freshly caved edge / loose rubble:</strong> <code>resistance_override = 50 – 300 N·s²/m⁸</code>
+   - <strong>Partially consolidated goaf:</strong> <code>resistance_override = 300 – 1,500 N·s²/m⁸</code>
+   - <strong>Tightly consolidated core:</strong> <code>resistance_override = 1,500 – 5,000+ N·s²/m⁸</code>
+3. Ensure every internal goaf junction has <strong>at least two</strong> connections (intake side → goaf → return/bleeder side) so it does not become a <code>0 m³/s</code> dead-end.</p>
+<blockquote>
+<p><strong>Engineering Note (Turbulent vs. Laminar Seepage):</strong> The solver defaults to turbulent Atkinson flow ($P = R Q^2$). Deep goaf seepage can be closer to laminar/transitional ($P \propto Q^{1\text{–}1.5}$). Calibrating <code>resistance_override</code> at your actual operating $\Delta P$ ensures accurate leakage at that fan duty.</p>
+</blockquote>
+<hr />
+<h2 id="3-overcasts-air-crossings-zero-mixing-crossovers">3. Overcasts / Air Crossings (Zero-Mixing Crossovers)</h2>
+<p>When an intake airway must cross over or under a return airway without mixing:
+- <strong>In <code>plan_digitizer.html</code>:</strong> Hold <strong><code>Alt</code></strong> while drawing a branch across an existing gallery to <strong>bypass Auto-Intersect</strong> so no shared junction is created.
+- <strong>In 3D (<code>Z</code> / RL):</strong> Give the overcast junction(s) a higher <code>z</code> (e.g., <code>+3 m</code> to <code>+5 m</code> above seam RL) so the 3D view and slant length accurately reflect the ramp up and over the crossing. Add <code>shock_loss_factor</code> (e.g., <code>0.5 – 1.5</code>) for the abrupt bends.</p>
+<hr />
+<h2 id="4-regulators-ventilation-doors-brattice-curtains">4. Regulators, Ventilation Doors &amp; Brattice Curtains</h2>
+<ul>
+<li><strong>Regulator on an active airway:</strong> Keep <code>airway_type = "return"</code> (or <code>"working"</code>), and set <strong><code>regulator_resistance</code></strong> (<code>N·s²/m⁸</code>) rather than <code>resistance_override</code>. That way the solver adds the regulator loss on top of the gallery's Atkinson + shock resistance.</li>
+<li><strong>Ventilation doors (closed with traffic leakage):</strong> Model as <code>airway_type = "stopping"</code> with <code>resistance_override = 50 – 300</code> (frequent opening/poor seal) or <code>300 – 800</code> (well-sealed double doors).</li>
+<li><strong>Line brattice / temporary curtains:</strong> Add a higher <code>friction_k</code> or <code>shock_loss_factor</code> on the face branch, or split the heading into intake/return halves with a leaky <code>stopping</code> (<code>R = 50 – 200</code>) representing curtain leakage.</li>
+</ul>
+<hr />
+<h2 id="5-auxiliary-fan-duct-loops-blind-development-headings">5. Auxiliary Fan &amp; Duct Loops (Blind Development Headings)</h2>
+<p>In a steady-state network solver, a single dead-end heading (degree 1) always carries <code>0.00 m³/s</code>. To model a <strong>blind heading ventilated by an auxiliary fan and duct</strong>:
+1. Draw the heading from the outbye junction <code>J_OUT</code> to the face <code>J_FACE</code> (<code>airway_type = "working"</code>, normal gallery area).
+2. Draw a <strong>parallel return/duct branch</strong> between <code>J_OUT</code> and <code>J_FACE</code> with:
+   - <code>area_m2</code> = duct cross-sectional area (e.g. <code>0.28 m²</code> for a <code>0.6 m</code> diameter duct, or <code>0.50 m²</code> for <code>0.8 m</code>).
+   - <code>friction_k</code> = duct friction (e.g. <code>0.003 – 0.005</code>).
+   - <code>fan_id</code> = your auxiliary fan curve (e.g. <code>AUX_FAN_30KW</code>), oriented <code>J_OUT -&gt; J_FACE</code> for a <strong>forcing</strong> duct or <code>J_FACE -&gt; J_OUT</code> for an <strong>exhausting</strong> duct.
+3. Now <code>J_FACE</code> has degree 2 and forms a closed loop, so the solver computes the exact face airflow and duct pressure!</p>
+<hr />
+<h2 id="6-fixed-quantity-sizing-fixed_flow_m3s-for-regulator-design">6. Fixed-Quantity Sizing (<code>fixed_flow_m3s</code>) for Regulator Design</h2>
+<p>When planning a new district and you know the <strong>required airflow</strong> (e.g. <code>25 m³/s</code>), you can let the solver tell you how much regulator resistance is needed:
+1. Set <code>fixed_flow_m3s = 25</code> on the district's return/regulator branch (in <code>.mv3d.json</code> or via script).
+2. Run the solver and inspect the junction pressures across that branch.
+3. If the branch shows excess available pressure $\Delta P_{\text{excess}}$, compute the required regulator resistance:
+   $$R_{\text{reg}} = \frac{\Delta P_{\text{excess}}}{Q^2}$$
+4. Clear <code>fixed_flow_m3s</code> and enter $R_{\text{reg}}$ into <strong><code>regulator_resistance</code></strong> to verify the natural operating point.</p>
+<hr />
+<h2 id="7-subsidence-cracks-boreholes-surface-leakage">7. Subsidence Cracks, Boreholes &amp; Surface Leakage</h2>
+<p>To model air leaking through <strong>shallow overburden cracks</strong>, <strong>old outcrop workings</strong>, or <strong>unsealed surface boreholes</strong>:
+1. Place a surface junction at <code>z = 0</code> with <strong><code>is_surface = true</code></strong> (<code>0 Pa</code> atmospheric datum).
+2. Connect it to the nearest underground junction using <code>airway_type = "stopping"</code> (or <code>"shaft"</code> for a cased borehole) with a calibrated <code>resistance_override</code> (e.g. <code>500 – 5,000 N·s²/m⁸</code> for subsidence cracks, or actual borehole diameter/length).</p>
+<hr />
+<h2 id="8-pre-solver-validation-checklist">8. Pre-Solver Validation Checklist</h2>
+<p>Before clicking <strong>Send to MineVent3D</strong> in <a href="../plan_digitizer.html">plan_digitizer.html</a>, click the <strong>Check Network</strong> button in the top toolbar to automatically catch:
+- Disconnected joints (<code>0</code> branches) or isolated underground islands unreachable from surface portals.
+- Missing surface portals (<code>is_surface = true</code>) or single-portal circuits.
+- Misplaced fans (fan attached to a dead-end, missing/incomplete fan curve, or fan on a <code>stopping</code> branch).
+- Self-loops or invalid branch dimensions.</p>
+<hr />
+<h2 id="9-ready-to-run-bord-and-pillar-sample-networks">9. Ready-to-Run Bord-and-Pillar Sample Networks</h2>
+<p>You can import any of these <code>.mv3d.json</code> models into <strong>MineVent3D Studio</strong> (<code>index.html</code>) or <strong>Plan Digitizer</strong> (<code>plan_digitizer.html</code>) to inspect the geometry and solved airflows:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Sample File</th>
+<th style="text-align: left;">Strategy Demonstrated</th>
+<th style="text-align: left;">Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="../samples/bp_shaft_leakage_overcast.mv3d.json">bp_shaft_leakage_overcast.mv3d.json</a></td>
+<td style="text-align: left;">4-heading × 5-crosscut B&amp;P panel (<code>30 m × 30 m</code> pillars), pit-bottom &amp; surface airlock leakage, 4 m overcast ramp (<code>z = -176 m</code>), and return regulator</td>
+<td style="text-align: left;">29 junctions, 45 branches</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../samples/bp_goaf_bleeder_leakage.mv3d.json">bp_goaf_bleeder_leakage.mv3d.json</a></td>
+<td style="text-align: left;">Active B&amp;P development panel + sealed depillaring goaf with perimeter stoppings, internal caved-zone resistance matrix, and surface subsidence crack</td>
+<td style="text-align: left;">25 junctions, 35 branches</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../samples/bp_aux_duct_dev_heading.mv3d.json">bp_aux_duct_dev_heading.mv3d.json</a></td>
+<td style="text-align: left;">4-heading × 4-crosscut B&amp;P panel with haulage door leakage plus forcing &amp; exhausting auxiliary fan + 600 mm duct loops in 60 m blind advance headings</td>
+<td style="text-align: left;">23 junctions, 35 branches</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../samples/realistic_2seam_bp_30x30.xlsx">realistic_2seam_bp_30x30.xlsx</a></td>
+<td style="text-align: left;">2-seam 30 m × 30 m B&amp;P mine with 4-heading pillar trunk (no spider lines), 90° overcast turn-offs, brattice/doors, pit-bottom airlocks, and 2 depillaring goaf panels</td>
+<td style="text-align: left;">547 junctions, 934 branches</td>
+</tr>
+</tbody>
+</table>
+    </main>
+  </div>
+  <script>
+    (function () {
+      const toc = document.getElementById('wt-toc');
+      const btn = document.getElementById('m-wt-toc-btn');
+      const backdrop = document.getElementById('m-wt-backdrop');
+      if (!toc || !btn || !backdrop) return;
+      function setOpen(open) {
+        toc.classList.toggle('m-toc-open', open);
+        backdrop.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      btn.addEventListener('click', () => setOpen(!toc.classList.contains('m-toc-open')));
+      backdrop.addEventListener('click', () => setOpen(false));
+      toc.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+      window.addEventListener('mv3d:viewmodechange', (e) => {
+        if (e.detail?.mode === 'desktop') setOpen(false);
+      });
+    })();
+  </script>
+</body>
+</html>
