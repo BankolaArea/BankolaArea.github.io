@@ -925,9 +925,10 @@ canvas.addEventListener('dblclick', () => {
 });
 
 canvas.addEventListener('pointerdown', e => {
+  if (state.pinchActive) return;
   const rect = canvas.getBoundingClientRect();
   const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-  if (e.button === 1 || e.button === 2 || (e.button === 0 && state.spaceDown)) {
+  if (e.button === 1 || e.button === 2 || (e.button === 0 && (state.spaceDown || state.mode === 'pan'))) {
     state.panning = true;
     state.panMoved = false;
     state.panStart = { x: e.clientX, y: e.clientY, sx, sy, button: e.button };
@@ -968,7 +969,7 @@ canvas.addEventListener('pointerdown', e => {
     const hitJ = findNearestJunction(sx, sy, true);
     if (hitJ) { state.dragStartJ = hitJ; state.dragMouse = { x: sx, y: sy }; }
   } else if (state.mode === 'select') {
-    const additive = e.ctrlKey || e.metaKey;
+    const additive = e.ctrlKey || e.metaKey || !!state.multiSelectTouch;
     const hitJ = findNearestJunction(sx, sy, false);
     if (hitJ) {
       if (additive) {
@@ -1158,6 +1159,7 @@ function setMode(mode) {
   document.getElementById('panel-popover').classList.add('hidden');
   document.getElementById('wand-tol-wrap').classList.toggle('hidden', mode !== 'wand');
   const labels = {
+    pan: 'Mode: Pan / Move View (1-finger drag to pan; 2-finger pinch to zoom)',
     junction: 'Mode: + Junction (Click to place; snaps 12px or splits branch 10px)',
     edge: 'Mode: Connect Edge (Drag Junction A to Junction B or branch)',
     polyline: 'Mode: Polyline (Click chain; Esc / Right-Click / Dbl-Click to finish)',
@@ -1166,7 +1168,8 @@ function setMode(mode) {
     select: 'Mode: Select / Move (Click or drag junction, click branch)',
     scale: 'Mode: Calibrate Scale (Click 2 known points on raster plan)',
   };
-  statusPill.textContent = labels[state.mode];
+  statusPill.textContent = labels[state.mode] || '';
+  if (typeof updateMobileDigitizerPills === 'function') updateMobileDigitizerPills();
   draw();
 }
 
@@ -2984,3 +2987,173 @@ window.MV3D_DIGITIZER = {
   checkNetwork: runNetworkCheck,
   sendToStudio: sendNetworkToStudio,
 };
+
+// =========================================================================
+// MOBILE MODE: TOUCH PINCH-ZOOM / 2-FINGER PAN & BOTTOM NAVIGATION
+// =========================================================================
+function updateMobileDigitizerPills() {
+  const finishBtn = document.getElementById('m-btn-finish-poly');
+  const multiBtn = document.getElementById('m-btn-multi-select');
+  if (finishBtn) {
+    finishBtn.classList.toggle('hidden', !(state.mode === 'polyline' && state.polyPrevJ));
+  }
+  if (multiBtn) {
+    multiBtn.classList.toggle('hidden', state.mode !== 'select');
+    multiBtn.textContent = `Multi-Select: ${state.multiSelectTouch ? 'ON' : 'OFF'}`;
+    multiBtn.classList.toggle('active', !!state.multiSelectTouch);
+  }
+}
+
+(function setupDigitizerMobileUI() {
+  // 2-Finger Pinch-Zoom & Pan on Canvas
+  let pinchStart = null;
+  function getTouchPair(touches) {
+    const t0 = touches[0], t1 = touches[1];
+    const cx = (t0.clientX + t1.clientX) / 2;
+    const cy = (t0.clientY + t1.clientY) / 2;
+    const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+    return { cx, cy, dist };
+  }
+
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      state.pinchActive = true;
+      state.panning = false;
+      state.draggingJ = null;
+      state.dragStartJ = null;
+      state.marquee = null;
+      const rect = canvas.getBoundingClientRect();
+      const pair = getTouchPair(e.touches);
+      pinchStart = {
+        ...pair,
+        rectLeft: rect.left,
+        rectTop: rect.top,
+        zoom: state.view.zoom,
+        panX: state.view.panX,
+        panY: state.view.panY,
+      };
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchStart) {
+      e.preventDefault();
+      const pair = getTouchPair(e.touches);
+      const scaleFactor = pair.dist / Math.max(10, pinchStart.dist);
+      const nextZoom = Math.min(20, Math.max(0.08, pinchStart.zoom * scaleFactor));
+      const sx0 = pinchStart.cx - pinchStart.rectLeft;
+      const sy0 = pinchStart.cy - pinchStart.rectTop;
+      const sx1 = pair.cx - pinchStart.rectLeft;
+      const sy1 = pair.cy - pinchStart.rectTop;
+
+      const wx = (sx0 - pinchStart.panX) / pinchStart.zoom;
+      const wy = (sy0 - pinchStart.panY) / pinchStart.zoom;
+      state.view.zoom = nextZoom;
+      state.view.panX = sx1 - wx * nextZoom;
+      state.view.panY = sy1 - wy * nextZoom;
+      draw();
+    }
+  }, { passive: false });
+
+  const endPinch = (e) => {
+    if (e.touches.length < 2) {
+      pinchStart = null;
+      if (e.touches.length === 0) {
+        setTimeout(() => { state.pinchActive = false; }, 50);
+      }
+    }
+  };
+  canvas.addEventListener('touchend', endPinch);
+  canvas.addEventListener('touchcancel', endPinch);
+
+  // Contextual Mobile Action Pills
+  document.getElementById('m-btn-finish-poly')?.addEventListener('click', () => {
+    if (state.mode === 'polyline' && state.polyPrevJ) {
+      finishPolyline();
+      updateMobileDigitizerPills();
+    }
+  });
+  document.getElementById('m-btn-multi-select')?.addEventListener('click', () => {
+    state.multiSelectTouch = !state.multiSelectTouch;
+    updateMobileDigitizerPills();
+  });
+
+  // Update pills on refreshUI
+  const origRefreshUI = refreshUI;
+  // Also observe pointerup so Finish Polyline appears right after placing 1st vertex
+  window.addEventListener('pointerup', () => updateMobileDigitizerPills());
+
+  // Mobile Bottom Nav
+  const nav = document.getElementById('m-dig-nav');
+  const leftSide = document.getElementById('left-sidebar');
+  const rightSide = document.querySelector('.inspector');
+  const sheetDrawer = document.getElementById('sheet-drawer');
+
+  function setDigTab(tab) {
+    if (!nav) return;
+    nav.querySelectorAll('.m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mTab === tab));
+    leftSide?.classList.toggle('m-sheet-open', tab === 'layers');
+    rightSide?.classList.toggle('m-sheet-open', tab === 'inspector');
+    if (sheetDrawer) {
+      const wantTable = tab === 'table';
+      const isOpen = !sheetDrawer.classList.contains('hidden');
+      if (wantTable && !isOpen) {
+        document.getElementById('btn-toggle-sheet')?.click();
+      } else if (!wantTable && isOpen && document.documentElement.dataset.viewMode === 'mobile') {
+        sheetDrawer.classList.add('hidden');
+      }
+    }
+  }
+
+  nav?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.m-nav-btn');
+    if (!btn) return;
+    const tab = btn.dataset.mTab;
+    const isAlreadyOpen =
+      (tab === 'layers' && leftSide?.classList.contains('m-sheet-open')) ||
+      (tab === 'inspector' && rightSide?.classList.contains('m-sheet-open')) ||
+      (tab === 'table' && sheetDrawer && !sheetDrawer.classList.contains('hidden'));
+    setDigTab(isAlreadyOpen && tab !== 'canvas' ? 'canvas' : tab);
+  });
+
+  // Mobile Tools & Actions Menu
+  const menuBtn = document.getElementById('m-dig-menu-btn');
+  const menuPop = document.getElementById('m-dig-menu');
+  if (menuBtn && menuPop) {
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = menuPop.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menuPop.addEventListener('click', (e) => {
+      const proxy = e.target.closest('[data-proxy-click]');
+      if (proxy) {
+        const targetId = proxy.getAttribute('data-proxy-click');
+        menuPop.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        document.getElementById(targetId)?.click();
+      } else if (e.target.closest('[data-m-close-menu]')) {
+        menuPop.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!menuPop.contains(e.target) && e.target !== menuBtn) {
+        menuPop.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  window.addEventListener('mv3d:viewmodechange', (e) => {
+    if (e.detail?.mode === 'desktop') {
+      leftSide?.classList.remove('m-sheet-open');
+      rightSide?.classList.remove('m-sheet-open');
+      menuPop?.classList.remove('open');
+      nav?.querySelectorAll('.m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mTab === 'canvas'));
+      if (state.mode === 'pan') setMode('select');
+    }
+    updateMobileDigitizerPills();
+  });
+})();

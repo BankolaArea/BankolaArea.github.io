@@ -9,16 +9,18 @@
   const THOUGHTS_STORAGE = 'mv3d_ai_show_thoughts';
 
   const FALLBACK_HARNESS_MD = `# MineVent3D Studio — AI Agent Harness
-You are MineVent3D AI, an underground mine ventilation assistant.
+You are MineVent3D AI, an underground mine ventilation & software-debugging assistant.
 Workspace Modes:
-- studio_readonly (index.html): Read-only + solver diagnostics. Edits CANNOT be applied here; call open_in_digitizer() to send the network to plan_digitizer.html for editing.
-- plan_digitizer (plan_digitizer.html): Full edit mode (requires Allow AI Edits, undoable via Ctrl+Z). Call send_to_studio() after edits to solve in Studio.
+- studio_readonly (index.html): Read-only + solver diagnostics (Three.js + Web Worker Nodal Newton-Raphson solver in assets/solver_worker-CGXXO3Gs.js + Solver Log in assets/ui-enhancements.js). Edits CANNOT be applied here; call open_in_digitizer() to send the network to plan_digitizer.html for editing.
+- plan_digitizer (plan_digitizer.html): Full edit mode (js/digitizer_app.js + js/skeleton_worker.js; requires Allow Edits, undoable via Ctrl+Z). Call send_to_studio() after edits to solve in Studio.
 Rules:
 1. At least 2 surface portals (is_surface=true) are needed for atmospheric intake & exhaust; never mark underground dead-ends as is_surface=true.
 2. Branch fan_id must match an entry in fans with >=2 strictly increasing flow_m3s points; fan blows from_junction -> to_junction.
 3. Underground dead-ends (degree <= 1) carry 0 m3/s. Stoppings use airway_type="stopping" and R=1200-2500 without sealing working faces.
-4. Always call get_network_summary and get_solver_diagnostics before answering. Respect READ_ONLY_MODE.
-5. Call log_harness_feedback(category, problem, suggestion) whenever a tool is missing, awkward, or token-heavy.`;
+4. Always call get_network_summary, get_solver_diagnostics, and get_environment_context before diagnosing. Respect READ_ONLY_MODE.
+5. Preliminary Debugging: Check float64 residual floor (tol=1e-12 -> reset to 1e-7), fan-branch 2-cycle oscillation (R < 5e-3 -> set resistance_override >= 0.01 or lower damping to 0.25-0.4), handoff/localStorage limits (export .mv3d.json as fallback), and ASCII-only DXF support.
+6. Call log_harness_feedback(category, problem, suggestion) whenever a tool is missing, awkward, or token-heavy.
+7. Escalation: For persistent bugs, solver crashes/NaNs, or unresolved issues, advise the user to email a detailed report to Arpan Halder (cil.halder.arpan@gmail.com) attaching Get AI Context (.md), Advice Log (.json), reproduction steps, browser console errors, and the .mv3d.json/.xlsx file, and offer a ready-to-send email draft.`;
 
   let cachedHarnessText = null;
   async function loadHarnessMarkdown() {
@@ -654,19 +656,36 @@ Rules:
     const summary = executeTool('get_network_summary', {}, false);
     const diag = executeTool('get_solver_diagnostics', {}, false);
     const env = executeTool('get_environment_context', {}, false);
+    const feedback = getFeedbackLog();
+    const viewMode = document.documentElement?.dataset?.viewMode || 'unknown';
+    const viewPref = document.documentElement?.dataset?.viewPref || 'auto';
     const lines = [
       '# MineVent3D Studio — AI Diagnostic Context Snapshot',
       '',
       `- **Generated:** ${new Date().toISOString()}`,
       `- **Active Workspace:** \`${env.mode || 'unknown'}\` (${window.location.pathname.split('/').pop() || 'index.html'})`,
+      `- **Origin / URL:** \`${window.location.origin === 'null' ? 'file://' : window.location.origin}${window.location.pathname}\``,
+      `- **View Mode / Viewport:** \`${viewMode}\` (pref: \`${viewPref}\`), ${window.innerWidth}x${window.innerHeight}px`,
+      `- **User Agent:** \`${navigator.userAgent}\``,
       '- **Author & Support:** Arpan Halder (`cil.halder.arpan@gmail.com`) — Deputy Manager (Mining), Nakrakonda Kumardihi B Colliery, Bankola Area, ECL, CIL',
       '',
-      '## 1. Software & Engineering Primer',
-      'MineVent3D Studio is a 100% client-side 3D underground mine ventilation simulator (Nodal Newton-Raphson steady-state solver) paired with a 2D Raster Mine Plan Digitizer (`plan_digitizer.html`).',
-      '- **Surface Datum:** At least 2 `is_surface = true` portals (`0 Pa`) are normally needed (intake & exhaust). Underground dead-ends must NOT be `is_surface = true`.',
-      '- **Atkinson Resistance:** $R = (k \\cdot P \\cdot L) / A^3$ (or `resistance_override` when set, e.g. `800–2500` for stoppings).',
-      '- **Fans:** `branch.fan_id` must match `fans[].id` exactly; fan curve needs $\\ge 2$ strictly increasing `flow_m3s` points; fan blows `from_junction -> to_junction`.',
-      '- **Dead-Ends:** Underground junctions with degree $\\le 1$ carry `0.00 m³/s` unless looped.',
+      '## 1. How MineVent3D Studio Works (Software & Debugging Reference)',
+      'MineVent3D Studio is a **100% client-side, zero-backend** static web app (GitHub Pages-ready) with two coupled pages sharing the canonical `.mv3d.json` schema:',
+      '- **3D Studio (`index.html`):**',
+      '  - `assets/index-G0AvIqfp.js`: Three.js WebGL2 viewport, SheetJS `.xlsx/.xls` importer (`Junctions`, `Branches`, optional `Fans`), ASCII `.dxf` importer (`LINE`, `LWPOLYLINE`, `POLYLINE/VERTEX/SEQEND`), validator, and Physics/Solver Settings.',
+      '  - `assets/solver_worker-CGXXO3Gs.js`: Steady-state **Nodal Newton-Raphson** Web Worker solver. Uses Atkinson resistance $R = (k_{\\text{scale}} \\cdot k \\cdot P \\cdot L / A^m)(\\rho/\\rho_0) + X\\rho/(2A^2) + R_{\\text{reg}}$ (or `resistance_override + R_reg`), dense Gaussian elimination ($O(N_{\\text{free}}^3)$), $\\pm 2000\\text{ Pa}$ step clamp scaled by `damping` (default `0.8`), `tol` (default `1e-7 m³/s`), and `maxIter` (default `200`).',
+      '  - `assets/ui-enhancements.js`: Additive layer for collapsible sidebars, branch search, Velocity/Power readouts, **Auto-Size Regulator**, **Solver Log & Diagnostics** (`#solver-log-drawer`), and `MV3D_STUDIO_CONTEXT()`.',
+      '- **Plan Digitizer (`plan_digitizer.html`):**',
+      '  - `js/digitizer_app.js`: Multi-layer raster & ASCII `.dxf` canvas editor, Polyline (`P`) + Auto-Intersect (`L#_D#`, `Alt` bypasses for overcasts), Panel Stamp (`G`), Magic Wand (`W`), Hybrid RL Engine (`rl_locked`), Batch edit, TSV/Excel Data Table (`T`), persisted in `localStorage[\'mv3d_digitizer_session_v1\']`.',
+      '  - `js/skeleton_worker.js`: Off-thread RGB flood-fill, Zhang-Suen thinning, and RDP vectorization (inline Blob Worker fallback on `file://`).',
+      '- **Cross-App Handoff & View Mode:** `BroadcastChannel(\'mv3d_handoff\')` + `localStorage` (`mv3d_handoff_network` / `mv3d_digitizer_handoff_network`) via `?handoff=1`; `js/view_mode.js` + `assets/mobile-mode.css` handle Desktop/Mobile layout (`mv3d_view_mode_pref`).',
+      '- **Core Engineering & Preliminary Debugging Rules:**',
+      '  1. **Surface Datum:** At least 2 `is_surface = true` portals (`0 Pa`) are normally needed (intake & exhaust). Underground dead-ends must NOT be `is_surface = true`.',
+      '  2. **Fans:** `branch.fan_id` must match `fans[].id` exactly; curve needs $\\ge 2$ strictly increasing `flow_m3s` points; fan blows `from_junction -> to_junction`.',
+      '  3. **Dead-Ends & Stoppings:** Degree $\\le 1$ underground junctions carry `0.00 m³/s`. Stoppings use `airway_type="stopping"` and `resistance_override` (`800–2500`).',
+      '  4. **Float64 Residual Floor:** If `maxIter` is reached with `max_dP = 0.0 Pa` and `max_residual ~ 1e-8`, `tol` is likely set too tight (e.g. `1e-12`); reset `tol` to `1e-7`.',
+      '  5. **Fan 2-Cycle Oscillation:** If fan branch `R < 5e-3` causes `max_dP >= 2000 Pa` oscillation, set `resistance_override >= 0.01` (or `shock_loss_factor`) on the fan branch or lower `damping` to `0.25–0.4`.',
+      '  6. **Handoff / Import Issues:** If cross-tab handoff is blocked or `localStorage` is full, export `.mv3d.json` and load it manually. Binary `.dxf` is unsupported (ASCII `.dxf` only).',
       '',
       '## 2. Network Summary & Automated Diagnostics',
       '```json',
@@ -702,14 +721,33 @@ Rules:
       }
     }
 
+    if (feedback.length) {
+      lines.push('', '## 5. Recorded AI Harness Feedback (`mv3d_ai_feedback_v1`)');
+      for (const item of feedback.slice(-15)) {
+        lines.push(`- **[${item.category}]** (${item.timestamp}, ${item.page}): ${item.problem} -> *Suggestion:* ${item.suggestion}`);
+      }
+    }
+
     if (chatHistory.length) {
       const recent = chatHistory.slice(-8).map(t => {
         const txt = (t.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join(' ');
         const calls = (t.parts || []).filter(p => p.functionCall).map(p => `${p.functionCall.name}(${JSON.stringify(p.functionCall.args || {})})`);
         return `- **${t.role}:** ${[txt, calls.join('; ')].filter(Boolean).join(' | ').slice(0, 300)}`;
       });
-      lines.push('', '## 5. Recent AI Chat Trace', ...recent);
+      lines.push('', '## 6. Recent AI Chat Trace', ...recent);
     }
+
+    lines.push(
+      '',
+      '## 7. Instructions for AI Assistants & Email Escalation to Arpan Halder',
+      '- Use Sections 1–6 to perform **preliminary domain & software debugging** (identify whether the issue is a network topology/fan/stopping error, a solver tolerance/damping issue, or a software/UI bug).',
+      '- **When to escalate:** If there is a persistent software bug, solver crash/`NaN` output, import/handoff failure, or unresolved engineering issue, **advise the user to send a detailed email report to Arpan Halder (`cil.halder.arpan@gmail.com`)**.',
+      '- **What the user should attach/include in the email** (and offer a ready-to-send Subject + Body draft):',
+      '  1. This `minevent3d_ai_context.md` file (from **Get AI Context**).',
+      '  2. `mv3d_ai_advice_log.json` (from **Advice → Download .json**, if any entries exist).',
+      '  3. Exact steps to reproduce, expected vs. actual behavior, and any browser Console (`F12`) errors or screenshots.',
+      '  4. The mine network file (`.mv3d.json` or `.xlsx`), if shareable.'
+    );
     return lines.join('\n');
   }
 

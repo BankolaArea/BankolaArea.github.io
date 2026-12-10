@@ -1,0 +1,527 @@
+/* ============================================================================
+   Shared Desktop / Mobile View Mode Stylesheet
+   - Desktop Mode (`html[data-view-mode="desktop"]`): preserves full desktop UI
+   - Mobile Mode (`html[data-view-mode="mobile"]`): purpose-built touch layout
+   ============================================================================ */
+
+.mv3d-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.mv3d-view-toggle.view-mode-mobile {
+  border-color: #2f81f7;
+  color: #93c5fd;
+  background: #17253b;
+}
+
+.m-only {
+  display: none !important;
+}
+html[data-view-mode="mobile"] .m-only {
+  display: inline-flex !important;
+}
+
+/* ============================================================================
+   DESKTOP MODE OVERRIDES (prevents old @media stacking when Desktop is forced)
+   ============================================================================ */
+html[data-view-mode="desktop"] body {
+  min-width: 1024px;
+  overflow: auto;
+}
+html[data-view-mode="desktop"] #app-shell {
+  height: 100vh !important;
+  min-width: 1024px;
+}
+html[data-view-mode="desktop"] .topbar {
+  height: 48px !important;
+  flex-wrap: nowrap !important;
+  padding: 0 14px !important;
+}
+html[data-view-mode="desktop"] .toolbar-actions {
+  flex-wrap: nowrap !important;
+}
+html[data-view-mode="desktop"] .workspace {
+  grid-template-columns: 270px 1fr 290px !important;
+}
+html[data-view-mode="desktop"] .workspace.left-collapsed {
+  grid-template-columns: 0 1fr 290px !important;
+}
+html[data-view-mode="desktop"] .workspace.right-collapsed {
+  grid-template-columns: 270px 1fr 0 !important;
+}
+html[data-view-mode="desktop"] .workspace.left-collapsed.right-collapsed {
+  grid-template-columns: 0 1fr 0 !important;
+}
+html[data-view-mode="desktop"] .viewport-wrap {
+  height: auto !important;
+  min-height: 0 !important;
+}
+html[data-view-mode="desktop"] .panel {
+  max-height: none !important;
+  border-bottom: none !important;
+  border-right: 1px solid var(--panel-border) !important;
+}
+html[data-view-mode="desktop"] .right-panel {
+  border-right: none !important;
+  border-left: 1px solid var(--panel-border) !important;
+}
+html[data-view-mode="desktop"] .panel-toggle,
+html[data-view-mode="desktop"] .panel-reopen {
+  display: inline-flex !important;
+}
+html[data-view-mode="desktop"] .panel-reopen.hidden {
+  display: none !important;
+}
+
+/* Walkthrough Desktop override */
+html[data-view-mode="desktop"] .layout {
+  grid-template-columns: 270px minmax(0, 1fr) !important;
+}
+html[data-view-mode="desktop"] .layout .toc {
+  position: sticky !important;
+  height: 100vh !important;
+  display: block !important;
+}
+
+/* ============================================================================
+   MOBILE MODE: SHARED BOTTOM NAV & SHEETS
+   ============================================================================ */
+.m-bottom-nav {
+  display: none;
+}
+
+html[data-view-mode="mobile"] .m-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
+  z-index: 45;
+  background: #0d1117f5;
+  backdrop-filter: blur(10px);
+  border-top: 1px solid #262c36;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+}
+
+.m-nav-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #8b949e;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  border-radius: 8px;
+  position: relative;
+  padding: 4px 2px;
+}
+.m-nav-btn .m-nav-ico {
+  font-size: 16px;
+  line-height: 1;
+}
+.m-nav-btn.active {
+  color: #e6edf3;
+  background: #2f81f726;
+}
+.m-nav-btn.active::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  width: 24px;
+  height: 3px;
+  border-radius: 999px;
+  background: #2f81f7;
+}
+.m-nav-badge {
+  position: absolute;
+  top: 3px;
+  right: 16%;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #d29922;
+  color: #0d1117;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.m-nav-badge.hidden {
+  display: none !important;
+}
+
+/* Mobile Overflow Menu Dropdown */
+.m-menu-popover {
+  display: none;
+}
+html[data-view-mode="mobile"] .m-menu-popover.open {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: fixed;
+  top: 50px;
+  right: 8px;
+  width: min(260px, calc(100vw - 16px));
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  background: #161b22f8;
+  backdrop-filter: blur(12px);
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 10px;
+  z-index: 60;
+  box-shadow: 0 14px 36px #000b;
+}
+.m-menu-popover .btn,
+.m-menu-popover a.btn,
+.m-menu-popover label.btn {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+
+/* ============================================================================
+   MOBILE MODE: 3D STUDIO (index.html)
+   ============================================================================ */
+html[data-view-mode="mobile"] body.mv3d-studio-page {
+  overflow: hidden;
+  height: 100dvh;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page #app-shell {
+  height: 100dvh !important;
+  min-height: 0 !important;
+  display: flex;
+  flex-direction: column;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .topbar {
+  height: 46px !important;
+  min-height: 46px;
+  padding: 0 8px !important;
+  flex-wrap: nowrap !important;
+  gap: 6px;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .brand {
+  font-size: 13px;
+  min-width: 0;
+  overflow: hidden;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page #engine-badge {
+  display: none;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .toolbar-actions {
+  gap: 6px;
+  flex-wrap: nowrap !important;
+}
+/* Hide secondary toolbar items from topbar; they move into mobile menu */
+html[data-view-mode="mobile"] body.mv3d-studio-page .toolbar-actions .m-hide-in-topbar {
+  display: none !important;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .toolbar-actions .btn {
+  padding: 6px 9px;
+  font-size: 12px;
+}
+
+html[data-view-mode="mobile"] body.mv3d-studio-page .workspace {
+  display: block !important;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 56px;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .viewport-wrap {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .panel-toggle,
+html[data-view-mode="mobile"] body.mv3d-studio-page .panel-reopen {
+  display: none !important;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .hud-legend {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 6px 8px;
+  font-size: 10px;
+  gap: 6px 10px;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .hud-hint {
+  display: none;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .empty-state {
+  width: calc(100vw - 24px);
+  max-width: 360px;
+  padding: 16px;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .tutorial-card {
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  width: auto;
+  max-height: 52dvh;
+  overflow-y: auto;
+}
+
+/* Studio Bottom Sheets for Left Panel, Right Panel, Solver Log */
+html[data-view-mode="mobile"] body.mv3d-studio-page .panel {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 56px;
+  top: auto;
+  width: 100% !important;
+  max-height: 68dvh !important;
+  height: 68dvh;
+  z-index: 40;
+  border: none !important;
+  border-top: 2px solid #2f81f7 !important;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -12px 32px #000c;
+  transform: translateY(110%);
+  transition: transform 0.2s ease;
+  pointer-events: none;
+  display: flex !important;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .panel.m-sheet-open {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page #solver-log-drawer {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 56px;
+  height: 64dvh !important;
+  max-height: 68dvh;
+  z-index: 41;
+  border-radius: 14px 14px 0 0;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .modal-card {
+  width: 96vw;
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+html[data-view-mode="mobile"] body.mv3d-studio-page .gen-grid {
+  grid-template-columns: 1fr;
+}
+
+/* ============================================================================
+   MOBILE MODE: PLAN DIGITIZER (plan_digitizer.html)
+   ============================================================================ */
+html[data-view-mode="mobile"] body.mv3d-digitizer-page {
+  overflow: hidden;
+  height: 100dvh;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .app {
+  height: 100dvh;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .topbar {
+  min-height: 44px;
+  padding: 4px 8px;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .brand {
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .brand .muted {
+  display: none;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .topbar .toolbar {
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .topbar .toolbar .m-hide-in-topbar {
+  display: none !important;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .main {
+  display: block !important;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 56px;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .canvas-wrap {
+  width: 100%;
+  height: 100%;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page #plan-canvas {
+  touch-action: none;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .canvas-topbar {
+  padding: 5px 8px;
+  gap: 4px;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .canvas-topbar .btn {
+  padding: 6px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .canvas-topbar #btn-tool-pan {
+  display: inline-flex !important;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .hud {
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  font-size: 10.5px;
+  max-width: none;
+  padding: 5px 8px;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .resizer {
+  display: none !important;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .sidebar,
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .inspector {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 56px !important;
+  top: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 68dvh !important;
+  max-height: 68dvh !important;
+  z-index: 40;
+  border: none !important;
+  border-top: 2px solid #2f81f7 !important;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -12px 32px #000c;
+  transform: translateY(110%);
+  transition: transform 0.2s ease;
+  pointer-events: none;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .sidebar.m-sheet-open,
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .inspector.m-sheet-open {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page #sheet-drawer {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 56px;
+  height: 68dvh !important;
+  max-height: 68dvh;
+  z-index: 41;
+  border-radius: 14px 14px 0 0;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .m-touch-pills {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: 64px;
+  z-index: 35;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+html[data-view-mode="mobile"] body.mv3d-digitizer-page .m-touch-pills .btn {
+  pointer-events: auto;
+  box-shadow: 0 4px 14px #000a;
+}
+
+/* ============================================================================
+   MOBILE MODE: WALKTHROUGH (docs/walkthrough.html)
+   ============================================================================ */
+html[data-view-mode="mobile"] body.mv3d-walkthrough-page .layout {
+  display: block !important;
+}
+html[data-view-mode="mobile"] body.mv3d-walkthrough-page .m-wt-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #161b22f5;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #30363d;
+}
+html[data-view-mode="mobile"] body.mv3d-walkthrough-page .toc {
+  position: fixed !important;
+  top: 48px;
+  left: 0;
+  bottom: 0;
+  width: min(290px, 84vw);
+  height: auto !important;
+  z-index: 55;
+  transform: translateX(-105%);
+  transition: transform 0.2s ease;
+  box-shadow: 10px 0 30px #000b;
+}
+html[data-view-mode="mobile"] body.mv3d-walkthrough-page .toc.m-toc-open {
+  transform: translateX(0);
+}
+html[data-view-mode="mobile"] body.mv3d-walkthrough-page .m-wt-backdrop {
+  display: none;
+}
+html[data-view-mode="mobile"] body.mv3d-walkthrough-page .m-wt-backdrop.open {
+  display: block;
+  position: fixed;
+  inset: 48px 0 0 0;
+  background: #00000080;
+  z-index: 52;
+}
+html[data-view-mode="mobile"] body.mv3d-walkthrough-page .content {
+  padding: 18px 14px 40px !important;
+}
+html[data-view-mode="mobile"] body.mv3d-walkthrough-page table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-view-mode="mobile"] body.mv3d-walkthrough-page pre,
+html[data-view-mode="mobile"] body.mv3d-walkthrough-page .diagram-box {
+  overflow-x: auto;
+}
+
+/* ============================================================================
+   MOBILE MODE: AI ASSISTANT DRAWER (js/ai_harness.js)
+   ============================================================================ */
+html[data-view-mode="mobile"] .ai-fab-group {
+  bottom: 64px !important;
+  right: 10px !important;
+  gap: 6px !important;
+}
+html[data-view-mode="mobile"] .ai-fab-group .ai-help-fab,
+html[data-view-mode="mobile"] .ai-fab-group .ai-fab {
+  padding: 7px 11px !important;
+  font-size: 12px !important;
+}
+html[data-view-mode="mobile"] #ai-harness-drawer {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 56px !important;
+  top: auto !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 75dvh !important;
+  max-height: 75dvh !important;
+  border-radius: 14px 14px 0 0 !important;
+}

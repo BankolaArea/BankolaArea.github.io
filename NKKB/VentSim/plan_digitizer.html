@@ -5,7 +5,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MineVent3D — Raster Mine Plan Digitizer</title>
+  <script src="./js/view_mode.js"></script>
   <script src="./vendor/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="./assets/mobile-mode.css">
   <style>
     :root {
       --bg: #0e1116;
@@ -626,7 +628,7 @@
   </style>
 </head>
 
-<body>
+<body class="mv3d-digitizer-page">
   <div class="app">
     <header class="topbar">
       <div class="brand">
@@ -634,28 +636,28 @@
         <span>Raster Mine Plan Digitizer</span>
       </div>
       <div class="toolbar">
-        <button class="btn mode-btn active" data-mode="junction" title="Shortcut: J">+ Junction</button>
-        <button class="btn mode-btn" data-mode="edge" title="Shortcut: E">Connect Edge</button>
-        <button class="btn mode-btn" data-mode="polyline" title="Continuous Polyline (Shortcut: P)">Polyline
+        <button class="btn mode-btn active m-hide-in-topbar" data-mode="junction" title="Shortcut: J">+ Junction</button>
+        <button class="btn mode-btn m-hide-in-topbar" data-mode="edge" title="Shortcut: E">Connect Edge</button>
+        <button class="btn mode-btn m-hide-in-topbar" data-mode="polyline" title="Continuous Polyline (Shortcut: P)">Polyline
           (P)</button>
-        <button class="btn mode-btn" data-mode="panel" title="3-Point Bord-and-Pillar Panel Stamp (Shortcut: G)">Stamp
+        <button class="btn mode-btn m-hide-in-topbar" data-mode="panel" title="3-Point Bord-and-Pillar Panel Stamp (Shortcut: G)">Stamp
           Panel (G)</button>
-        <button class="btn mode-btn" data-mode="wand" title="Magic Wand Raster Skeletonizer (Shortcut: W)">Magic Wand
+        <button class="btn mode-btn m-hide-in-topbar" data-mode="wand" title="Magic Wand Raster Skeletonizer (Shortcut: W)">Magic Wand
           (W)</button>
-        <button class="btn mode-btn" data-mode="select" title="Shortcut: S">Select / Move</button>
-        <button class="btn mode-btn" data-mode="scale" title="Shortcut: C">Scale</button>
+        <button class="btn mode-btn m-hide-in-topbar" data-mode="select" title="Shortcut: S">Select / Move</button>
+        <button class="btn mode-btn m-hide-in-topbar" data-mode="scale" title="Shortcut: C">Scale</button>
         <span id="wand-tol-wrap" class="row hidden" style="gap:4px;">
           <label class="muted" for="wand-tol">Tol:</label>
           <input id="wand-tol" type="range" min="10" max="80" value="32" style="width:68px;"
             title="Magic Wand RGB Tolerance" />
           <span id="wand-tol-val" class="muted">32</span>
         </span>
-        <span style="color:var(--border)">|</span>
+        <span class="m-hide-in-topbar" style="color:var(--border)">|</span>
         <button id="btn-undo" class="btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
         <button id="btn-redo" class="btn" title="Redo (Ctrl+Y)" disabled>Redo</button>
-        <span style="color:var(--border)">|</span>
-        <label class="muted">Edge:</label>
-        <select id="default-edge-type">
+        <span class="m-hide-in-topbar" style="color:var(--border)">|</span>
+        <label class="muted m-hide-in-topbar">Edge:</label>
+        <select id="default-edge-type" class="m-hide-in-topbar">
           <option value="intake">intake</option>
           <option value="working" selected>working</option>
           <option value="return">return</option>
@@ -664,21 +666,40 @@
           <option value="stopping">stopping (leakage)</option>
           <option value="other">other</option>
         </select>
-        <select id="gallery-tag" title="Optional Level / Dip nomenclature for intersections (L# + D# -> L#_D#)">
+        <select id="gallery-tag" class="m-hide-in-topbar" title="Optional Level / Dip nomenclature for intersections (L# + D# -> L#_D#)">
           <option value="">Tag: None</option>
           <option value="L">Level (L#)</option>
           <option value="D">Dip/Rise (D#)</option>
         </select>
-        <input id="gallery-num" type="number" min="1" value="1" style="width:46px;" title="Level or Dip number" />
-        <span style="color:var(--border)">|</span>
-        <button id="btn-check-network" class="btn btn-primary"
+        <input id="gallery-num" class="m-hide-in-topbar" type="number" min="1" value="1" style="width:46px;" title="Level or Dip number" />
+        <span class="m-hide-in-topbar" style="color:var(--border)">|</span>
+        <button id="btn-check-network" class="btn btn-primary m-hide-in-topbar"
           title="Check for disconnected joints, misplaced fans, and solver readiness">Check Network</button>
-        <button id="btn-export-xlsx" class="btn btn-secondary">Export .xlsx</button>
-        <button id="btn-export-mv3d" class="btn btn-secondary">Export .mv3d.json</button>
+        <button id="btn-export-xlsx" class="btn btn-secondary m-hide-in-topbar">Export .xlsx</button>
+        <button id="btn-export-mv3d" class="btn btn-secondary m-hide-in-topbar">Export .mv3d.json</button>
         <button id="btn-send-studio" class="btn btn-accent" title="Send network directly to MineVent3D Studio">Send to
           MineVent3D</button>
+        <button type="button" class="btn btn-secondary mv3d-view-toggle" data-view-mode-toggle="1" title="Switch Desktop / Mobile Mode">Mode</button>
+        <button type="button" id="m-dig-menu-btn" class="btn btn-secondary m-only" aria-expanded="false" aria-label="Digitizer Tools &amp; Actions">&#9776; Tools</button>
       </div>
     </header>
+
+    <!-- Mobile Tools & Actions Popover -->
+    <div id="m-dig-menu" class="m-menu-popover" role="menu" aria-label="Digitizer Tools and Actions">
+      <div class="muted" style="font-size:11px; font-weight:600; text-transform:uppercase; padding:2px 4px;">Drawing Tool</div>
+      <button type="button" class="btn mode-btn" data-mode="pan" data-m-close-menu="1">&#9995; Pan / Move View</button>
+      <button type="button" class="btn mode-btn" data-mode="junction" data-m-close-menu="1">+ Junction</button>
+      <button type="button" class="btn mode-btn" data-mode="edge" data-m-close-menu="1">Connect Edge</button>
+      <button type="button" class="btn mode-btn" data-mode="polyline" data-m-close-menu="1">Polyline</button>
+      <button type="button" class="btn mode-btn" data-mode="panel" data-m-close-menu="1">Stamp Panel</button>
+      <button type="button" class="btn mode-btn" data-mode="wand" data-m-close-menu="1">Magic Wand</button>
+      <button type="button" class="btn mode-btn" data-mode="select" data-m-close-menu="1">Select / Move</button>
+      <button type="button" class="btn mode-btn" data-mode="scale" data-m-close-menu="1">Calibrate Scale</button>
+      <div class="muted" style="font-size:11px; font-weight:600; text-transform:uppercase; padding:4px 4px 0;">Actions</div>
+      <button type="button" class="btn btn-primary" data-proxy-click="btn-check-network">Check Network</button>
+      <button type="button" class="btn btn-secondary" data-proxy-click="btn-export-xlsx">Export .xlsx</button>
+      <button type="button" class="btn btn-secondary" data-proxy-click="btn-export-mv3d">Export .mv3d.json</button>
+    </div>
 
     <main class="main">
       <!-- Left Sidebar: Multi-Seam / Layer Manager -->
@@ -789,6 +810,7 @@
             <div class="status-pill" id="status-pill">Mode: + Junction (Click on raster plan to place)</div>
           </div>
           <div class="canvas-controls">
+            <button id="btn-tool-pan" class="btn mode-btn m-only" data-mode="pan" title="1-Finger Pan View">&#9995; Pan</button>
             <button id="btn-auto-intersect" class="btn active"
               title="Auto-split crossing galleries into junctions (Hold Alt while drawing to create an overcast/air-crossing)">Auto-Intersect:
               ON</button>
@@ -1123,6 +1145,26 @@
       <div id="check-net-body" class="check-net-body"></div>
     </div>
   </div>
+  <div id="m-dig-pills" class="m-touch-pills m-only">
+    <button type="button" id="m-btn-finish-poly" class="btn btn-primary hidden">&#10003; Finish Polyline</button>
+    <button type="button" id="m-btn-multi-select" class="btn hidden">Multi-Select: OFF</button>
+  </div>
+
+  <nav id="m-dig-nav" class="m-bottom-nav" aria-label="Mobile Digitizer Navigation">
+    <button type="button" class="m-nav-btn active" data-m-tab="canvas">
+      <span class="m-nav-ico">&#128506;</span><span>Canvas</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-m-tab="layers">
+      <span class="m-nav-ico">&#128218;</span><span>Layers</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-m-tab="inspector">
+      <span class="m-nav-ico">&#128295;</span><span>Inspector</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-m-tab="table">
+      <span class="m-nav-ico">&#128202;</span><span>Table</span>
+    </button>
+  </nav>
+
   <script src="./js/digitizer_app.js"></script>
   <script src="./js/ai_harness.js"></script>
 </body>

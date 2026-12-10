@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MineVent3D Studio — Walkthrough &amp; User Tutorial</title>
+  <script src="../js/view_mode.js"></script>
+  <link rel="stylesheet" href="../assets/mobile-mode.css" />
   <style>
     :root {
       --bg: #0d1117;
@@ -352,17 +354,37 @@
       .toc { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
       .content { padding: 24px 18px 60px; }
     }
+    .wt-btn {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wt-btn:hover { background: #30363d; }
   </style>
 </head>
-<body>
+<body class="mv3d-walkthrough-page">
+  <header class="m-wt-topbar m-only">
+    <button type="button" id="m-wt-toc-btn" class="wt-btn" aria-expanded="false">&#9776; Contents</button>
+    <span style="font-weight:700; font-size:13px;">MineVent3D Walkthrough</span>
+    <button type="button" class="wt-btn mv3d-view-toggle" data-view-mode-toggle="1">Mode</button>
+  </header>
+  <div id="m-wt-backdrop" class="m-wt-backdrop"></div>
   <div class="layout">
     <!-- Sidebar Table of Contents -->
-    <aside class="toc">
+    <aside class="toc" id="wt-toc">
       <div class="toc-brand">
         <span class="dot"></span>
         <span>MineVent3D Studio</span>
       </div>
-      <div class="toc-sub">Walkthrough &amp; User Tutorial</div>
+      <div class="toc-sub" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span>Walkthrough &amp; User Tutorial</span>
+        <button type="button" class="wt-btn mv3d-view-toggle" data-view-mode-toggle="1" title="Switch Desktop / Mobile Mode">Mode</button>
+      </div>
 
       <h4>Contents</h4>
       <a href="#overview">1. What MineVent3D Does</a>
@@ -662,6 +684,25 @@
       </section>
     </main>
   </div>
+  <script>
+    (function () {
+      const toc = document.getElementById('wt-toc');
+      const btn = document.getElementById('m-wt-toc-btn');
+      const backdrop = document.getElementById('m-wt-backdrop');
+      if (!toc || !btn || !backdrop) return;
+      function setOpen(open) {
+        toc.classList.toggle('m-toc-open', open);
+        backdrop.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      btn.addEventListener('click', () => setOpen(!toc.classList.contains('m-toc-open')));
+      backdrop.addEventListener('click', () => setOpen(false));
+      toc.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+      window.addEventListener('mv3d:viewmodechange', (e) => {
+        if (e.detail?.mode === 'desktop') setOpen(false);
+      });
+    })();
+  </script>
 </body>
 </html>
 

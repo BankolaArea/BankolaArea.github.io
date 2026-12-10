@@ -33,8 +33,10 @@
       window.Worker.prototype = OrigWorker.prototype;
     })();
   </script>
+  <script src="./js/view_mode.js"></script>
   <script type="module" crossorigin src="./assets/index-G0AvIqfp.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CRteAh_G.css">
+  <link rel="stylesheet" href="./assets/mobile-mode.css">
   <style>
     .log-drawer {
       position: absolute; left: 0; right: 0; bottom: 0; height: 220px; z-index: 25;
@@ -117,7 +119,7 @@
     .reg-sizer-result.err { border-left: 3px solid var(--danger); color: #ffa198; }
   </style>
 </head>
-<body>
+<body class="mv3d-studio-page">
   <div id="app-shell">
     <!-- Top Toolbar -->
     <header class="topbar">
@@ -128,19 +130,31 @@
       </div>
 
       <div class="toolbar-actions">
-        <a href="./plan_digitizer.html" target="_blank" class="btn btn-secondary" style="text-decoration:none;" title="Open Plan Digitizer as-is (keeps saved raster plan)">Plan Digitizer</a>
-        <button id="btn-open-digitizer" class="btn btn-secondary" title="Send the active Studio network to Plan Digitizer for editing">Edit in Digitizer</button>
-        <button id="btn-open-generator" class="btn">Generate .mv3d.json</button>
-        <label class="btn btn-secondary file-btn">
+        <a href="./plan_digitizer.html" target="_blank" class="btn btn-secondary m-hide-in-topbar" style="text-decoration:none;" title="Open Plan Digitizer as-is (keeps saved raster plan)">Plan Digitizer</a>
+        <button id="btn-open-digitizer" class="btn btn-secondary m-hide-in-topbar" title="Send the active Studio network to Plan Digitizer for editing">Edit in Digitizer</button>
+        <button id="btn-open-generator" class="btn m-hide-in-topbar">Generate .mv3d.json</button>
+        <label class="btn btn-secondary file-btn m-hide-in-topbar">
           Open .mv3d.json
           <input type="file" id="file-input" accept=".json,.mv3d.json" hidden />
         </label>
         <button id="btn-solve" class="btn btn-primary">Solve Airflow</button>
-        <button id="btn-solver-log" class="btn btn-secondary" title="Open Solver Diagnostics & Warning Log">Solver Log <span id="log-badge" class="badge hidden">0</span></button>
-        <button id="btn-settings" class="btn btn-secondary">Settings</button>
-        <button id="btn-tutorial" class="btn btn-accent">Tutorial Guide</button>
+        <button id="btn-solver-log" class="btn btn-secondary m-hide-in-topbar" title="Open Solver Diagnostics & Warning Log">Solver Log <span id="log-badge" class="badge hidden">0</span></button>
+        <button id="btn-settings" class="btn btn-secondary m-hide-in-topbar">Settings</button>
+        <button id="btn-tutorial" class="btn btn-accent m-hide-in-topbar">Tutorial Guide</button>
+        <button type="button" class="btn btn-secondary mv3d-view-toggle" data-view-mode-toggle="1" title="Switch Desktop / Mobile Mode">Mode</button>
+        <button type="button" id="m-studio-menu-btn" class="btn btn-secondary m-only" aria-expanded="false" aria-label="More Actions">&#9776; Menu</button>
       </div>
     </header>
+
+    <!-- Mobile Overflow Actions Menu -->
+    <div id="m-studio-menu" class="m-menu-popover" role="menu" aria-label="Studio Actions">
+      <a href="./plan_digitizer.html" target="_blank" class="btn btn-secondary" style="text-decoration:none;">Plan Digitizer</a>
+      <button type="button" class="btn btn-secondary" data-proxy-click="btn-open-digitizer">Edit in Digitizer</button>
+      <button type="button" class="btn" data-proxy-click="btn-open-generator">Generate .mv3d.json</button>
+      <button type="button" class="btn btn-secondary" data-proxy-click="file-input">Open .mv3d.json</button>
+      <button type="button" class="btn btn-secondary" data-proxy-click="btn-settings">Settings</button>
+      <button type="button" class="btn btn-accent" data-proxy-click="btn-tutorial">Tutorial Guide</button>
+    </div>
 
     <!-- Main 3-Column Workspace -->
     <main class="workspace">
@@ -531,6 +545,22 @@
       </div>
     </div>
   </div>
+
+  <nav id="m-studio-nav" class="m-bottom-nav" aria-label="Mobile Studio Navigation">
+    <button type="button" class="m-nav-btn active" data-m-tab="viewport">
+      <span class="m-nav-ico">&#129482;</span><span>3D View</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-m-tab="explorer">
+      <span class="m-nav-ico">&#128203;</span><span>Explorer</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-m-tab="inspector">
+      <span class="m-nav-ico">&#128295;</span><span>Inspector</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-m-tab="log">
+      <span class="m-nav-ico">&#128220;</span><span>Log</span>
+      <span id="m-log-badge" class="m-nav-badge hidden">0</span>
+    </button>
+  </nav>
 
   <script type="module" src="./assets/ui-enhancements.js"></script>
   <script src="./js/ai_harness.js"></script>

@@ -949,5 +949,110 @@
       }
     });
   })();
+
+  // =========================================================================
+  // MOBILE MODE NAVIGATION & BOTTOM SHEETS
+  // =========================================================================
+  (function setupStudioMobileUI() {
+    const nav = document.getElementById('m-studio-nav');
+    const menuBtn = document.getElementById('m-studio-menu-btn');
+    const menuPop = document.getElementById('m-studio-menu');
+    const logBadge = document.getElementById('log-badge');
+    const mLogBadge = document.getElementById('m-log-badge');
+    if (!nav) return;
+
+    function getLogDrawer() {
+      return document.getElementById('solver-log-drawer');
+    }
+
+    function setMobileTab(tab) {
+      const buttons = nav.querySelectorAll('.m-nav-btn');
+      buttons.forEach(b => b.classList.toggle('active', b.dataset.mTab === tab));
+
+      leftPanel?.classList.toggle('m-sheet-open', tab === 'explorer');
+      rightPanel?.classList.toggle('m-sheet-open', tab === 'inspector');
+
+      const logDrawer = getLogDrawer();
+      if (logDrawer) {
+        if (tab === 'log') {
+          logDrawer.classList.remove('hidden');
+        } else if (document.documentElement.dataset.viewMode === 'mobile') {
+          logDrawer.classList.add('hidden');
+        }
+      }
+    }
+
+    nav.addEventListener('click', (e) => {
+      const btn = e.target.closest('.m-nav-btn');
+      if (!btn) return;
+      const tab = btn.dataset.mTab;
+      // Tapping an already-open sheet tab returns to 3D View
+      const isAlreadyOpen =
+        (tab === 'explorer' && leftPanel?.classList.contains('m-sheet-open')) ||
+        (tab === 'inspector' && rightPanel?.classList.contains('m-sheet-open')) ||
+        (tab === 'log' && getLogDrawer() && !getLogDrawer().classList.contains('hidden'));
+
+      setMobileTab(isAlreadyOpen && tab !== 'viewport' ? 'viewport' : tab);
+    });
+
+    // Return to 3D view when user taps Focus 3D in Inspector
+    document.getElementById('btn-focus-branch')?.addEventListener('click', () => {
+      if (document.documentElement.dataset.viewMode === 'mobile') {
+        setMobileTab('viewport');
+      }
+    });
+
+    // Overflow menu
+    if (menuBtn && menuPop) {
+      menuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = menuPop.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      menuPop.addEventListener('click', (e) => {
+        const proxy = e.target.closest('[data-proxy-click]');
+        if (proxy) {
+          const targetId = proxy.getAttribute('data-proxy-click');
+          menuPop.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+          document.getElementById(targetId)?.click();
+        } else if (e.target.closest('a')) {
+          menuPop.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (!menuPop.contains(e.target) && e.target !== menuBtn) {
+          menuPop.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    // Sync solver log badge count to mobile nav
+    if (logBadge && mLogBadge) {
+      const syncBadge = () => {
+        mLogBadge.textContent = logBadge.textContent;
+        mLogBadge.classList.toggle('hidden', logBadge.classList.contains('hidden'));
+      };
+      syncBadge();
+      new MutationObserver(syncBadge).observe(logBadge, {
+        attributes: true,
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    }
+
+    // Reset mobile sheets when switching back to desktop
+    window.addEventListener('mv3d:viewmodechange', (e) => {
+      if (e.detail?.mode === 'desktop') {
+        leftPanel?.classList.remove('m-sheet-open');
+        rightPanel?.classList.remove('m-sheet-open');
+        menuPop?.classList.remove('open');
+        nav.querySelectorAll('.m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mTab === 'viewport'));
+      }
+    });
+  })();
 })();
 
