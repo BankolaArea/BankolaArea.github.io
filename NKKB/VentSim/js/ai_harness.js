@@ -540,8 +540,7 @@ Rules:
           <a class="ai-help-link" href="./docs/walkthrough.html" target="_blank" style="grid-column:1 / -1; border-color:#2f81f7; background:rgba(47,129,247,0.12);">Walkthrough Tutorial (Visual Guide with Screenshots)<span>Step-by-step guide: network setup, shaft leakage, goaf, aux ducts &amp; Auto-Size Regulator</span></a>
           <a class="ai-help-link" href="./docs/MODELING_STRATEGIES.md" target="_blank">Modeling Strategies<span>Shaft leakage, goaf, overcasts &amp; aux ducts</span></a>
           <a class="ai-help-link" href="./docs/AI_SOLVER_LOG_GUIDE.md" target="_blank">AI Solver Log Guide<span>Read Verbose Log &amp; fix convergence</span></a>
-          <a class="ai-help-link" href="./docs/DESIGN_TUTORIAL.md" target="_blank">Design &amp; Fan Tutorial<span>Circuit rules &amp; fan attachment</span></a>
-          <a class="ai-help-link" href="./docs/DEVELOPER_GUIDE.md" target="_blank">Developer Guide<span>Schema, solver math &amp; architecture</span></a>
+          <a class="ai-help-link" href="./docs/DESIGN_TUTORIAL.md" target="_blank" style="grid-column:1 / -1;">Design &amp; Fan Tutorial<span>Circuit rules &amp; fan attachment</span></a>
         </div>
         <div style="font-size:11.5px; color:#8b949e;">
           <strong>Quick Tips:</strong> Use <b>Check Network</b> in Plan Digitizer before solving, and enable <b>Verbose Log</b> in Studio's Solver Log or click <b>Get AI Context</b> in the AI Assistant drawer for full diagnostics.
