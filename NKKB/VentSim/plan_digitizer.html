@@ -503,6 +503,88 @@
       flex-wrap: wrap;
     }
 
+    .check-net-card {
+      width: min(680px, 92vw);
+      max-height: 82vh;
+      background: var(--panel);
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 60px #000b;
+    }
+
+    .check-net-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .check-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .check-badge.ok { background: #133926; color: #3fb950; border: 1px solid #2ea043; }
+    .check-badge.warn { background: #3b2e13; color: #d29922; border: 1px solid #9e6a03; }
+    .check-badge.err { background: #3d181c; color: #f85149; border: 1px solid #da3633; }
+
+    .check-section h4 {
+      margin: 0 0 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .check-item {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      line-height: 1.45;
+    }
+
+    .check-item.err { border-left: 3px solid #f85149; }
+    .check-item.warn { border-left: 3px solid #d29922; }
+    .check-item.ok { border-left: 3px solid #3fb950; color: #c9d1d9; }
+
+    .check-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .check-jump {
+      background: #161b22;
+      color: var(--primary);
+      border: 1px solid #30363d;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-family: ui-monospace, monospace;
+      cursor: pointer;
+    }
+
+    .check-jump:hover {
+      background: #1f2937;
+      border-color: var(--primary);
+    }
+
     .sheet-table th.sortable:hover {
       color: var(--text);
       background: #1f242c;
@@ -589,6 +671,8 @@
         </select>
         <input id="gallery-num" type="number" min="1" value="1" style="width:46px;" title="Level or Dip number" />
         <span style="color:var(--border)">|</span>
+        <button id="btn-check-network" class="btn btn-primary"
+          title="Check for disconnected joints, misplaced fans, and solver readiness">Check Network</button>
         <button id="btn-export-xlsx" class="btn btn-secondary">Export .xlsx</button>
         <button id="btn-export-mv3d" class="btn btn-secondary">Export .mv3d.json</button>
         <button id="btn-send-studio" class="btn btn-accent" title="Send network directly to MineVent3D Studio">Send to
@@ -1023,8 +1107,21 @@
       </div>
     </div>
   </div>
-  <div style="position:fixed; left:10px; bottom:6px; z-index:40; font-size:11px; color:#8b949e; background:rgba(13,17,23,0.78); padding:3px 8px; border-radius:6px; border:1px solid #262c36; pointer-events:auto;">
-    By <strong>Arpan Halder</strong> · Deputy Manager (Mining), Nakrakonda Kumardihi B Colliery, Bankola Area, ECL, CIL · <a href="mailto:cil.halder.arpan@gmail.com" style="color:#58a6ff; text-decoration:none;">cil.halder.arpan@gmail.com</a>
+  <div id="check-net-modal" class="preview3d-backdrop hidden">
+    <div class="check-net-card">
+      <div class="preview3d-bar">
+        <div class="row">
+          <strong style="font-size:13px;">Network Solver Readiness Check</strong>
+          <span id="check-net-badge" class="check-badge ok">READY</span>
+        </div>
+        <div class="row">
+          <span id="check-net-stats" class="muted"></span>
+          <button id="check-net-recheck" class="btn btn-primary">Re-check</button>
+          <button id="check-net-close" class="btn btn-danger">Close</button>
+        </div>
+      </div>
+      <div id="check-net-body" class="check-net-body"></div>
+    </div>
   </div>
   <script src="./js/digitizer_app.js"></script>
   <script src="./js/ai_harness.js"></script>

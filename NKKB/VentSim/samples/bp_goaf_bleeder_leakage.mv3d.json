@@ -1,0 +1,729 @@
+{
+  "schema_version": "1.0.0",
+  "metadata": {
+    "name": "Sample 4: Bord-and-Pillar — Goaf Fringe Matrix & Surface Subsidence",
+    "mine_name": "Bankola B&P Model B",
+    "crs": "LOCAL",
+    "utm_origin": [
+      0,
+      0,
+      0
+    ],
+    "air_density_default": 1.2,
+    "units": "SI"
+  },
+  "junctions": [
+    {
+      "id": "SURF_DC",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "is_surface": true,
+      "temperature_c": 18,
+      "relative_humidity": 0.5
+    },
+    {
+      "id": "SURF_UC",
+      "x": 0,
+      "y": 150,
+      "z": 0,
+      "is_surface": true,
+      "temperature_c": 26,
+      "relative_humidity": 0.8
+    },
+    {
+      "id": "SURF_GOAF_CRACK",
+      "x": 225,
+      "y": 15,
+      "z": 0,
+      "is_surface": true,
+      "temperature_c": 18,
+      "relative_humidity": 0.55
+    },
+    {
+      "id": "DC_BOT",
+      "x": 0,
+      "y": 0,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "UC_BOT",
+      "x": 0,
+      "y": 150,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "UC_FAN_IN",
+      "x": 0,
+      "y": 150,
+      "z": -12,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "W_IN_C1",
+      "x": 40,
+      "y": 90,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "W_RET_C1",
+      "x": 40,
+      "y": 150,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "W_IN_C2",
+      "x": 70,
+      "y": 90,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "W_RET_C2",
+      "x": 70,
+      "y": 150,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "W_IN_C3",
+      "x": 100,
+      "y": 90,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "W_RET_C3",
+      "x": 100,
+      "y": 150,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "W_IN_C4",
+      "x": 130,
+      "y": 90,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "W_RET_C4",
+      "x": 130,
+      "y": 150,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "G_IN_1",
+      "x": 160,
+      "y": -30,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "G_BLD_1",
+      "x": 160,
+      "y": 60,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "G_IN_2",
+      "x": 200,
+      "y": -30,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "G_BLD_2",
+      "x": 200,
+      "y": 60,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "G_IN_3",
+      "x": 240,
+      "y": -30,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "G_BLD_3",
+      "x": 240,
+      "y": 60,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "G_IN_4",
+      "x": 280,
+      "y": -30,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "G_BLD_4",
+      "x": 280,
+      "y": 60,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "GOAF_EDGE_W",
+      "x": 185,
+      "y": 15,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "GOAF_CORE",
+      "x": 225,
+      "y": 15,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    },
+    {
+      "id": "GOAF_EDGE_E",
+      "x": 260,
+      "y": 15,
+      "z": -180,
+      "is_surface": false,
+      "temperature_c": 22,
+      "relative_humidity": 0.6
+    }
+  ],
+  "fans": [
+    {
+      "id": "FAN_MAIN",
+      "name": "Surface Main Exhaust Axial Fan",
+      "points": [
+        {
+          "flow_m3s": 0,
+          "pressure_pa": 2400
+        },
+        {
+          "flow_m3s": 60,
+          "pressure_pa": 2050
+        },
+        {
+          "flow_m3s": 120,
+          "pressure_pa": 1450
+        },
+        {
+          "flow_m3s": 180,
+          "pressure_pa": 650
+        },
+        {
+          "flow_m3s": 220,
+          "pressure_pa": 100
+        }
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "id": "B_DC_SHAFT",
+      "from_junction": "SURF_DC",
+      "to_junction": "DC_BOT",
+      "length_m": 180,
+      "area_m2": 14,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "shaft"
+    },
+    {
+      "id": "B_UC_SHAFT",
+      "from_junction": "UC_BOT",
+      "to_junction": "UC_FAN_IN",
+      "length_m": 168,
+      "area_m2": 14,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "shaft"
+    },
+    {
+      "id": "B_FAN_DRIFT",
+      "from_junction": "UC_FAN_IN",
+      "to_junction": "SURF_UC",
+      "length_m": 12,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": "FAN_MAIN",
+      "airway_type": "exhaust"
+    },
+    {
+      "id": "B_PIT_AIRLOCK",
+      "from_junction": "DC_BOT",
+      "to_junction": "UC_BOT",
+      "length_m": 150,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 350,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_W_FEED",
+      "from_junction": "DC_BOT",
+      "to_junction": "W_IN_C1",
+      "length_m": 98.49,
+      "area_m2": 14,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "intake"
+    },
+    {
+      "id": "B_W_OUT",
+      "from_junction": "W_RET_C1",
+      "to_junction": "UC_BOT",
+      "length_m": 40,
+      "area_m2": 14,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "return"
+    },
+    {
+      "id": "B_W_IN_1",
+      "from_junction": "W_IN_C1",
+      "to_junction": "W_IN_C2",
+      "length_m": 30,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "intake"
+    },
+    {
+      "id": "B_W_RET_1",
+      "from_junction": "W_RET_C2",
+      "to_junction": "W_RET_C1",
+      "length_m": 30,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "return"
+    },
+    {
+      "id": "B_W_IN_2",
+      "from_junction": "W_IN_C2",
+      "to_junction": "W_IN_C3",
+      "length_m": 30,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "intake"
+    },
+    {
+      "id": "B_W_RET_2",
+      "from_junction": "W_RET_C3",
+      "to_junction": "W_RET_C2",
+      "length_m": 30,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "return"
+    },
+    {
+      "id": "B_W_IN_3",
+      "from_junction": "W_IN_C3",
+      "to_junction": "W_IN_C4",
+      "length_m": 30,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "intake"
+    },
+    {
+      "id": "B_W_RET_3",
+      "from_junction": "W_RET_C4",
+      "to_junction": "W_RET_C3",
+      "length_m": 30,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "return"
+    },
+    {
+      "id": "B_W_STOP_1",
+      "from_junction": "W_IN_C1",
+      "to_junction": "W_RET_C1",
+      "length_m": 60,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 1500,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_W_STOP_2",
+      "from_junction": "W_IN_C2",
+      "to_junction": "W_RET_C2",
+      "length_m": 60,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 1500,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_W_STOP_3",
+      "from_junction": "W_IN_C3",
+      "to_junction": "W_RET_C3",
+      "length_m": 60,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 1500,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_W_FACE",
+      "from_junction": "W_IN_C4",
+      "to_junction": "W_RET_C4",
+      "length_m": 60,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "working"
+    },
+    {
+      "id": "B_G_FEED",
+      "from_junction": "DC_BOT",
+      "to_junction": "G_IN_1",
+      "length_m": 162.79,
+      "area_m2": 14,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "intake"
+    },
+    {
+      "id": "B_G_RET_MAIN",
+      "from_junction": "G_BLD_1",
+      "to_junction": "UC_BOT",
+      "length_m": 183.58,
+      "area_m2": 14,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "return"
+    },
+    {
+      "id": "B_G_IN_GATE_1",
+      "from_junction": "G_IN_1",
+      "to_junction": "G_IN_2",
+      "length_m": 40,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "intake"
+    },
+    {
+      "id": "B_G_BLD_GATE_1",
+      "from_junction": "G_BLD_2",
+      "to_junction": "G_BLD_1",
+      "length_m": 40,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "return"
+    },
+    {
+      "id": "B_G_IN_GATE_2",
+      "from_junction": "G_IN_2",
+      "to_junction": "G_IN_3",
+      "length_m": 40,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "intake"
+    },
+    {
+      "id": "B_G_BLD_GATE_2",
+      "from_junction": "G_BLD_3",
+      "to_junction": "G_BLD_2",
+      "length_m": 40,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "return"
+    },
+    {
+      "id": "B_G_IN_GATE_3",
+      "from_junction": "G_IN_3",
+      "to_junction": "G_IN_4",
+      "length_m": 40,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "intake"
+    },
+    {
+      "id": "B_G_BLD_GATE_3",
+      "from_junction": "G_BLD_4",
+      "to_junction": "G_BLD_3",
+      "length_m": 40,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "return"
+    },
+    {
+      "id": "B_G_INBYE_BLEEDER",
+      "from_junction": "G_IN_4",
+      "to_junction": "G_BLD_4",
+      "length_m": 90,
+      "area_m2": 12,
+      "friction_k": 0.015,
+      "resistance_override": null,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0.2,
+      "fan_id": null,
+      "airway_type": "return"
+    },
+    {
+      "id": "B_G_SEAL_IN1",
+      "from_junction": "G_IN_1",
+      "to_junction": "GOAF_EDGE_W",
+      "length_m": 51.48,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 1100,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_G_SEAL_IN2",
+      "from_junction": "G_IN_2",
+      "to_junction": "GOAF_CORE",
+      "length_m": 51.48,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 1400,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_G_SEAL_IN3",
+      "from_junction": "G_IN_3",
+      "to_junction": "GOAF_EDGE_E",
+      "length_m": 49.24,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 900,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_G_SEAL_RET1",
+      "from_junction": "GOAF_EDGE_W",
+      "to_junction": "G_BLD_1",
+      "length_m": 51.48,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 1100,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_G_SEAL_RET2",
+      "from_junction": "GOAF_CORE",
+      "to_junction": "G_BLD_2",
+      "length_m": 51.48,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 1500,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_G_SEAL_RET3",
+      "from_junction": "GOAF_EDGE_E",
+      "to_junction": "G_BLD_3",
+      "length_m": 49.24,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 850,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_GOAF_W_CORE",
+      "from_junction": "GOAF_EDGE_W",
+      "to_junction": "GOAF_CORE",
+      "length_m": 40,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 450,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_GOAF_E_CORE",
+      "from_junction": "GOAF_EDGE_E",
+      "to_junction": "GOAF_CORE",
+      "length_m": 35,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 180,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_GOAF_BYPASS",
+      "from_junction": "GOAF_EDGE_W",
+      "to_junction": "GOAF_EDGE_E",
+      "length_m": 75,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 2400,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    },
+    {
+      "id": "B_SURF_SUBSIDENCE",
+      "from_junction": "SURF_GOAF_CRACK",
+      "to_junction": "GOAF_CORE",
+      "length_m": 180,
+      "area_m2": 10,
+      "friction_k": 0.015,
+      "resistance_override": 1800,
+      "shock_loss_factor": 0,
+      "regulator_resistance": 0,
+      "fan_id": null,
+      "airway_type": "stopping"
+    }
+  ],
+  "fires": [],
+  "measurements": []
+}

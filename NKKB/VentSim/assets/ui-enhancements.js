@@ -157,6 +157,40 @@
     if (logSummaryPill) logSummaryPill.textContent = 'Cleared';
   });
 
+  const copyLogBtn = document.getElementById('btn-log-copy');
+  copyLogBtn?.addEventListener('click', async () => {
+    const entries = Array.from(document.querySelectorAll('#solver-log-body .log-entry'));
+    const text = entries.map(el => el.innerText.trim()).filter(Boolean).join('\n');
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    const prev = copyLogBtn.textContent;
+    copyLogBtn.textContent = 'Copied!';
+    setTimeout(() => { copyLogBtn.textContent = prev; }, 1400);
+  });
+
+  const chkLogVerbose = document.getElementById('chk-log-verbose');
+  if (chkLogVerbose) {
+    chkLogVerbose.checked = localStorage.getItem('mv3d_log_verbose') === '1';
+    chkLogVerbose.addEventListener('change', () => {
+      localStorage.setItem('mv3d_log_verbose', chkLogVerbose.checked ? '1' : '0');
+      runNetworkDiagnostics();
+    });
+  }
+  window.addEventListener('mv3d:solver-done', () => {
+    setTimeout(() => runNetworkDiagnostics(), 30);
+  });
+
   function renderDiagnostics(entries) {
     if (!logBody) return;
     logBody.innerHTML = '';
@@ -187,6 +221,13 @@
     const entries = [];
     const net = lastLoadedNetwork;
     const status = solvedStatusText ?? (document.getElementById('sum-status')?.textContent || '');
+    const verbose = Boolean(chkLogVerbose?.checked);
+    const lastSolve = window.__MV3D_LAST_SOLVE__ || null;
+    const solveRes = lastSolve?.ok ? lastSolve.result : null;
+
+    if (lastSolve && !lastSolve.ok && lastSolve.error) {
+      entries.push({ level: 'err', msg: `Worker exception: <code>${lastSolve.error}</code>` });
+    }
 
     if (status.startsWith('Error:') || status.includes('Did not converge')) {
       entries.push({ level: 'err', msg: `Solver reported: <b>${status}</b>. Check disconnected loops, missing surface datum, or adjust Max Iterations / Newton Damping in Settings.` });
@@ -313,6 +354,120 @@
       }
     }
 
+    // Off-curve fan check & stiff fan-branch / oscillation warnings (always active)
+    if (solveRes?.fan_operating_points?.length) {
+      for (const fop of solveRes.fan_operating_points) {
+        if (fop.status === 'below_min' || fop.status === 'above_max') {
+          entries.push({
+            level: 'warn',
+            msg: `<b>Fan off-curve (${fop.status === 'above_max' ? 'above max Q' : 'below min Q / stall'}):</b> <code>${fop.branch_id}</code> (${fop.fan_id}) is operating at <b>${fop.flow_m3s.toFixed(2)} m³/s</b>, outside curve [${fop.curve_min_q} .. ${fop.curve_max_q}] m³/s.`,
+          });
+        }
+        const fanR = solveRes.branch_resistances?.[fop.branch_id];
+        if (fanR != null && fanR < 5e-3) {
+          entries.push({
+            level: 'warn',
+            msg: `<b>Ultra-low fan branch resistance:</b> <code>${fop.branch_id}</code> has R = <code>${fanR.toExponential(2)} N·s²/m⁸</code> (&lt; 5e-3), which can cause Newton-Raphson 2-cycle oscillation. Set <code>resistance_override &ge; 0.01</code> or add shock loss.`,
+          });
+        }
+      }
+    }
+    if (solveRes && !solveRes.converged && solveRes.trace?.length >= 4) {
+      const tail = solveRes.trace.slice(-6);
+      const clampingSteps = tail.filter(t => t.max_dp_step >= 2000).length;
+      if (clampingSteps >= 3 && solveRes.worst_junction) {
+        entries.push({
+          level: 'warn',
+          msg: `<b>Newton-Raphson oscillation detected at <code>${solveRes.worst_junction.id}</code>:</b> step size hit the 2000 Pa clamp ${clampingSteps} times in the last ${tail.length} checkpoints. Lower <b>Newton Damping</b> (0.25–0.4) in Settings or increase resistance on the attached fan branch.`,
+        });
+      }
+    }
+
+    // Verbose Solver Diagnostics (Newton-Raphson trace, residuals, R audit, top flows/ΔP)
+    if (verbose) {
+      const gVal = id => document.getElementById(id)?.value ?? '—';
+      const sc = solveRes?.solver_config;
+      entries.push({
+        level: 'info',
+        msg: sc
+          ? `<b>[VERBOSE] Physics &amp; Solver Config (Worker):</b> mode=<code>${sc.formulaMode}</code>, &rho;=${sc.rho}, kScale=${sc.kScale}, areaExp=${sc.areaExp}, flowExp=${sc.flowExp}, maxIter=${sc.maxIterations}, tol=${sc.tol}${sc.raw_tol !== sc.tol ? ` (clamped from ${sc.raw_tol})` : ''}, damping=${sc.damping}.`
+          : `<b>[VERBOSE] Physics &amp; Solver Config:</b> mode=<code>${gVal('set-formula-mode')}</code>, &rho;=${gVal('set-rho')}, kScale=${gVal('set-k-scale')}, areaExp=${gVal('set-area-exp')}, flowExp=${gVal('set-flow-exp')}, maxIter=${gVal('set-max-iter')}, tol=${gVal('set-tol')}, damping=${gVal('set-damping')}.`,
+      });
+
+      if (solveRes) {
+        entries.push({
+          level: solveRes.converged ? 'ok' : 'err',
+          msg: `<b>[VERBOSE] Solver Summary:</b> engine=<code>${solveRes.engine}</code>, converged=<b>${solveRes.converged}</b>, iterations=<b>${solveRes.iterations}</b>, max_residual=<code>${Number(solveRes.max_residual).toExponential(3)} m³/s</code>${solveRes.worst_junction ? `, worst_junction=<code>${solveRes.worst_junction.id}</code> (${Number(solveRes.worst_junction.residual_m3s).toExponential(2)} m³/s)` : ''}.`,
+        });
+
+        // 1. Branch Resistance Audit
+        if (solveRes.branch_resistances) {
+          const rEntries = Object.entries(solveRes.branch_resistances).sort((a, b) => a[1] - b[1]);
+          if (rEntries.length) {
+            const rMin = rEntries[0], rMax = rEntries[rEntries.length - 1];
+            const tinyR = rEntries.filter(([, r]) => r < 1e-4).map(([id, r]) => `${id}:${r.toExponential(1)}`);
+            const hugeR = rEntries.filter(([, r]) => r > 1e4).map(([id, r]) => `${id}:${r.toFixed(0)}`);
+            entries.push({
+              level: 'info',
+              msg: `<b>[VERBOSE] Resistance Audit (${rEntries.length} branches):</b> min R = <code>${rMin[0]} (${rMin[1].toExponential(2)})</code> · max R = <code>${rMax[0]} (${rMax[1].toFixed(2)})</code> N·s²/m⁸.`
+                + (tinyR.length ? `<br/>&nbsp;&nbsp;Tiny R (&lt;1e-4): <code>${tinyR.slice(0, 8).join(', ')}</code>` : '')
+                + (hugeR.length ? `<br/>&nbsp;&nbsp;Extreme R (&gt;1e4): <code>${hugeR.slice(0, 8).join(', ')}</code>` : ''),
+            });
+          }
+        }
+
+        // 2. Fan Operating Points
+        if (solveRes.fan_operating_points?.length) {
+          const lines = solveRes.fan_operating_points.map(f =>
+            `<code>${f.branch_id}</code> [${f.fan_id}]: Q=<b>${f.flow_m3s.toFixed(2)} m³/s</b>, P_fan=<b>${f.fan_pressure_pa.toFixed(1)} Pa</b>` +
+            (f.curve_min_q != null ? ` (curve ${f.curve_min_q}..${f.curve_max_q}, <b>${f.status}</b>)` : ` (${f.status})`)
+          );
+          entries.push({ level: 'info', msg: `<b>[VERBOSE] Fan Operating Points:</b><br/>&nbsp;&nbsp;${lines.join('<br/>&nbsp;&nbsp;')}` });
+        }
+
+        // 3. Top Junction Mass-Balance Residuals
+        if (solveRes.top_residuals?.length) {
+          const nonZero = solveRes.top_residuals.filter(x => Math.abs(x.residual_m3s) > 1e-9);
+          if (nonZero.length) {
+            const resList = nonZero.slice(0, 6).map(x => `<code>${x.id}</code>: ${x.residual_m3s >= 0 ? '+' : ''}${x.residual_m3s.toExponential(2)} m³/s`);
+            entries.push({
+              level: solveRes.converged ? 'info' : 'warn',
+              msg: `<b>[VERBOSE] Top Junction Mass-Balance Imbalances (&Sigma;Q):</b> ${resList.join(' · ')}`,
+            });
+          }
+        }
+
+        // 4. Newton-Raphson Iteration Trace
+        if (solveRes.trace?.length) {
+          const rows = solveRes.trace.map(t =>
+            `it ${String(t.iter).padStart(3, ' ')} | max_res=${t.max_residual.toExponential(2).padStart(9, ' ')} | worst=${(t.worst_junction || '-').padEnd(14, ' ')} | max_dP=${t.max_dp_step.toFixed(1).padStart(7, ' ')} Pa | damp=${t.damping_applied.toFixed(2)}`
+          );
+          entries.push({
+            level: 'info',
+            msg: `<b>[VERBOSE] Newton-Raphson Trace (${solveRes.trace.length} checkpoints):</b><pre style="margin:4px 0 0; font-size:10.5px; line-height:1.35; overflow-x:auto; color:#c9d1d9;">${rows.join('\n')}</pre>`,
+          });
+        }
+
+        // 5. Top Pressure Drops & Highest Flows
+        if (solveRes.branch_flows_m3s && solveRes.branch_dp_pa) {
+          const topQ = Object.entries(solveRes.branch_flows_m3s)
+            .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+            .slice(0, 5)
+            .map(([id, q]) => `<code>${id}</code>=${q.toFixed(2)} m³/s`);
+          const topDp = Object.entries(solveRes.branch_dp_pa)
+            .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+            .slice(0, 5)
+            .map(([id, dp]) => `<code>${id}</code>=${dp.toFixed(1)} Pa`);
+          entries.push({
+            level: 'info',
+            msg: `<b>[VERBOSE] Top Flows:</b> ${topQ.join(', ')}<br/><b>[VERBOSE] Top &Delta;P:</b> ${topDp.join(', ')}`,
+          });
+        }
+      } else {
+        entries.push({ level: 'info', msg: '<b>[VERBOSE]</b> No WebWorker solve telemetry captured yet — click <b>Solve Airflow</b> to populate iteration trace and junction residuals.' });
+      }
+    }
+
     if (!entries.length) {
       entries.push({ level: 'info', msg: 'Network loaded. Click <b>Solve Airflow</b> to run steady-state simulation.' });
     }
@@ -389,7 +544,135 @@
       solved_branches_count: branchEls.length,
       solved_branches_preview: solvedBranches,
       solver_log: solverLog,
+      solver_telemetry: window.__MV3D_LAST_SOLVE__?.ok ? {
+        converged: window.__MV3D_LAST_SOLVE__.result.converged,
+        iterations: window.__MV3D_LAST_SOLVE__.result.iterations,
+        max_residual: window.__MV3D_LAST_SOLVE__.result.max_residual,
+        worst_junction: window.__MV3D_LAST_SOLVE__.result.worst_junction,
+        top_residuals: window.__MV3D_LAST_SOLVE__.result.top_residuals,
+        fan_operating_points: window.__MV3D_LAST_SOLVE__.result.fan_operating_points,
+        trace: window.__MV3D_LAST_SOLVE__.result.trace,
+      } : (window.__MV3D_LAST_SOLVE__?.error ? { error: window.__MV3D_LAST_SOLVE__.error } : null),
     };
   };
+
+  // Modernised Tutorial Sample Dropdown: auto-load on change, support .xlsx samples, and discover extra local samples
+  (function initSampleDropdown() {
+    const sel = document.getElementById('sample-select');
+    const loadBtn = document.getElementById('btn-load-sample');
+    const hint = document.getElementById('tut-sample-hint');
+    const descEl = document.getElementById('tut-sample-desc');
+    if (!sel || !loadBtn) return;
+
+    const SAMPLE_NOTES = {
+      'bp_shaft_leakage_overcast.mv3d.json': '4-heading × 5-crosscut B&P panel with pit-bottom & surface airlock leakage, 4 m overcast ramp, and return regulator.',
+      'bp_goaf_bleeder_leakage.mv3d.json': 'Active B&P development panel + sealed depillaring goaf with perimeter stoppings, internal caved-zone matrix, and surface subsidence crack.',
+      'bp_aux_duct_dev_heading.mv3d.json': '4-heading × 4-crosscut B&P panel with haulage door leakage plus forcing & exhausting auxiliary fan + 600 mm duct loops.',
+      'simple_split_fan.mv3d.json': 'Simple 4-junction parallel split circuit with a surface exhaust fan and curved bypass airway.',
+      'multilevel_mine.mv3d.json': '2-level decline & shaft mine with 4 working panels, return raise, and primary exhaust fan.',
+      'multi_seam_coal_mine.xlsx': 'Multi-seam coal mine Excel workbook imported directly into 3D.',
+      'huge_2seam_multipanel_30x30.xlsx': 'Large 2-seam 30 m × 30 m multi-panel Bord-and-Pillar network (1,111 junctions, 1,771 branches).',
+    };
+
+    function updateSampleDesc(val) {
+      const name = (val || '').split('/').pop();
+      if (descEl && SAMPLE_NOTES[name]) {
+        descEl.textContent = SAMPLE_NOTES[name];
+      }
+    }
+
+    document.getElementById('tut-quick-solve')?.addEventListener('click', () => {
+      document.getElementById('btn-solve')?.click();
+    });
+    document.getElementById('tut-quick-log')?.addEventListener('click', () => {
+      document.getElementById('btn-solver-log')?.click();
+    });
+    document.getElementById('tut-quick-digitizer')?.addEventListener('click', () => {
+      document.getElementById('btn-open-digitizer')?.click();
+    });
+
+    async function loadXlsxSample(url) {
+      const xlsxInput = document.getElementById('gen-xlsx-input');
+      const uploadBtn = document.getElementById('btn-gen-upload');
+      const previewEl = document.getElementById('gen-preview');
+      if (!xlsxInput || !uploadBtn || !previewEl) return;
+
+      if (hint) hint.textContent = 'Loading .xlsx...';
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Failed to fetch ${url}`);
+        const buf = await res.arrayBuffer();
+        const fileName = url.split('/').pop() || 'sample.xlsx';
+        const dt = new DataTransfer();
+        dt.items.add(new File([buf], fileName, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+        previewEl.value = '';
+        xlsxInput.files = dt.files;
+        xlsxInput.dispatchEvent(new Event('change', { bubbles: true }));
+
+        // Wait briefly for synchronous/async xlsx parse to populate gen-preview, then click Load into 3D
+        const start = Date.now();
+        const timer = setInterval(() => {
+          if (previewEl.value && previewEl.value.trim().startsWith('{')) {
+            clearInterval(timer);
+            uploadBtn.click();
+            if (hint) hint.textContent = 'Loaded';
+          } else if (Date.now() - start > 5000) {
+            clearInterval(timer);
+            if (hint) hint.textContent = 'Parse timeout';
+          }
+        }, 60);
+      } catch (err) {
+        if (hint) hint.textContent = err.message || 'Load failed';
+      }
+    }
+
+    function triggerSelectedSample() {
+      const val = sel.value;
+      if (!val) return;
+      updateSampleDesc(val);
+      if (val.toLowerCase().endsWith('.xlsx')) {
+        loadXlsxSample(val);
+        return;
+      }
+      if (hint) hint.textContent = 'Loaded';
+      loadBtn.click();
+    }
+
+    // Intercept Load button in capture phase for .xlsx or empty selection
+    loadBtn.addEventListener('click', ev => {
+      const val = sel.value;
+      if (!val) {
+        ev.stopImmediatePropagation();
+        return;
+      }
+      if (val.toLowerCase().endsWith('.xlsx')) {
+        ev.stopImmediatePropagation();
+        loadXlsxSample(val);
+      } else if (hint) {
+        hint.textContent = 'Loaded';
+      }
+    }, true);
+
+    sel.addEventListener('change', triggerSelectedSample);
+
+    // Best-effort discovery of any extra files in ./samples/ when served by a local dev server
+    fetch('./samples/').then(r => (r.ok ? r.text() : '')).then(html => {
+      if (!html) return;
+      const existing = new Set(Array.from(sel.options).map(o => o.value.split('/').pop()));
+      const matches = Array.from(html.matchAll(/href=["']([^"']+\.(?:mv3d\.json|xlsx))["']/gi))
+        .map(m => decodeURIComponent(m[1].split('/').pop()))
+        .filter((name, idx, arr) => name && !existing.has(name) && arr.indexOf(name) === idx);
+      if (!matches.length) return;
+      const grp = document.createElement('optgroup');
+      grp.label = 'Additional Samples (samples/)';
+      for (const name of matches) {
+        const opt = document.createElement('option');
+        opt.value = `./samples/${name}`;
+        opt.textContent = name;
+        grp.appendChild(opt);
+      }
+      sel.appendChild(grp);
+    }).catch(() => {});
+  })();
 })();
 

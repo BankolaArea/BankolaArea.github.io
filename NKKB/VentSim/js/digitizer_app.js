@@ -1632,6 +1632,7 @@ window.addEventListener('keydown', e => {
     document.getElementById('scale-popover').classList.add('hidden');
     document.getElementById('panel-popover').classList.add('hidden');
     document.getElementById('preview3d-modal')?.classList.add('hidden');
+    document.getElementById('check-net-modal')?.classList.add('hidden');
     state.selected = null;
     state.multiSelected.junctions.clear();
     state.multiSelected.branches.clear();
@@ -1728,6 +1729,272 @@ document.getElementById('btn-export-mv3d').addEventListener('click', () => {
   a.download = 'network.mv3d.json';
   a.click();
   showToast('Exported network.mv3d.json', 'ok');
+});
+
+function runNetworkCheck() {
+  const net = buildMv3dJson();
+  const js = net.junctions, bs = net.branches, fans = net.fans;
+  const jMap = new Map(js.map(j => [j.id, j]));
+  const fanMap = new Map(fans.map(f => [f.id, f]));
+  const errors = [];
+  const warnings = [];
+  const addIssue = (arr, msg, items = []) => arr.push({ msg, items });
+
+  if (js.length < 2 || bs.length < 1) {
+    addIssue(errors, 'Network needs at least 2 junctions and 1 branch before solving.');
+  }
+
+  // 1. Surface portals / pressure datums
+  const datums = js.filter(j => j.is_surface || j.fixed_pressure_pa != null);
+  if (datums.length === 0) {
+    addIssue(errors, 'No surface portal (is_surface=true) or fixed_pressure_pa datum defined.');
+  } else if (datums.length === 1) {
+    addIssue(warnings, `Only 1 surface portal (${datums[0].id}) marked is_surface=true; return/exhaust portal may be missing.`, [
+      { kind: 'junction', id: datums[0].id },
+    ]);
+  }
+
+  // 2. Fans & fan curves
+  const fanBranches = bs.filter(b => (b.fan_id || '').trim());
+  const fixedFlow = bs.filter(b => b.fixed_flow_m3s != null);
+  if (fanBranches.length === 0 && fixedFlow.length === 0) {
+    addIssue(errors, 'No branch has a Fan ID or fixed flow; solved airflow will be 0 m³/s.');
+  }
+
+  for (const b of fanBranches) {
+    const f = fanMap.get(b.fan_id);
+    if (!f) {
+      addIssue(errors, `Branch ${b.id} references Fan ID "${b.fan_id}" which is missing or has < 2 curve points.`, [
+        { kind: 'branch', id: b.id },
+      ]);
+    } else {
+      const pts = f.points || [];
+      for (let i = 1; i < pts.length; i++) {
+        if (pts[i].flow_m3s <= pts[i - 1].flow_m3s) {
+          addIssue(errors, `Fan "${b.fan_id}" on ${b.id} has non-increasing flow_m3s curve points.`, [
+            { kind: 'branch', id: b.id },
+          ]);
+          break;
+        }
+      }
+    }
+    if (b.airway_type === 'stopping' || (b.resistance_override != null && b.resistance_override >= 500)) {
+      addIssue(warnings, `Fan branch ${b.id} is marked as stopping/high-R; verify fan placement.`, [
+        { kind: 'branch', id: b.id },
+      ]);
+    }
+    const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
+    if (u?.is_surface && v && !v.is_surface) {
+      addIssue(warnings, `Fan ${b.id} blows FROM surface (${u.id}) INTO mine (${v.id}) — verify direction if this is an exhaust fan.`, [
+        { kind: 'branch', id: b.id },
+      ]);
+    }
+    const estR = b.resistance_override != null
+      ? Number(b.resistance_override) + Math.max(0, b.regulator_resistance || 0)
+      : ((b.friction_k ?? 0.012) * (b.perimeter_m > 0 ? b.perimeter_m : 4 * Math.sqrt(Math.max(1e-6, b.area_m2))) * Math.max(0, b.length_m)) / Math.pow(Math.max(1e-6, b.area_m2), 3) + Math.max(0, b.regulator_resistance || 0);
+    if (Number.isFinite(estR) && estR < 5e-3) {
+      addIssue(warnings, `Fan branch ${b.id} has very low resistance (R=${estR.toExponential(2)} N·s²/m⁸ < 5e-3), which can cause Newton-Raphson oscillation. Consider setting resistance_override >= 0.01.`, [
+        { kind: 'branch', id: b.id },
+      ]);
+    }
+  }
+
+  // 3. Branch geometry & topology
+  const adj = new Map(js.map(j => [j.id, []]));
+  const openAdj = new Map(js.map(j => [j.id, []]));
+  for (const b of bs) {
+    if (!jMap.has(b.from_junction) || !jMap.has(b.to_junction)) {
+      addIssue(errors, `Branch ${b.id} references missing junction (${b.from_junction} -> ${b.to_junction}).`, [
+        { kind: 'branch', id: b.id },
+      ]);
+      continue;
+    }
+    if (b.from_junction === b.to_junction) {
+      addIssue(errors, `Branch ${b.id} is a self-loop on ${b.from_junction}.`, [
+        { kind: 'branch', id: b.id },
+      ]);
+      continue;
+    }
+    if (b.resistance_override == null && (!(b.area_m2 > 0) || b.length_m < 0)) {
+      addIssue(errors, `Branch ${b.id} has invalid area_m2 (${b.area_m2}) or length_m (${b.length_m}).`, [
+        { kind: 'branch', id: b.id },
+      ]);
+    }
+    adj.get(b.from_junction).push(b.to_junction);
+    adj.get(b.to_junction).push(b.from_junction);
+    const highR = b.airway_type === 'stopping' || (b.resistance_override != null && b.resistance_override >= 500);
+    if (!highR) {
+      openAdj.get(b.from_junction).push(b.to_junction);
+      openAdj.get(b.to_junction).push(b.from_junction);
+    }
+  }
+
+  // 4. Disconnected joints & dead-ends
+  const isolated = js.filter(j => (adj.get(j.id)?.length || 0) === 0).map(j => j.id);
+  if (isolated.length) {
+    addIssue(
+      errors,
+      `${isolated.length} completely disconnected joint(s) with 0 branches:`,
+      isolated.slice(0, 20).map(id => ({ kind: 'junction', id }))
+    );
+  }
+
+  const deadEnds = js
+    .filter(j => !j.is_surface && j.fixed_pressure_pa == null && (adj.get(j.id)?.length || 0) === 1)
+    .map(j => j.id);
+  if (deadEnds.length) {
+    addIssue(
+      warnings,
+      `${deadEnds.length} dead-end underground stub(s) (degree 1, 0.00 m³/s in steady-state):`,
+      deadEnds.slice(0, 20).map(id => ({ kind: 'junction', id }))
+    );
+  }
+
+  const deadSet = new Set(deadEnds);
+  for (const fb of fanBranches) {
+    if (deadSet.has(fb.from_junction) || deadSet.has(fb.to_junction)) {
+      addIssue(errors, `Misplaced fan: ${fb.id} (${fb.from_junction} -> ${fb.to_junction}) is connected to a dead-end.`, [
+        { kind: 'branch', id: fb.id },
+      ]);
+    }
+  }
+
+  if (datums.length > 0) {
+    const reach = new Set(datums.map(d => d.id)), q = [...reach];
+    while (q.length) {
+      const c = q.shift();
+      for (const n of adj.get(c) || []) if (!reach.has(n)) { reach.add(n); q.push(n); }
+    }
+    const unreach = js.filter(j => !reach.has(j.id) && (adj.get(j.id)?.length || 0) > 0).map(j => j.id);
+    if (unreach.length) {
+      addIssue(
+        errors,
+        `${unreach.length} island joint(s) unreachable from any surface portal:`,
+        unreach.slice(0, 20).map(id => ({ kind: 'junction', id }))
+      );
+    }
+
+    const openReach = new Set(datums.map(d => d.id)), oq = [...openReach];
+    while (oq.length) {
+      const c = oq.shift();
+      for (const n of openAdj.get(c) || []) if (!openReach.has(n)) { openReach.add(n); oq.push(n); }
+    }
+    const sealed = js.filter(j => reach.has(j.id) && !openReach.has(j.id)).map(j => j.id);
+    if (sealed.length) {
+      addIssue(
+        warnings,
+        `${sealed.length} joint(s) sealed behind stoppings / high-R branches:`,
+        sealed.slice(0, 20).map(id => ({ kind: 'junction', id }))
+      );
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    junctionCount: js.length,
+    branchCount: bs.length,
+    fanCount: fans.length,
+    surfaceCount: datums.length,
+    errors,
+    warnings,
+  };
+}
+
+function focusNetworkItem(kind, id) {
+  let wx = null, wy = null, layerId = null;
+  if (kind === 'junction') {
+    const j = state.junctions.find(x => x.id === id);
+    if (!j) return;
+    wx = j.wx; wy = j.wy; layerId = j.layerId;
+  } else if (kind === 'branch') {
+    const b = state.branches.find(x => x.id === id);
+    if (!b) return;
+    const u = state.junctions.find(x => x.id === b.from_junction);
+    const v = state.junctions.find(x => x.id === b.to_junction);
+    if (u && v) { wx = (u.wx + v.wx) / 2; wy = (u.wy + v.wy) / 2; layerId = u.layerId; }
+  }
+  if (layerId && layerId !== state.activeLayerId) {
+    state.activeLayerId = layerId;
+    renderLayerList();
+  }
+  state.multiSelected.junctions.clear();
+  state.multiSelected.branches.clear();
+  state.selected = { kind, id };
+  if (wx != null && wy != null) {
+    state.cam.x = canvas.width / 2 - wx * state.cam.zoom;
+    state.cam.y = canvas.height / 2 - wy * state.cam.zoom;
+  }
+  renderInspector();
+  draw();
+}
+
+function renderNetworkCheckModal() {
+  const res = runNetworkCheck();
+  const badge = document.getElementById('check-net-badge');
+  const stats = document.getElementById('check-net-stats');
+  const body = document.getElementById('check-net-body');
+
+  stats.textContent = `${res.junctionCount} junctions · ${res.branchCount} branches · ${res.surfaceCount} portal(s) · ${res.fanCount} fan curve(s)`;
+  badge.className = 'check-badge ' + (res.errors.length ? 'err' : (res.warnings.length ? 'warn' : 'ok'));
+  badge.textContent = res.errors.length ? `${res.errors.length} ERROR(S)` : (res.warnings.length ? `${res.warnings.length} WARNING(S)` : 'READY FOR SOLVER');
+
+  body.innerHTML = '';
+  const appendSection = (title, items, cls) => {
+    const sec = document.createElement('div');
+    sec.className = 'check-section';
+    const h = document.createElement('h4');
+    h.textContent = title;
+    sec.appendChild(h);
+    const list = document.createElement('div');
+    list.className = 'check-list';
+    for (const it of items) {
+      const card = document.createElement('div');
+      card.className = `check-item ${cls}`;
+      const txt = document.createElement('div');
+      txt.textContent = it.msg;
+      card.appendChild(txt);
+      if (it.items?.length) {
+        const jumps = document.createElement('div');
+        jumps.className = 'check-jumps';
+        for (const ref of it.items) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'check-jump';
+          btn.textContent = ref.id;
+          btn.title = `Locate ${ref.kind} ${ref.id}`;
+          btn.addEventListener('click', () => {
+            document.getElementById('check-net-modal').classList.add('hidden');
+            focusNetworkItem(ref.kind, ref.id);
+          });
+          jumps.appendChild(btn);
+        }
+        card.appendChild(jumps);
+      }
+      list.appendChild(card);
+    }
+    sec.appendChild(list);
+    body.appendChild(sec);
+  };
+
+  if (res.errors.length) appendSection(`Errors (${res.errors.length})`, res.errors, 'err');
+  if (res.warnings.length) appendSection(`Warnings (${res.warnings.length})`, res.warnings, 'warn');
+  if (!res.errors.length && !res.warnings.length) {
+    appendSection('Status', [{ msg: 'No disconnected joints, misplaced fans, or topology blockers found. Ready to send to MineVent3D Studio!' }], 'ok');
+  }
+}
+
+function openNetworkCheckModal() {
+  renderNetworkCheckModal();
+  document.getElementById('check-net-modal').classList.remove('hidden');
+}
+
+document.getElementById('btn-check-network').addEventListener('click', openNetworkCheckModal);
+document.getElementById('check-net-recheck').addEventListener('click', renderNetworkCheckModal);
+document.getElementById('check-net-close').addEventListener('click', () => {
+  document.getElementById('check-net-modal').classList.add('hidden');
+});
+document.getElementById('check-net-modal').addEventListener('click', ev => {
+  if (ev.target.id === 'check-net-modal') ev.currentTarget.classList.add('hidden');
 });
 
 function sendNetworkToStudio() {
@@ -2714,5 +2981,6 @@ window.MV3D_DIGITIZER = {
   syncFanSidebarFromRows,
   buildMv3dJson,
   importMv3dJson,
+  checkNetwork: runNetworkCheck,
   sendToStudio: sendNetworkToStudio,
 };

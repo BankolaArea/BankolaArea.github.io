@@ -15,6 +15,23 @@
         return _origFetch.apply(this, arguments);
       };
     }
+    (function () {
+      const OrigWorker = window.Worker;
+      if (!OrigWorker) return;
+      window.Worker = function (url, opts) {
+        const w = new OrigWorker(url, opts);
+        if (String(url).includes('solver_worker')) {
+          w.addEventListener('message', ev => {
+            if (ev.data && (ev.data.result || ev.data.error)) {
+              window.__MV3D_LAST_SOLVE__ = ev.data;
+              window.dispatchEvent(new CustomEvent('mv3d:solver-done', { detail: ev.data }));
+            }
+          });
+        }
+        return w;
+      };
+      window.Worker.prototype = OrigWorker.prototype;
+    })();
   </script>
   <script type="module" crossorigin src="./assets/index-G0AvIqfp.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CRteAh_G.css">
@@ -24,6 +41,35 @@
       background: #161b22f5; border-top: 2px solid var(--primary);
       display: flex; flex-direction: column; box-shadow: 0 -10px 30px #000a;
     }
+    .tutorial-card {
+      width: 390px !important;
+      backdrop-filter: blur(10px);
+      background: rgba(22, 27, 34, 0.94) !important;
+      border: 1px solid rgba(47, 129, 247, 0.65) !important;
+      border-radius: 12px !important;
+      padding: 14px 16px !important;
+    }
+    .tut-sample-box {
+      background: #0d1117;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tut-sample-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tut-sample-bar { margin-bottom: 0 !important; }
     .log-drawer-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 6px 12px; background: #0d1117; border-bottom: 1px solid var(--panel-border);
@@ -123,25 +169,54 @@
           <div class="hud-hint">Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · Click: Inspect</div>
         </div>
 
-        <!-- Interactive Step-by-Step Tutorial Overlay (samples live here only) -->
+        <!-- Interactive Sample Library & Quick Guide Overlay -->
         <div id="tutorial-card" class="tutorial-card hidden">
           <div class="tutorial-header">
-            <span id="tut-step-badge" class="tut-badge">Step 1 / 6</span>
-            <button id="tut-close" class="icon-btn" title="Close Tutorial">&times;</button>
+            <span class="tut-badge">Sample Library &amp; Guide</span>
+            <button id="tut-close" class="icon-btn" title="Close">&times;</button>
           </div>
-          <h4 id="tut-title">Welcome</h4>
-          <p id="tut-body"></p>
-          <div class="tut-sample-bar">
-            <select id="sample-select" title="Tutorial Sample Mine">
-              <option value="./samples/simple_split_fan.mv3d.json">Sample 1: Parallel Split + Fan</option>
-              <option value="./samples/multilevel_mine.mv3d.json">Sample 2: Multi-Level Mine</option>
-            </select>
-            <button id="btn-load-sample" class="btn btn-secondary">Load Sample</button>
+          <h4 style="margin-bottom:6px;">Load a Mine Network</h4>
+          <p id="tut-sample-desc" style="margin-bottom:10px;">
+            Choose any sample from <code>samples/</code> below to load it into the 3D viewport, then click <strong>Solve Airflow</strong> to compute flows and pressures.
+          </p>
+          <div class="tut-sample-box">
+            <div class="tut-sample-label">
+              <span>Sample Library (samples/)</span>
+              <span id="tut-sample-hint" style="font-weight:400; text-transform:none;">Select to load</span>
+            </div>
+            <div class="tut-sample-bar">
+              <select id="sample-select" title="Choose a sample mine from samples/ to load in the 3D window">
+                <option value="" disabled selected>-- Choose a sample mine --</option>
+                <optgroup label="Bord-and-Pillar Strategy Models">
+                  <option value="./samples/bp_shaft_leakage_overcast.mv3d.json">B&amp;P: Shaft Leakage, Overcast &amp; Regulator</option>
+                  <option value="./samples/bp_goaf_bleeder_leakage.mv3d.json">B&amp;P: Goaf Fringe &amp; Surface Subsidence</option>
+                  <option value="./samples/bp_aux_duct_dev_heading.mv3d.json">B&amp;P: Aux Fan &amp; Duct Loops (Blind Headings)</option>
+                </optgroup>
+                <optgroup label="Core Tutorial Models">
+                  <option value="./samples/simple_split_fan.mv3d.json">Sample 1: Parallel Split + Fan</option>
+                  <option value="./samples/multilevel_mine.mv3d.json">Sample 2: Multi-Level Mine</option>
+                </optgroup>
+                <optgroup label="Excel Multi-Seam Models (.xlsx)">
+                  <option value="./samples/multi_seam_coal_mine.xlsx">Multi-Seam Coal Mine (.xlsx)</option>
+                  <option value="./samples/huge_2seam_multipanel_30x30.xlsx">Huge 2-Seam 30x30 Multipanel (.xlsx)</option>
+                </optgroup>
+              </select>
+              <button id="btn-load-sample" class="btn btn-primary" title="Load selected sample">Load</button>
+            </div>
           </div>
           <div class="tutorial-footer">
-            <button id="tut-prev" class="btn btn-secondary">Back</button>
-            <button id="tut-action" class="btn btn-accent">Do It For Me</button>
-            <button id="tut-next" class="btn btn-primary">Next</button>
+            <button id="tut-quick-solve" class="btn btn-primary" style="flex:1;">Solve Airflow</button>
+            <button id="tut-quick-log" class="btn btn-secondary">Solver Log</button>
+            <button id="tut-quick-digitizer" class="btn btn-accent">Edit in Digitizer</button>
+          </div>
+          <!-- Hidden legacy tutorial hooks kept for core bundle compatibility -->
+          <div class="hidden" aria-hidden="true">
+            <span id="tut-step-badge"></span>
+            <h4 id="tut-title"></h4>
+            <p id="tut-body"></p>
+            <button id="tut-prev"></button>
+            <button id="tut-action"></button>
+            <button id="tut-next"></button>
           </div>
         </div>
 
@@ -152,7 +227,11 @@
               <strong style="font-size:12px;">Solver Log &amp; Ventilation Diagnostics</strong>
               <span id="log-summary-pill" class="muted" style="font-size:11px;">Ready</span>
             </div>
-            <div style="display:flex; gap:6px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <label style="display:flex; align-items:center; gap:4px; font-size:11px; color:var(--text); cursor:pointer; user-select:none;" title="Show Newton-Raphson convergence trace, worst junction residuals, branch resistances, and fan operating bounds">
+                <input type="checkbox" id="chk-log-verbose" /> Verbose Log
+              </label>
+              <button id="btn-log-copy" class="btn" style="padding:3px 8px;" title="Copy solver log to clipboard">Copy Log</button>
               <button id="btn-log-clear" class="btn" style="padding:3px 8px;">Clear</button>
               <button id="btn-log-close" class="btn" style="padding:3px 8px;">Close</button>
             </div>
@@ -400,9 +479,6 @@
     </div>
   </div>
 
-  <div style="position:fixed; left:10px; bottom:6px; z-index:40; font-size:11px; color:#8b949e; background:rgba(13,17,23,0.78); padding:3px 8px; border-radius:6px; border:1px solid #262c36; pointer-events:auto;">
-    By <strong>Arpan Halder</strong> · Deputy Manager (Mining), Nakrakonda Kumardihi B Colliery, Bankola Area, ECL, CIL · <a href="mailto:cil.halder.arpan@gmail.com" style="color:#58a6ff; text-decoration:none;">cil.halder.arpan@gmail.com</a>
-  </div>
   <script type="module" src="./assets/ui-enhancements.js"></script>
   <script src="./js/ai_harness.js"></script>
 </body>

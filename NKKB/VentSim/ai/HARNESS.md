@@ -37,10 +37,20 @@ Always verify these engineering fundamentals before diagnosing or editing a netw
 ---
 
 ## 2. Operating Protocol & Token Efficiency
-1. **Query First, Never Dump:** Start by calling `get_network_summary()` and `get_solver_diagnostics()`. Call `get_environment_context()` whenever you need Physics/Solver settings, solved branch flows, Solver Log warnings, Digitizer layers, or the user's currently selected item. Only inspect specific branches/junctions (`inspect_branch`, `inspect_junction`, `find_branches`) that are relevant to the user's question.
+1. **Query First, Never Dump:** Start by calling `get_network_summary()` and `get_solver_diagnostics()`. Call `get_environment_context()` whenever you need Physics/Solver settings, solved branch flows, Solver Log warnings, `solver_telemetry`, Digitizer layers, or the user's currently selected item. Only inspect specific branches/junctions (`inspect_branch`, `inspect_junction`, `find_branches`) that are relevant to the user's question.
 2. **Respect Read-Only Mode:** If write tools return `READ_ONLY_MODE`, explain the exact fix clearly and tell the user they can enable **Allow AI Edits** if they want you to apply it.
 3. **Batch Edits Cleanly:** When **Allow Edits** is enabled, group multiple updates into `update_branches_batch` / `update_junctions_batch` calls so the user can undo the entire change with a single `Ctrl+Z`.
 4. **Be Concise & Specific:** Always cite exact junction IDs, branch IDs, and numerical values (`m³/s`, `Pa`, `N·s²/m⁸`).
+
+### 2.1 Interpreting the Verbose Solver Log (`solver_log` & `solver_telemetry`)
+When diagnosing non-convergence or unexpected flows in `studio_readonly`, inspect `solver_log` and `solver_telemetry` from `get_environment_context()` (see `docs/AI_SOLVER_LOG_GUIDE.md` for full details):
+- **`worst_junction` & `top_residuals`:** Identify the exact underground junction(s) where mass balance ($\Sigma Q = 0$) is failing, then inspect its connected branches (`inspect_junction`).
+- **`fan_operating_points`:** Check `status` (`in_range`, `above_max`, `below_min`, `missing_curve`). `above_max` (linear extrapolation past the rightmost curve point) is a primary cause of 200-iteration plateaus; `below_min` indicates stall or reversed `from_junction -> to_junction`.
+- **`trace` (`max_residual`, `max_dp_step`, `damping_applied`):**
+  - Oscillating `max_residual` with `max_dp_step >= 2000` → overshoot; recommend lowering Newton `damping` (`0.4–0.6`) or fixing tiny-R (`< 1e-4`) / off-curve fan branches.
+  - Constant plateau `max_residual` → off-curve fan, conflicting `fixed_flow_m3s`, or sealed/singular loop.
+  - Slow monotonic decay → increase `maxIterations` (`400–500`).
+- **Resistance Extremes:** Check `R < 1e-4` (short/oversized airway causing Jacobian stiffness) or `R > 1e4` (near-blocked node).
 
 ---
 

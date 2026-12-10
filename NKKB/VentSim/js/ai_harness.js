@@ -475,8 +475,15 @@ Rules:
   // Inject Compact AI Assistant UI
   const style = document.createElement('style');
   style.textContent = `
-    .ai-fab { position: fixed; right: 16px; bottom: 16px; z-index: 70; background: #2f81f7; color: #fff; border: 1px solid #58a6ff; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 24px #0009; }
+    .ai-fab-group { position: fixed; right: 16px; bottom: 16px; z-index: 70; display: flex; align-items: center; gap: 6px; }
+    .ai-fab { background: #2f81f7; color: #fff; border: 1px solid #58a6ff; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 24px #0009; }
     .ai-fab:hover { filter: brightness(1.1); }
+    .ai-help-fab { background: #161b22; color: #c9d1d9; border: 1px solid #30363d; border-radius: 999px; padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 24px #0009; }
+    .ai-help-fab:hover { border-color: #58a6ff; color: #fff; }
+    .ai-help-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .ai-help-link { display: block; padding: 8px 10px; background: #0d1117; border: 1px solid #262c36; border-radius: 6px; color: #58a6ff; text-decoration: none; font-size: 12px; }
+    .ai-help-link:hover { border-color: #2f81f7; background: #121d2b; }
+    .ai-help-link span { display: block; color: #8b949e; font-size: 11px; margin-top: 2px; }
     .ai-drawer { position: fixed; right: 16px; bottom: 56px; width: 410px; max-width: calc(100vw - 32px); height: 540px; max-height: calc(100vh - 80px); z-index: 75; background: #161b22; border: 1px solid #2f81f7; border-radius: 10px; display: flex; flex-direction: column; box-shadow: 0 18px 48px #000c; color: #e6edf3; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; }
     .ai-drawer.hidden, .ai-modal.hidden { display: none !important; }
     .ai-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #0d1117; border-bottom: 1px solid #262c36; border-radius: 10px 10px 0 0; }
@@ -496,11 +503,53 @@ Rules:
   `;
   document.head.appendChild(style);
 
+  const fabGroup = document.createElement('div');
+  fabGroup.className = 'ai-fab-group';
+  const helpFab = document.createElement('button');
+  helpFab.id = 'btn-help-fab';
+  helpFab.className = 'ai-help-fab';
+  helpFab.textContent = '? Help';
+  helpFab.title = 'About, Documentation & Support';
   const fab = document.createElement('button');
   fab.id = 'btn-ai-fab';
   fab.className = 'ai-fab';
   fab.textContent = 'AI Assistant';
-  document.body.appendChild(fab);
+  fabGroup.appendChild(helpFab);
+  fabGroup.appendChild(fab);
+  document.body.appendChild(fabGroup);
+
+  const helpModal = document.createElement('div');
+  helpModal.id = 'mv3d-help-modal';
+  helpModal.className = 'ai-modal hidden';
+  helpModal.innerHTML = `
+    <div class="ai-modal-card" style="width:540px;">
+      <div class="ai-head">
+        <strong>MineVent3D Studio — Help &amp; About</strong>
+        <button id="mv3d-help-close" class="btn" style="padding:3px 8px;">&times;</button>
+      </div>
+      <div style="padding:14px; overflow-y:auto; font-size:12px; line-height:1.5; color:#c9d1d9;">
+        <div style="padding:10px 12px; background:#0d1117; border:1px solid #262c36; border-radius:8px; margin-bottom:10px;">
+          <div style="font-weight:600; color:#e6edf3;">Arpan Halder</div>
+          <div style="color:#8b949e;">Deputy Manager (Mining), Nakrakonda Kumardihi B Colliery, Bankola Area, ECL, CIL</div>
+          <div style="margin-top:4px;"><a href="mailto:cil.halder.arpan@gmail.com" style="color:#58a6ff; text-decoration:none;">cil.halder.arpan@gmail.com</a></div>
+        </div>
+        <strong style="font-size:11px; text-transform:uppercase; letter-spacing:0.4px; color:#8b949e;">Documentation &amp; Guides</strong>
+        <div class="ai-help-links">
+          <a class="ai-help-link" href="./docs/MODELING_STRATEGIES.md" target="_blank">Modeling Strategies<span>Shaft leakage, goaf, overcasts &amp; aux ducts</span></a>
+          <a class="ai-help-link" href="./docs/AI_SOLVER_LOG_GUIDE.md" target="_blank">AI Solver Log Guide<span>Read Verbose Log &amp; fix convergence</span></a>
+          <a class="ai-help-link" href="./docs/DESIGN_TUTORIAL.md" target="_blank">Design &amp; Fan Tutorial<span>Circuit rules &amp; fan attachment</span></a>
+          <a class="ai-help-link" href="./docs/DEVELOPER_GUIDE.md" target="_blank">Developer Guide<span>Schema, solver math &amp; architecture</span></a>
+        </div>
+        <div style="font-size:11.5px; color:#8b949e;">
+          <strong>Quick Tips:</strong> Use <b>Check Network</b> in Plan Digitizer before solving, and enable <b>Verbose Log</b> in Studio's Solver Log or click <b>Get AI Context</b> in the AI Assistant drawer for full diagnostics.
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(helpModal);
+  helpFab.addEventListener('click', () => helpModal.classList.remove('hidden'));
+  helpModal.querySelector('#mv3d-help-close').addEventListener('click', () => helpModal.classList.add('hidden'));
+  helpModal.addEventListener('click', ev => { if (ev.target === helpModal) helpModal.classList.add('hidden'); });
 
   const drawer = document.createElement('div');
   drawer.id = 'ai-harness-drawer';
