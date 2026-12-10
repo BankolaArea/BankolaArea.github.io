@@ -571,6 +571,7 @@
       'simple_split_fan.mv3d.json': 'Simple 4-junction parallel split circuit with a surface exhaust fan and curved bypass airway.',
       'multilevel_mine.mv3d.json': '2-level decline & shaft mine with 4 working panels, return raise, and primary exhaust fan.',
       'multi_seam_coal_mine.xlsx': 'Multi-seam coal mine Excel workbook imported directly into 3D.',
+      'realistic_2seam_bp_30x30.xlsx': 'Realistic 2-seam 30 m × 30 m B&P mine (547J/934B) with 4-heading pillar trunk, 90° overcast turn-offs, brattice/doors, and 2 depillaring goaf panels.',
       'huge_2seam_multipanel_30x30.xlsx': 'Large 2-seam 30 m × 30 m multi-panel Bord-and-Pillar network (1,111 junctions, 1,771 branches).',
     };
 

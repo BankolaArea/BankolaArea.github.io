@@ -99,4 +99,5 @@ You can import any of these `.mv3d.json` models into **MineVent3D Studio** (`ind
 | [bp_shaft_leakage_overcast.mv3d.json](../samples/bp_shaft_leakage_overcast.mv3d.json) | 4-heading × 5-crosscut B&P panel (`30 m × 30 m` pillars), pit-bottom & surface airlock leakage, 4 m overcast ramp (`z = -176 m`), and return regulator | 29 junctions, 45 branches |
 | [bp_goaf_bleeder_leakage.mv3d.json](../samples/bp_goaf_bleeder_leakage.mv3d.json) | Active B&P development panel + sealed depillaring goaf with perimeter stoppings, internal caved-zone resistance matrix, and surface subsidence crack | 25 junctions, 35 branches |
 | [bp_aux_duct_dev_heading.mv3d.json](../samples/bp_aux_duct_dev_heading.mv3d.json) | 4-heading × 4-crosscut B&P panel with haulage door leakage plus forcing & exhausting auxiliary fan + 600 mm duct loops in 60 m blind advance headings | 23 junctions, 35 branches |
+| [realistic_2seam_bp_30x30.xlsx](../samples/realistic_2seam_bp_30x30.xlsx) | 2-seam 30 m × 30 m B&P mine with 4-heading pillar trunk (no spider lines), 90° overcast turn-offs, brattice/doors, pit-bottom airlocks, and 2 depillaring goaf panels | 547 junctions, 934 branches |
 
