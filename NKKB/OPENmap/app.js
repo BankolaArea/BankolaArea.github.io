@@ -264,8 +264,8 @@ const state = {
   // 📐 4. OCP EXTENT LEASEHOLD BOUNDARY DEFAULTS
   // =========================================================================
   boundaryVisible: true,     // true = boundary visible on map load, false = hidden by default
-  boundaryColor: "#ff9800",  // Border & point color hex (e.g. #ff9800 orange, #00e5ff cyan, #10b981 emerald, #ef4444 red)
-  boundaryOpacity: 0.15,     // Polygon fill opacity: 0.0 (transparent) to 1.0 (completely solid)
+  boundaryColor: "#0000ff",  // Border & point color hex (e.g. #0000ff blue, #ff00ff magenta, #ff9800 orange, #00e5ff cyan, #10b981 emerald, #ef4444 red)
+  boundaryOpacity: 0.05,     // Polygon fill opacity: 0.0 (transparent) to 1.0 (completely solid)
 
   // =========================================================================
   // 🎛️ 5. DEFAULT GPU RASTER IMAGE ENHANCEMENT FILTERS (WebGL)
@@ -441,6 +441,7 @@ function initSentinelCogLayers() {
       });
     } catch (err) {
       console.warn("WebGLTile GeoTIFF fallback:", err);
+      if (window.AppTelemetry) window.AppTelemetry.trackError("cog_layer_init", err.message);
       // Fallback raster tile source
       layer = new ol.layer.Tile({
         title: cfg.name,
@@ -483,8 +484,8 @@ function initVectorBoundaryLayer() {
   });
 
   // Read developer defaults from state
-  const bColor = state.boundaryColor || "#ff9800";
-  const bOpacity = typeof state.boundaryOpacity === "number" ? state.boundaryOpacity : 0.25;
+  const bColor = state.boundaryColor || "#0000ff";
+  const bOpacity = typeof state.boundaryOpacity === "number" ? state.boundaryOpacity : 0.05;
   const bVis = state.boundaryVisible !== undefined ? state.boundaryVisible : true;
 
   state.vectorLayer = new ol.layer.Vector({
@@ -498,9 +499,12 @@ function initVectorBoundaryLayer() {
 function createVectorStyle(borderColor, fillOpacity) {
   // Convert hex to rgba
   const hex = borderColor.replace("#", "");
-  const r = parseInt(hex.substring(0, 2), 16) || 255;
-  const g = parseInt(hex.substring(2, 4), 16) || 152;
-  const b = parseInt(hex.substring(4, 6), 16) || 0;
+  const rVal = parseInt(hex.substring(0, 2), 16);
+  const gVal = parseInt(hex.substring(2, 4), 16);
+  const bVal = parseInt(hex.substring(4, 6), 16);
+  const r = Number.isNaN(rVal) ? 0 : rVal;
+  const g = Number.isNaN(gVal) ? 0 : gVal;
+  const b = Number.isNaN(bVal) ? 255 : bVal;
 
   return new ol.style.Style({
     stroke: new ol.style.Stroke({
@@ -513,7 +517,7 @@ function createVectorStyle(borderColor, fillOpacity) {
     }),
     image: new ol.style.Circle({
       radius: 6,
-      fill: new ol.style.Fill({ color: "#ff9800" }),
+      fill: new ol.style.Fill({ color: `rgb(${r}, ${g}, ${b})` }),
       stroke: new ol.style.Stroke({ color: "#ffffff", width: 2 })
     })
   });
@@ -804,10 +808,17 @@ async function processAndSaveKmlFile(file) {
         addCustomKmlToMap(record, features, true);
         renderCustomKmlCard(record);
         updateVectorLayerCountBadge();
+        if (window.AppTelemetry) {
+          window.AppTelemetry.trackInteraction("kml_upload", {
+            feature_count: features.length,
+            size_kb: Math.round((file.size || 0) / 1024)
+          });
+        }
 
         resolve(record);
       } catch (err) {
         console.error("Error parsing uploaded KML:", err);
+        if (window.AppTelemetry) window.AppTelemetry.trackError("kml_parse", err.message);
         showToast(`Error parsing KML: ${file.name}`);
         resolve(null);
       }
@@ -1006,6 +1017,7 @@ async function deleteSingleCustomKml(id, name) {
   if (card) card.remove();
 
   updateVectorLayerCountBadge();
+  if (window.AppTelemetry) window.AppTelemetry.trackInteraction("kml_delete", { count: 1 });
   showToast(`Deleted "${name || "KML layer"}" from map & IndexedDB`);
 }
 
@@ -1035,6 +1047,7 @@ async function clearAllCustomKmlLayers() {
   if (container) container.innerHTML = "";
 
   updateVectorLayerCountBadge();
+  if (window.AppTelemetry) window.AppTelemetry.trackInteraction("kml_clear_all", { count: count });
   showToast(`Cleared ${count} custom KML layer(s). Default OCP Extent boundary preserved.`);
 }
 
@@ -1078,6 +1091,7 @@ function setupSidebarUI() {
       const targetId = btn.getAttribute("data-tab");
       const targetPane = document.getElementById(targetId);
       if (targetPane) targetPane.classList.add("active");
+      if (window.AppTelemetry) window.AppTelemetry.trackInteraction("tab_switch", { tab: targetId });
     });
   });
 
@@ -1175,7 +1189,12 @@ function setupSidebarUI() {
 
   // Navigation Header Buttons
   const btnFitExtent = document.getElementById("btnFitExtent");
-  if (btnFitExtent) btnFitExtent.addEventListener("click", fitToPartBExtent);
+  if (btnFitExtent) {
+    btnFitExtent.addEventListener("click", () => {
+      fitToPartBExtent();
+      if (window.AppTelemetry) window.AppTelemetry.trackInteraction("fit_extent");
+    });
+  }
   const btnZoomToPit = document.getElementById("btnZoomToPit");
   if (btnZoomToPit) btnZoomToPit.addEventListener("click", fitToPartBExtent);
 
@@ -1204,6 +1223,7 @@ function setupSidebarUI() {
   const btnReloadQgs = document.getElementById("btnReloadQgs");
   if (btnReloadQgs) {
     btnReloadQgs.addEventListener("click", () => {
+      if (window.AppTelemetry) window.AppTelemetry.trackInteraction("reload_qgs");
       loadAndParseQgsProject(true);
     });
   }
@@ -1401,12 +1421,20 @@ function switchBaseMap(activeKey) {
   Object.keys(state.baseLayers).forEach(key => {
     state.baseLayers[key].setVisible(key === activeKey);
   });
+  if (window.AppTelemetry) window.AppTelemetry.trackInteraction("basemap_switch", { basemap: activeKey });
   showToast(`Switched Base Map to ${state.baseLayers[activeKey].get("title")}`);
 }
 
 function switchActiveRasterScene(layerId, showBanner = true) {
   state.activeRasterId = layerId;
   const cfg = SENTINEL_LAYERS_CONFIG.find(c => c.id === layerId);
+  if (window.AppTelemetry) {
+    window.AppTelemetry.trackInteraction(
+      "scene_switch",
+      { scene_id: layerId, date: cfg ? cfg.date : null },
+      400
+    );
+  }
 
   // Update UI cards
   document.querySelectorAll(".raster-layer-card").forEach(c => c.classList.remove("active-scene"));
@@ -1480,6 +1508,18 @@ function setupFilterControls() {
     lblGamma.textContent = `${(state.rasterFilters.gamma / 100).toFixed(1)}x`;
 
     applyRasterFilters();
+    if (window.AppTelemetry) {
+      window.AppTelemetry.trackCalculation(
+        "raster_fx_adjust",
+        {
+          brightness: state.rasterFilters.brightness,
+          contrast: state.rasterFilters.contrast,
+          saturation: state.rasterFilters.saturation,
+          gamma: state.rasterFilters.gamma
+        },
+        900
+      );
+    }
   }
 
   rngBrightness.addEventListener("input", update);
@@ -1498,7 +1538,9 @@ function setupFilterControls() {
     btn.addEventListener("click", () => {
       presetBtns.forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      applyPreset(btn.getAttribute("data-preset"));
+      const presetName = btn.getAttribute("data-preset");
+      applyPreset(presetName);
+      if (window.AppTelemetry) window.AppTelemetry.trackInteraction("raster_preset", { preset: presetName });
     });
   });
 }
@@ -1772,7 +1814,16 @@ function setupMeasureTool() {
         });
       });
 
-      draw.on("drawend", () => {
+      draw.on("drawend", (evt) => {
+        if (window.AppTelemetry && evt && evt.feature) {
+          const geom = evt.feature.getGeometry();
+          const lengthM = geom ? Math.round(ol.sphere.getLength(geom)) : 0;
+          const coords = geom && geom.getCoordinates ? geom.getCoordinates() : [];
+          window.AppTelemetry.trackCalculation("measure_distance", {
+            length_m: lengthM,
+            vertices: coords.length
+          });
+        }
         showToast("Measurement complete. Click Measure button again to clear.");
       });
 
@@ -1837,6 +1888,18 @@ function setupMapEvents() {
     }
     // Reapply raster CSS filters on canvas render
     applyRasterFilters();
+    if (window.AppTelemetry) {
+      window.AppTelemetry.trackCalculation(
+        "raster_fx_adjust",
+        {
+          brightness: state.rasterFilters.brightness,
+          contrast: state.rasterFilters.contrast,
+          saturation: state.rasterFilters.saturation,
+          gamma: state.rasterFilters.gamma
+        },
+        900
+      );
+    }
   });
 }
 
@@ -2155,6 +2218,7 @@ async function loadAndParseQgsProject(isLiveReload = false) {
     }
   } catch (err) {
     console.warn("Could not fetch Part B.qgs directly (running via file:/// or network issue), using embedded fallback:", err.message);
+    if (window.AppTelemetry) window.AppTelemetry.trackError("qgs_load", err.message);
     renderFallbackQgsMetadata();
   }
 }
@@ -2513,4 +2577,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadAndParseQgsProject(false);
   // 2. Initialize the OpenLayers Map Engine and UI with the live project layers
   initWebGisMap();
+  // 3. Log initial page view
+  if (window.AppTelemetry) {
+    window.AppTelemetry.trackPageView({
+      default_scene: state.activeRasterId,
+      default_basemap: state.activeBaseKey,
+      view_mode: state.viewMode
+    });
+  }
 });
