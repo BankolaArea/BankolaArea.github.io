@@ -1411,6 +1411,19 @@ document.getElementById('btn-del-layer').addEventListener('click', () => {
   showToast(`Deleted layer ${cur.name}`);
 });
 
+document.getElementById('btn-move-layer-items').addEventListener('click', () => {
+  const cur = activeLayer();
+  const targetId = document.getElementById('move-layer-target').value;
+  const target = state.layers.find(l => l.id === targetId);
+  if (!target || target.id === cur.id) return;
+  const moving = state.junctions.filter(j => j.layerId === cur.id);
+  if (!moving.length) { showToast(`No junctions in ${cur.name} to move`); return; }
+  pushHistory();
+  for (const j of moving) j.layerId = target.id;
+  refreshUI();
+  showToast(`Moved ${moving.length} junction(s) from ${cur.name} to ${target.name}`, 'ok');
+});
+
 document.getElementById('layer-name').addEventListener('input', e => { activeLayer().name = e.target.value; renderLayerList(); saveSession(); });
 document.getElementById('layer-z').addEventListener('change', e => {
   const cur = activeLayer();
@@ -2278,18 +2291,47 @@ function renderLayerList() {
     const vis = l.visible !== false;
     const zBadge = (l.z != null && Number.isFinite(Number(l.z))) ? `Z=${l.z}m · ` : '';
     div.innerHTML = `
-      <label class="row" style="gap:6px; cursor:pointer; flex:1;" onclick="event.stopPropagation()">
+      <label class="row" style="gap:6px; cursor:pointer; flex:1; min-width:0;" onclick="event.stopPropagation()">
         <input type="checkbox" data-vis="${l.id}" ${vis ? 'checked' : ''} title="Toggle layer visibility" />
-        <span>${l.name}</span>
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${l.name}</span>
       </label>
-      <span class="muted">${zBadge}${Math.round((l.opacity ?? 0.85) * 100)}%</span>`;
+      <span class="muted" style="font-size:10px;">${zBadge}${Math.round((l.opacity ?? 0.85) * 100)}%</span>
+      <button type="button" class="btn" data-sel-layer="${l.id}" style="padding:1px 5px; font-size:10px;" title="Select all junctions & branches in ${l.name} for batch edit" onclick="event.stopPropagation()">Sel</button>`;
     div.querySelector('input[data-vis]').addEventListener('change', e => {
       l.visible = e.target.checked;
       saveSession();
       draw();
     });
+    div.querySelector('button[data-sel-layer]').addEventListener('click', () => {
+      state.selected = null;
+      state.multiSelected.junctions.clear();
+      state.multiSelected.branches.clear();
+      const jInLayer = new Set();
+      for (const j of state.junctions) {
+        if (j.layerId === l.id) {
+          state.multiSelected.junctions.add(j.id);
+          jInLayer.add(j.id);
+        }
+      }
+      for (const b of state.branches) {
+        if (jInLayer.has(b.from_junction) && jInLayer.has(b.to_junction)) {
+          state.multiSelected.branches.add(b.id);
+        }
+      }
+      if (state.mode !== 'select') setMode('select');
+      refreshUI(false);
+      showToast(`Selected ${state.multiSelected.junctions.size}J, ${state.multiSelected.branches.size}B in ${l.name}`);
+    });
     div.addEventListener('click', () => { state.activeLayerId = l.id; refreshUI(); });
     list.appendChild(div);
+  }
+  const moveSel = document.getElementById('move-layer-target');
+  if (moveSel) {
+    const others = state.layers.filter(l => l.id !== state.activeLayerId);
+    moveSel.innerHTML = others.length
+      ? others.map(l => `<option value="${l.id}">To: ${l.name}</option>`).join('')
+      : '<option value="">(Add another layer)</option>';
+    document.getElementById('btn-move-layer-items').disabled = others.length === 0;
   }
   const cur = activeLayer();
   document.getElementById('layer-name').value = cur.name;
@@ -2374,15 +2416,31 @@ document.getElementById('bj-apply').addEventListener('click', () => {
   const ids = state.multiSelected.junctions;
   if (!ids.size) return;
   const zRaw = document.getElementById('bj-z').value;
+  const zOffRaw = document.getElementById('bj-z-off').value;
   const lockVal = document.getElementById('bj-rl-lock').value;
   const surfVal = document.getElementById('bj-surf').value;
   const layerVal = document.getElementById('bj-layer').value;
+  const syncLayerZ = document.getElementById('bj-layer-z').checked;
+  const targetLayer = layerVal ? state.layers.find(l => l.id === layerVal) : null;
   pushHistory();
   const changedZ = new Set();
   for (const j of state.junctions) {
     if (!ids.has(j.id)) continue;
+    if (layerVal) {
+      j.layerId = layerVal;
+      if (syncLayerZ && targetLayer) {
+        j.z = computeDipRL(j.x, j.y, targetLayer);
+        j.is_surface = j.z === 0;
+        changedZ.add(j.id);
+      }
+    }
     if (zRaw !== '' && Number.isFinite(Number(zRaw))) {
       j.z = Number(zRaw);
+      j.is_surface = j.z === 0;
+      j.rl_locked = true;
+      changedZ.add(j.id);
+    } else if (zOffRaw !== '' && Number.isFinite(Number(zOffRaw)) && Number(zOffRaw) !== 0) {
+      j.z = Number(((Number(j.z) || 0) + Number(zOffRaw)).toFixed(2));
       j.is_surface = j.z === 0;
       j.rl_locked = true;
       changedZ.add(j.id);
@@ -2391,11 +2449,25 @@ document.getElementById('bj-apply').addEventListener('click', () => {
     else if (lockVal === 'false') j.rl_locked = false;
     if (surfVal === 'true') j.is_surface = true;
     else if (surfVal === 'false') j.is_surface = false;
-    if (layerVal) j.layerId = layerVal;
   }
   if (changedZ.size) recomputeConnectedBranchLengths(changedZ);
+  document.getElementById('bj-z-off').value = '';
   refreshUI();
   showToast(`Updated ${ids.size} junction(s)`, 'ok');
+});
+
+document.getElementById('bj-sel-branches').addEventListener('click', () => {
+  const jIds = state.multiSelected.junctions;
+  if (!jIds.size) return;
+  let added = 0;
+  for (const b of state.branches) {
+    if (jIds.has(b.from_junction) && jIds.has(b.to_junction) && !state.multiSelected.branches.has(b.id)) {
+      state.multiSelected.branches.add(b.id);
+      added++;
+    }
+  }
+  refreshUI(false);
+  showToast(added ? `Added ${added} connected branch(es)` : 'No additional internal branches found');
 });
 
 document.getElementById('bb-apply').addEventListener('click', () => {
@@ -2633,8 +2705,32 @@ function getFilteredSortedBranches() {
   return rows;
 }
 
+const sheetChecked = { junctions: new Set(), branches: new Set() };
+const lastCheckedId = { junctions: null, branches: null };
+const lastEditedSheetField = { junctions: 'z', branches: 'area_m2' };
+
+function updateBulkApplyLabels() {
+  const jCnt = sheetChecked.junctions.size;
+  const bCnt = sheetChecked.branches.size;
+  const jBtn = document.getElementById('btn-bulk-j-apply');
+  const bBtn = document.getElementById('btn-bulk-b-apply');
+  if (jBtn) jBtn.textContent = jCnt > 0 ? `Apply to Checked (${jCnt})` : 'Apply to Filtered';
+  if (bBtn) bBtn.textContent = bCnt > 0 ? `Apply to Checked (${bCnt})` : 'Apply to Filtered';
+  const fdBtn = document.getElementById('btn-sheet-fill-down');
+  if (fdBtn) {
+    const cnt = activeSheet === 'junctions' ? jCnt : (activeSheet === 'branches' ? bCnt : 0);
+    fdBtn.disabled = cnt < 2;
+    fdBtn.title = cnt >= 2
+      ? `Fill '${lastEditedSheetField[activeSheet]}' from first checked row to ${cnt - 1} other(s) (Ctrl+D)`
+      : 'Check 2+ rows to Fill Down (Ctrl+D)';
+  }
+}
+
 document.getElementById('btn-bulk-j-apply').addEventListener('click', () => {
-  const rows = getFilteredSortedJunctions();
+  const filtered = getFilteredSortedJunctions();
+  const rows = sheetChecked.junctions.size > 0
+    ? filtered.filter(j => sheetChecked.junctions.has(j.id))
+    : filtered;
   if (!rows.length) { showToast('No matching junctions.', 'err'); return; }
   const field = document.getElementById('bulk-j-field').value;
   pushHistory();
@@ -2656,7 +2752,10 @@ document.getElementById('btn-bulk-j-apply').addEventListener('click', () => {
 });
 
 document.getElementById('btn-bulk-b-apply').addEventListener('click', () => {
-  const rows = getFilteredSortedBranches();
+  const filtered = getFilteredSortedBranches();
+  const rows = sheetChecked.branches.size > 0
+    ? filtered.filter(b => sheetChecked.branches.has(b.id))
+    : filtered;
   if (!rows.length) { showToast('No matching branches.', 'err'); return; }
   const field = document.getElementById('bulk-b-field').value;
   const raw = document.getElementById('bulk-b-val').value;
@@ -2667,6 +2766,32 @@ document.getElementById('btn-bulk-b-apply').addEventListener('click', () => {
   refreshUI();
   showToast(`Updated ${rows.length} branch(es)`, 'ok');
 });
+
+function fillDownCheckedRows() {
+  if (activeSheet !== 'junctions' && activeSheet !== 'branches') return;
+  const checkedSet = sheetChecked[activeSheet];
+  const allRows = activeSheet === 'junctions' ? getFilteredSortedJunctions() : getFilteredSortedBranches();
+  const rows = allRows.filter(r => checkedSet.has(r.id));
+  if (rows.length < 2) { showToast('Check at least 2 rows to Fill Down', 'err'); return; }
+  const field = lastEditedSheetField[activeSheet];
+  const src = rows[0];
+  const val = src[field];
+  pushHistory();
+  const changedZ = new Set();
+  for (let i = 1; i < rows.length; i++) {
+    rows[i][field] = val;
+    if (activeSheet === 'junctions' && field === 'z') {
+      rows[i].is_surface = Number(val) === 0;
+      rows[i].rl_locked = true;
+      changedZ.add(rows[i].id);
+    }
+  }
+  if (changedZ.size) recomputeConnectedBranchLengths(changedZ);
+  refreshUI();
+  showToast(`Filled ${field} (${val ?? ''}) down to ${rows.length - 1} row(s)`, 'ok');
+}
+
+document.getElementById('btn-sheet-fill-down').addEventListener('click', fillDownCheckedRows);
 
 document.getElementById('btn-sheet-add').addEventListener('click', () => {
   pushHistory();
@@ -2732,7 +2857,9 @@ function renderSpreadsheet() {
   if (activeSheet === 'junctions') {
     const rows = getFilteredSortedJunctions();
     matchBadge.textContent = rows.length !== state.junctions.length ? `Showing ${rows.length} / ${state.junctions.length}` : '';
+    const allChk = rows.length > 0 && rows.every(j => sheetChecked.junctions.has(j.id));
     thead.innerHTML = `<tr>
+      <th style="width:26px; text-align:center;"><input type="checkbox" id="sheet-chk-all" ${allChk ? 'checked' : ''} title="Check/Uncheck all visible rows" /></th>
       <th class="sortable" data-sort="id">ID${sortIndicator('junctions', 'id')}</th>
       <th class="sortable" data-sort="x">X (m)${sortIndicator('junctions', 'x')}</th>
       <th class="sortable" data-sort="y">Y (m)${sortIndicator('junctions', 'y')}</th>
@@ -2745,8 +2872,10 @@ function renderSpreadsheet() {
       if (state.selected?.kind === 'junction' && state.selected.id === j.id) tr.className = 'selected-row';
       tr.dataset.kind = 'junction';
       tr.dataset.id = j.id;
+      const isChk = sheetChecked.junctions.has(j.id);
       const layerOpts = state.layers.map(l => `<option value="${l.id}" ${l.id === j.layerId ? 'selected' : ''}>${l.name}</option>`).join('');
       tr.innerHTML = `
+        <td style="text-align:center;"><input type="checkbox" class="sheet-row-chk" data-chk-id="${j.id}" ${isChk ? 'checked' : ''} /></td>
         <td><input data-f="id" type="text" value="${j.id}" /></td>
         <td><input data-f="x" type="number" step="0.5" value="${j.x}" /></td>
         <td><input data-f="y" type="number" step="0.5" value="${j.y}" /></td>
@@ -2757,10 +2886,13 @@ function renderSpreadsheet() {
         <td><button class="btn btn-danger" data-del="1" style="padding:2px 6px;">&times;</button></td>`;
       tbody.appendChild(tr);
     }
+    updateBulkApplyLabels();
   } else if (activeSheet === 'branches') {
     const rows = getFilteredSortedBranches();
     matchBadge.textContent = rows.length !== state.branches.length ? `Showing ${rows.length} / ${state.branches.length}` : '';
+    const allChk = rows.length > 0 && rows.every(b => sheetChecked.branches.has(b.id));
     thead.innerHTML = `<tr>
+      <th style="width:26px; text-align:center;"><input type="checkbox" id="sheet-chk-all" ${allChk ? 'checked' : ''} title="Check/Uncheck all visible rows" /></th>
       <th class="sortable" data-sort="id">ID${sortIndicator('branches', 'id')}</th>
       <th class="sortable" data-sort="from_junction">From${sortIndicator('branches', 'from_junction')}</th>
       <th class="sortable" data-sort="to_junction">To${sortIndicator('branches', 'to_junction')}</th>
@@ -2778,8 +2910,10 @@ function renderSpreadsheet() {
       if (state.selected?.kind === 'branch' && state.selected.id === b.id) tr.className = 'selected-row';
       tr.dataset.kind = 'branch';
       tr.dataset.id = b.id;
+      const isChk = sheetChecked.branches.has(b.id);
       const typeOpts = types.map(t => `<option value="${t}" ${t === b.airway_type ? 'selected' : ''}>${t}</option>`).join('');
       tr.innerHTML = `
+        <td style="text-align:center;"><input type="checkbox" class="sheet-row-chk" data-chk-id="${b.id}" ${isChk ? 'checked' : ''} /></td>
         <td><input data-f="id" type="text" value="${b.id}" /></td>
         <td><input data-f="from_junction" type="text" value="${b.from_junction}" /></td>
         <td><input data-f="to_junction" type="text" value="${b.to_junction}" /></td>
@@ -2793,6 +2927,7 @@ function renderSpreadsheet() {
         <td><button class="btn btn-danger" data-del="1" style="padding:2px 6px;">&times;</button></td>`;
       tbody.appendChild(tr);
     }
+    updateBulkApplyLabels();
   } else {
     const q = (document.getElementById('sheet-filter').value || '').trim().toLowerCase();
     const rows = state.fanRows.map((r, idx) => ({ ...r, idx })).filter(r => !q || r.id.toLowerCase().includes(q) || r.name.toLowerCase().includes(q));
@@ -2817,6 +2952,34 @@ document.getElementById('sheet-body').addEventListener('click', e => {
   const tr = e.target.closest('tr');
   if (!tr) return;
   const kind = tr.dataset.kind, id = tr.dataset.id;
+  if (e.target.classList.contains('sheet-row-chk')) {
+    const chkId = e.target.dataset.chkId;
+    const set = sheetChecked[activeSheet];
+    if (!set) return;
+    if (e.shiftKey && lastCheckedId[activeSheet]) {
+      const allChks = [...document.getElementById('sheet-body').querySelectorAll('.sheet-row-chk')];
+      const i1 = allChks.findIndex(c => c.dataset.chkId === lastCheckedId[activeSheet]);
+      const i2 = allChks.findIndex(c => c.dataset.chkId === chkId);
+      if (i1 >= 0 && i2 >= 0) {
+        const [lo, hi] = i1 < i2 ? [i1, i2] : [i2, i1];
+        for (let k = lo; k <= hi; k++) {
+          const cid = allChks[k].dataset.chkId;
+          if (e.target.checked) set.add(cid); else set.delete(cid);
+          allChks[k].checked = e.target.checked;
+        }
+      }
+    } else {
+      if (e.target.checked) set.add(chkId); else set.delete(chkId);
+    }
+    lastCheckedId[activeSheet] = chkId;
+    const hdrChk = document.getElementById('sheet-chk-all');
+    if (hdrChk) {
+      const allChks = [...document.getElementById('sheet-body').querySelectorAll('.sheet-row-chk')];
+      hdrChk.checked = allChks.length > 0 && allChks.every(c => c.checked);
+    }
+    updateBulkApplyLabels();
+    return;
+  }
   if (e.target.dataset.del) {
     pushHistory();
     if (kind === 'junction') {
@@ -2911,7 +3074,34 @@ const SHEET_COLS = {
   fans: ['id', 'name', 'flow_m3s', 'pressure_pa'],
 };
 
+document.getElementById('sheet-head').addEventListener('change', e => {
+  if (e.target.id !== 'sheet-chk-all') return;
+  const set = sheetChecked[activeSheet];
+  if (!set) return;
+  const allChks = [...document.getElementById('sheet-body').querySelectorAll('.sheet-row-chk')];
+  for (const c of allChks) {
+    c.checked = e.target.checked;
+    if (e.target.checked) set.add(c.dataset.chkId);
+    else set.delete(c.dataset.chkId);
+  }
+  updateBulkApplyLabels();
+});
+
+document.getElementById('sheet-body').addEventListener('focusin', e => {
+  const f = e.target.dataset?.f;
+  if (!f || f === 'id' || f === 'from_junction' || f === 'to_junction') return;
+  if (activeSheet === 'junctions' || activeSheet === 'branches') {
+    lastEditedSheetField[activeSheet] = f;
+    updateBulkApplyLabels();
+  }
+});
+
 document.getElementById('sheet-body').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+    e.preventDefault();
+    fillDownCheckedRows();
+    return;
+  }
   const field = e.target.dataset?.f;
   const tr = e.target.closest('tr');
   if (!field || !tr) return;

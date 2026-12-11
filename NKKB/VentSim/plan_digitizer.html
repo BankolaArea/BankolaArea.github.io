@@ -748,6 +748,10 @@
             </div>
           </div>
           <div id="layer-list"></div>
+          <div class="row" style="margin-top:8px; gap:4px;" title="Move all junctions from the active layer into another layer">
+            <select id="move-layer-target" style="flex:1; min-width:0;"></select>
+            <button id="btn-move-layer-items" class="btn" title="Move all junctions from active layer to selected target layer">Move All &rarr;</button>
+          </div>
         </div>
 
         <div class="sec">
@@ -918,6 +922,7 @@
                 <button id="btn-sheet-filters" class="btn"
                   title="Toggle Advanced Filters, Spatial Sort & Bulk Edit">Filters</button>
                 <button id="btn-sheet-add" class="btn btn-primary">+ Add Row</button>
+                <button id="btn-sheet-fill-down" class="btn" title="Copy last-edited column from first checked row down to all other checked rows (Ctrl+D)">Fill &darr;</button>
                 <span id="sheet-match-count" class="muted" style="font-size:11px;"></span>
               </div>
               <div class="row">
@@ -1089,19 +1094,28 @@
               <div class="muted" style="font-weight:600; margin-bottom:6px;">Junctions (<span id="bj-cnt">0</span>)</div>
               <div class="row">
                 <div class="field" style="flex:1;"><label>Set Z / RL (m)</label><input id="bj-z" type="number" step="1" placeholder="Keep" /></div>
+                <div class="field" style="flex:1;"><label>Offset Z (&plusmn;m)</label><input id="bj-z-off" type="number" step="1" placeholder="e.g. -30" /></div>
+              </div>
+              <div class="row">
                 <div class="field" style="flex:1;"><label>RL Lock</label>
                   <select id="bj-rl-lock"><option value="">No Change</option><option value="true">Lock RL</option><option value="false">Unlock RL</option></select>
                 </div>
-              </div>
-              <div class="row">
                 <div class="field" style="flex:1;"><label>Surface</label>
                   <select id="bj-surf"><option value="">No Change</option><option value="true">TRUE</option><option value="false">FALSE</option></select>
                 </div>
+              </div>
+              <div class="row" style="align-items:flex-end;">
                 <div class="field" style="flex:1;"><label>Move to Layer</label>
                   <select id="bj-layer"><option value="">No Change</option></select>
                 </div>
+                <label class="row muted" style="gap:4px; margin-bottom:10px; font-size:11px; cursor:pointer;" title="Also apply target layer base Z / dip RL to moved junctions">
+                  <input id="bj-layer-z" type="checkbox" /> Sync Z
+                </label>
               </div>
-              <button id="bj-apply" class="btn btn-primary" style="width:100%;">Apply to Selected Junctions</button>
+              <div class="row">
+                <button id="bj-apply" class="btn btn-primary" style="flex:1;">Apply to Junctions</button>
+                <button id="bj-sel-branches" class="btn" title="Also select all branches connected to these junctions">+ Branches</button>
+              </div>
             </div>
 
             <div id="batch-b-box" class="hidden" style="border:1px solid var(--border); border-radius:6px; padding:8px; margin-bottom:8px; background:#0d1117;">
