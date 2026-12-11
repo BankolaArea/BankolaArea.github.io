@@ -9,7 +9,7 @@
 
   // Optional: set an ingest-only telemetry key here for GitHub Pages deployments,
   // or set localStorage.setItem('mv3d_telemetry_api_key', '<key>') in browser.
-  const DEFAULT_TELEMETRY_API_KEY = '';
+  const DEFAULT_TELEMETRY_API_KEY = 'mvs3d';
 
   const STORAGE_KEYS = {
     apiKey: 'mv3d_telemetry_api_key',

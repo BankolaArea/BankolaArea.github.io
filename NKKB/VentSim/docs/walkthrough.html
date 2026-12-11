@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -22,7 +23,9 @@
       --code-bg: #0b0f14;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     html {
       scroll-behavior: smooth;
@@ -203,14 +206,19 @@
       color: #79c0ff;
     }
 
-    p { margin: 0 0 14px; }
+    p {
+      margin: 0 0 14px;
+    }
 
-    ul, ol {
+    ul,
+    ol {
       margin: 0 0 16px;
       padding-left: 22px;
     }
 
-    li { margin-bottom: 6px; }
+    li {
+      margin-bottom: 6px;
+    }
 
     code {
       background: var(--code-bg);
@@ -258,8 +266,13 @@
       border-left: 4px solid var(--primary);
     }
 
-    .callout.tip { border-left-color: var(--accent); }
-    .callout.warn { border-left-color: var(--warn); }
+    .callout.tip {
+      border-left-color: var(--accent);
+    }
+
+    .callout.warn {
+      border-left-color: var(--warn);
+    }
 
     .callout-title {
       font-weight: 700;
@@ -269,8 +282,13 @@
       letter-spacing: 0.4px;
     }
 
-    .callout.tip .callout-title { color: var(--accent); }
-    .callout.warn .callout-title { color: var(--warn); }
+    .callout.tip .callout-title {
+      color: var(--accent);
+    }
+
+    .callout.warn .callout-title {
+      color: var(--warn);
+    }
 
     /* Figures / Screenshots */
     figure {
@@ -312,7 +330,8 @@
       overflow: hidden;
     }
 
-    th, td {
+    th,
+    td {
       text-align: left;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
@@ -324,7 +343,9 @@
       font-weight: 600;
     }
 
-    tr:last-child td { border-bottom: none; }
+    tr:last-child td {
+      border-bottom: none;
+    }
 
     .step-badge {
       display: inline-block;
@@ -351,10 +372,22 @@
     }
 
     @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-      .toc { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
-      .content { padding: 24px 18px 60px; }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .toc {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .content {
+        padding: 24px 18px 60px;
+      }
     }
+
     .wt-btn {
       background: #21262d;
       color: var(--text);
@@ -365,9 +398,13 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .wt-btn:hover { background: #30363d; }
+
+    .wt-btn:hover {
+      background: #30363d;
+    }
   </style>
 </head>
+
 <body class="mv3d-walkthrough-page">
   <header class="m-wt-topbar m-only">
     <button type="button" id="m-wt-toc-btn" class="wt-btn" aria-expanded="false">&#9776; Contents</button>
@@ -384,7 +421,8 @@
       </div>
       <div class="toc-sub" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
         <span>Walkthrough &amp; User Tutorial</span>
-        <button type="button" class="wt-btn mv3d-view-toggle" data-view-mode-toggle="1" title="Switch Desktop / Mobile Mode">Mode</button>
+        <button type="button" class="wt-btn mv3d-view-toggle" data-view-mode-toggle="1"
+          title="Switch Desktop / Mobile Mode">Mode</button>
       </div>
 
       <h4>Contents</h4>
@@ -426,29 +464,43 @@
       <section id="overview">
         <h2>1. How MineVent3D Studio Works</h2>
         <p>
-          <strong>MineVent3D Studio</strong> is a 100% client-side 3D underground mine ventilation simulator paired with an interactive
-          <strong>Raster Mine Plan Digitizer</strong>. Because it runs completely in the browser using WebGL (Three.js) and a Web Worker
-          Nodal Newton-Raphson solver, no server, installation, or license dongle is required.
+          <strong>MineVent3D Studio</strong> is a 100% client-side 3D underground mine ventilation simulator paired with
+          an interactive <strong>Raster Mine Plan Digitizer</strong>. Because it runs completely in your browser using
+          WebGL (Three.js) and a Web Worker Nodal Newton-Raphson solver, no server, installation, or license dongle is
+          required.
         </p>
         <p>
-          At its core, the software models your mine as a <strong>network of junctions (nodes) and airways (branches)</strong>:
+          <strong>Privacy &amp; Data:</strong> Your mine plans, network files, and simulation calculations stay on your
+          computer—nothing is uploaded to a simulation server. The only exceptions are error and usage
+          diagnostics collected to help improve the software, and the optional built-in <strong>AI Assistant</strong> if
+          you choose to enter your own session-only <strong>Gemini API key</strong> (or manually attach an exported
+          <code>Get AI Context</code> snapshot to an external chatbot).
+        </p>
+        <p>
+          At its core, the software models your mine as a <strong>network of junctions (nodes) and airways
+            (branches)</strong>:
         </p>
         <div class="grid-2">
           <div class="card">
             <h4>Junctions (Nodes)</h4>
-            <p>Intersections, shaft collars, pit-bottoms, and working faces with 3D coordinates <code>(x, y, z)</code>. Surface portals are marked <code>is_surface = true</code> as the <code>0 Pa</code> atmospheric datum.</p>
+            <p>Intersections, shaft collars, pit-bottoms, and working faces with 3D coordinates <code>(x, y, z)</code>.
+              Surface portals are marked <code>is_surface = true</code> as the <code>0 Pa</code> atmospheric datum.</p>
           </div>
           <div class="card">
             <h4>Airways (Branches)</h4>
-            <p>Shafts, intake trunks, working faces, return airways, stoppings, and ducting. Each branch carries length, cross-sectional area, friction factor <code>k</code>, shock loss <code>X</code>, and optional regulator or fixed-flow settings.</p>
+            <p>Shafts, intake trunks, working faces, return airways, stoppings, and ducting. Each branch carries length,
+              cross-sectional area, friction factor <code>k</code>, shock loss <code>X</code>, and optional regulator or
+              fixed-flow settings.</p>
           </div>
           <div class="card">
             <h4>Atkinson's Law Physics</h4>
-            <p>For every airway, the solver computes resistance <code>R</code> and balances pressure drop against airflow using <code>ΔP = R · |Q| · Q</code>, plus any fan pressure boost from attached fan curves.</p>
+            <p>For every airway, the solver computes resistance <code>R</code> and balances pressure drop against
+              airflow using <code>ΔP = R · |Q| · Q</code>, plus any fan pressure boost from attached fan curves.</p>
           </div>
           <div class="card">
             <h4>Nodal Newton-Raphson Solver</h4>
-            <p>Mass conservation (<code>ΣQ = 0</code>) is enforced at every underground junction simultaneously in a background Web Worker, returning exact airflows, velocities, pressure drops, and air power.</p>
+            <p>Mass conservation (<code>ΣQ = 0</code>) is enforced at every underground junction simultaneously in a
+              background Web Worker, returning exact airflows, velocities, pressure drops, and air power.</p>
           </div>
         </div>
       </section>
@@ -457,14 +509,24 @@
       <section id="why-mines">
         <h2>2. How This Helps Mines Manage Ventilation Better</h2>
         <p>
-          Ventilation officers and mining engineers rarely have time to wait for manual hand calculations or guesswork when a district changes.
+          Ventilation officers and mining engineers rarely have time to wait for manual hand calculations or guesswork
+          when a district changes.
           By keeping an up-to-date digital model of the mine in MineVent3D Studio, mines can:
         </p>
         <ul>
-          <li><strong>Quantify Air Leakage &amp; Short-Circuiting:</strong> See exactly how much intake air is lost through pit-bottom airlocks, surface evasee doors, or old panel stoppings before it ever reaches the working face.</li>
-          <li><strong>Test "What-If" Changes Safely Before Underground Work:</strong> Simulate adding a new overcast, sealing a depillaring goaf panel, adjusting a regulator, or installing an underground booster fan without risking face starvation.</li>
-          <li><strong>Verify Face Velocities &amp; Fan Duty:</strong> Check air velocity (<code>m/s</code>) and air power (<code>kW</code>) on every branch, and verify that main or auxiliary fans are operating cleanly on their curve.</li>
-          <li><strong>Turn Paper/CAD Plans into a 3D Model Fast:</strong> Trace scanned mine plans (<code>.png</code>, <code>.jpg</code>, <code>.svg</code>) or CAD <code>.dxf</code> underlays directly in the browser using the Plan Digitizer.</li>
+          <li><strong>Quantify Air Leakage &amp; Short-Circuiting:</strong> See exactly how much intake air is lost
+            through pit-bottom airlocks, surface evasee doors, or old panel stoppings before it ever reaches the working
+            face.</li>
+          <li><strong>Test "What-If" Changes Safely Before Underground Work:</strong> Simulate adding a new overcast,
+            sealing a depillaring goaf panel, adjusting a regulator, or installing an underground booster fan without
+            risking face starvation.</li>
+          <li><strong>Verify Face Velocities &amp; Fan Duty:</strong> Check air velocity (<code>m/s</code>) and air
+            power (<code>kW</code>) on every branch, and verify that main or auxiliary fans are operating cleanly on
+            their curve.</li>
+          <li><strong>Turn Paper/CAD Plans into a 3D Model Fast:</strong> Trace scanned mine plans (<code>.png</code>,
+            <code>.jpg</code>, <code>.svg</code>) or CAD <code>.dxf</code> underlays directly in the browser using the
+            Plan Digitizer.
+          </li>
         </ul>
       </section>
 
@@ -472,42 +534,68 @@
       <section id="workflow">
         <h2>3. Creating a Model of Your Mine Ventilation</h2>
         <p>
-          To get started, you only need to create (or load) a network representing your mine's portals, shafts, main trunks, panels, and fans.
+          To get started, you only need to create (or load) a network representing your mine's portals, shafts, main
+          trunks, panels, and fans.
           MineVent3D gives you three ways to do this:
         </p>
 
         <h3 id="workflow-samples"><span class="step-badge">Option A</span> Explore Built-In Sample Mines</h3>
         <p>
           When you open <code>index.html</code>, click <strong>Tutorial Guide</strong> in the top toolbar to open the
-          <strong>Sample Library &amp; Guide</strong> overlay. You can immediately load any of the pre-built Bord-and-Pillar strategy models,
+          <strong>Sample Library &amp; Guide</strong> overlay. You can immediately load any of the pre-built
+          Bord-and-Pillar strategy models,
           tutorial circuits, or multi-seam Excel mines and click <strong>Solve Airflow</strong>.
         </p>
         <figure>
           <img src="screenshots/01_studio_welcome.png" alt="MineVent3D Studio Welcome and Sample Library Overlay" />
-          <figcaption><strong>Figure 1:</strong> MineVent3D Studio workspace with the <strong>Sample Library &amp; Guide</strong> open, showing ready-to-load B&amp;P strategy models and Excel multi-seam mines.</figcaption>
+          <figcaption><strong>Figure 1:</strong> MineVent3D Studio workspace with the <strong>Sample Library &amp;
+              Guide</strong> open, showing ready-to-load B&amp;P strategy models and Excel multi-seam mines.
+          </figcaption>
         </figure>
 
-        <h3 id="workflow-digitizer"><span class="step-badge">Option B</span> Digitize Your Mine Plan (<code>plan_digitizer.html</code>)</h3>
+        <h3 id="workflow-digitizer"><span class="step-badge">Option B</span> Digitize Your Mine Plan
+          (<code>plan_digitizer.html</code>)</h3>
         <p>
-          If you have an image or CAD drawing of your mine plan, click <strong>Plan Digitizer</strong> (or <strong>Edit in Digitizer</strong> to modify an existing Studio network).
+          If you have an image or CAD drawing of your mine plan, click <strong>Plan Digitizer</strong> (or <strong>Edit
+            in Digitizer</strong> to modify an existing Studio network).
           The digitizer is built specifically for underground mine geometry:
         </p>
         <ul>
-          <li><strong>Multi-Seam &amp; Trunk Layers:</strong> Organize roadways into separate layers (e.g., <code>TRUNK</code> for main trunk roadways &amp; shafts, <code>S1</code>, <code>S2</code> for seams) with raster image or ASCII <code>.dxf</code> underlays and an optional default elevation <code>Z (m)</code> for new junctions. Layer definitions and junction <code>layerId</code> assignments are saved intrinsically inside both <code>.mv3d.json</code> and <code>.xlsx</code> for future editing.</li>
-          <li><strong>Scale Calibration:</strong> Use <strong>Scale</strong> to click two known points on your plan (e.g., a 30 m pillar) so all branch lengths are computed in real meters.</li>
-          <li><strong>Polyline (<code>P</code>) + Auto-Intersect:</strong> Draw long galleries across crosscuts and let Auto-Intersect automatically split and join intersections. Hold <code>Alt</code> while drawing to cross over another airway without connecting (for overcasts).</li>
-          <li><strong>Stamp Panel (<code>G</code>) &amp; Magic Wand (<code>W</code>):</strong> Stamp an entire Bord-and-Pillar grid in seconds or skeletonize corridors from a raster plan.</li>
-          <li><strong>Check Network &amp; Send to MineVent3D:</strong> Run automated pre-solver checks (dead-ends, missing portals, fan IDs), then click <strong>Send to MineVent3D</strong> to jump straight into 3D simulation.</li>
+          <li><strong>Multi-Seam &amp; Trunk Layers:</strong> Organize roadways into separate layers (e.g.,
+            <code>TRUNK</code> for main trunk roadways &amp; shafts, <code>S1</code>, <code>S2</code> for seams) with
+            raster image or ASCII <code>.dxf</code> underlays and an optional default elevation <code>Z (m)</code> for
+            new junctions. Layer definitions and junction <code>layerId</code> assignments are saved intrinsically
+            inside both <code>.mv3d.json</code> and <code>.xlsx</code> for future editing.
+          </li>
+          <li><strong>Scale Calibration:</strong> Use <strong>Scale</strong> to click two known points on your plan
+            (e.g., a 30 m pillar) so all branch lengths are computed in real meters.</li>
+          <li><strong>Polyline (<code>P</code>) + Auto-Intersect:</strong> Draw long galleries across crosscuts and let
+            Auto-Intersect automatically split and join intersections. Hold <code>Alt</code> while drawing to cross over
+            another airway without connecting (for overcasts).</li>
+          <li><strong>Stamp Panel (<code>G</code>) &amp; Magic Wand (<code>W</code>):</strong> Stamp an entire
+            Bord-and-Pillar grid in seconds or skeletonize corridors from a raster plan.</li>
+          <li><strong>Check Network &amp; Send to MineVent3D:</strong> Run automated pre-solver checks (dead-ends,
+            missing portals, fan IDs), then click <strong>Send to MineVent3D</strong> to jump straight into 3D
+            simulation.</li>
         </ul>
         <figure>
           <img src="screenshots/08_plan_digitizer.png" alt="Raster Mine Plan Digitizer with loaded B&P network" />
-          <figcaption><strong>Figure 2:</strong> The <strong>Raster Mine Plan Digitizer</strong> (<code>plan_digitizer.html</code>) showing directional branch arrows, seam layers, <code>Auto-Intersect</code>, <code>Stamp Panel (G)</code>, <code>Check Network</code>, and one-click <strong>Send to MineVent3D</strong>.</figcaption>
+          <figcaption><strong>Figure 2:</strong> The <strong>Raster Mine Plan Digitizer</strong>
+            (<code>plan_digitizer.html</code>) showing directional branch arrows, seam layers,
+            <code>Auto-Intersect</code>, <code>Stamp Panel (G)</code>, <code>Check Network</code>, and one-click
+            <strong>Send to MineVent3D</strong>.
+          </figcaption>
         </figure>
 
-        <h3 id="workflow-excel"><span class="step-badge">Option C</span> Excel (<code>.xlsx</code>) &amp; <code>.mv3d.json</code> Generator</h3>
+        <h3 id="workflow-excel"><span class="step-badge">Option C</span> Excel (<code>.xlsx</code>) &amp;
+          <code>.mv3d.json</code> Generator
+        </h3>
         <p>
-          For large multi-seam mines or survey spreadsheets, use <strong>Generate .mv3d.json</strong> in Studio (or export <code>.xlsx</code> from the Digitizer).
-          An Excel workbook uses <code>Junctions</code>, <code>Branches</code>, optional <code>Fans</code>, and optional <code>Layers</code> sheets (with <code>layerId</code> on junctions), making it easy to manage hundreds of airways, multiple booster fans, and seam/trunk layer organization in tabular form.
+          For large multi-seam mines or survey spreadsheets, use <strong>Generate .mv3d.json</strong> in Studio (or
+          export <code>.xlsx</code> from the Digitizer).
+          An Excel workbook uses <code>Junctions</code>, <code>Branches</code>, optional <code>Fans</code>, and optional
+          <code>Layers</code> sheets (with <code>layerId</code> on junctions), making it easy to manage hundreds of
+          airways, multiple booster fans, and seam/trunk layer organization in tabular form.
         </p>
       </section>
 
@@ -515,25 +603,40 @@
       <section id="solving">
         <h2>4. Solving, Inspecting &amp; Diagnosing Airflow</h2>
         <p>
-          Once your mine network is loaded, click <strong>Solve Airflow</strong> in the top bar. Within milliseconds, the solver computes
+          Once your mine network is loaded, click <strong>Solve Airflow</strong> in the top bar. Within milliseconds,
+          the solver computes
           the steady-state airflow in every branch and animates flow direction particles along the 3D airways:
         </p>
         <ul>
-          <li><strong>Color-Coded 3D Legend:</strong> Blue = Intake/Shaft, Green = Working Panel, Orange = Return/Exhaust, Amber = Stopping (Leakage), Red = Main/Booster Fan.</li>
-          <li><strong>Property Inspector (Right Panel):</strong> Click any branch in the 3D scene or the left <strong>Airways</strong> list to inspect or edit its Length, Area, Friction <code>k</code>, Shock Loss <code>X</code>, Regulator Resistance, Solved Airflow <code>Q</code>, Pressure Drop <code>ΔP</code>, <strong>Air Velocity (m/s)</strong>, and <strong>Air Power (kW)</strong>, then click <strong>Apply &amp; Re-Solve</strong>.</li>
+          <li><strong>Color-Coded 3D Legend:</strong> Blue = Intake/Shaft, Green = Working Panel, Orange =
+            Return/Exhaust, Amber = Stopping (Leakage), Red = Main/Booster Fan.</li>
+          <li><strong>Property Inspector (Right Panel):</strong> Click any branch in the 3D scene or the left
+            <strong>Airways</strong> list to inspect or edit its Length, Area, Friction <code>k</code>, Shock Loss
+            <code>X</code>, Regulator Resistance, Solved Airflow <code>Q</code>, Pressure Drop <code>ΔP</code>,
+            <strong>Air Velocity (m/s)</strong>, and <strong>Air Power (kW)</strong>, then click <strong>Apply &amp;
+              Re-Solve</strong>.
+          </li>
         </ul>
         <figure>
           <img src="screenshots/02_studio_solved_inspector.png" alt="Solved 3D mine network and Property Inspector" />
-          <figcaption><strong>Figure 3:</strong> Solved 3D network showing animated flow markers, <strong>Network Summary</strong> (29 junctions, 45 branches, Converged in 18 iters), and the <strong>Property Inspector</strong> for <code>B_DC_SHAFT</code> (<code>138.923 m³/s</code>, <code>9.92 m/s</code>, <code>39.48 kW</code>).</figcaption>
+          <figcaption><strong>Figure 3:</strong> Solved 3D network showing animated flow markers, <strong>Network
+              Summary</strong> (29 junctions, 45 branches, Converged in 18 iters), and the <strong>Property
+              Inspector</strong> for <code>B_DC_SHAFT</code> (<code>138.923 m³/s</code>, <code>9.92 m/s</code>,
+            <code>39.48 kW</code>).
+          </figcaption>
         </figure>
 
         <p>
-          To verify solver convergence or troubleshoot warnings (such as dead-end headings or missing fan curves), click <strong>Solver Log</strong>
-          and toggle <strong>Verbose Log</strong> to inspect the Newton-Raphson iteration trace, worst junction mass-balance residuals, and fan operating bounds.
+          To verify solver convergence or troubleshoot warnings (such as dead-end headings or missing fan curves), click
+          <strong>Solver Log</strong>
+          and toggle <strong>Verbose Log</strong> to inspect the Newton-Raphson iteration trace, worst junction
+          mass-balance residuals, and fan operating bounds.
         </p>
         <figure>
           <img src="screenshots/03_studio_solver_log.png" alt="Solver Log and Ventilation Diagnostics Drawer" />
-          <figcaption><strong>Figure 4:</strong> The <strong>Solver Log &amp; Ventilation Diagnostics</strong> drawer with <strong>Verbose Log</strong> enabled, displaying convergence iterations, junction residuals, and fan operating point checks.</figcaption>
+          <figcaption><strong>Figure 4:</strong> The <strong>Solver Log &amp; Ventilation Diagnostics</strong> drawer
+            with <strong>Verbose Log</strong> enabled, displaying convergence iterations, junction residuals, and fan
+            operating point checks.</figcaption>
         </figure>
       </section>
 
@@ -541,81 +644,136 @@
       <section id="realistic-modeling">
         <h2>5. Modeling Realistic Underground Features</h2>
         <p>
-          Real mines are never simple ideal loops—air leaks through shaft airlocks, seeps through caved goaf edges, crosses over return airways via overcasts,
-          and relies on auxiliary fans for blind development headings. MineVent3D implements practical modeling patterns for all of these,
+          Real mines are never simple ideal loops—air leaks through shaft airlocks, seeps through caved goaf edges,
+          crosses over return airways via overcasts,
+          and relies on auxiliary fans for blind development headings. MineVent3D implements practical modeling patterns
+          for all of these,
           with ready-to-run sample models included in <code>samples/</code>.
         </p>
 
         <h3 id="model-leakage">5.1 Shaft / Airlock Leakage, Overcasts &amp; Regulators</h3>
         <p>
-          In real shafts, air short-circuits from downcast to upcast through <strong>pit-bottom airlocks</strong>, <strong>skip/cage doors</strong>, and <strong>surface evasee airlocks</strong>.
+          In real shafts, air short-circuits from downcast to upcast through <strong>pit-bottom airlocks</strong>,
+          <strong>skip/cage doors</strong>, and <strong>surface evasee airlocks</strong>.
         </p>
         <ul>
-          <li><strong>Airlock &amp; Shaft Leakage:</strong> Connect a virtual branch between intake and return near the shaft collar or pit-bottom, set <code>airway_type = "stopping"</code> (amber line), and enter a calibrated <code>resistance_override</code>.</li>
-          <li><strong>Overcasts (Air Crossings):</strong> Give the overcast junction a raised 3D elevation (e.g., <code>z = -176 m</code>, 4 m above seam RL) so the 3D ramp and slant length are realistic, and add <code>shock_loss_factor</code> for the bends.</li>
-          <li><strong>Regulators:</strong> On an active return or working branch, set <code>regulator_resistance</code> (<code>N·s²/m⁸</code>) so the solver adds the regulator loss on top of gallery friction.</li>
+          <li><strong>Airlock &amp; Shaft Leakage:</strong> Connect a virtual branch between intake and return near the
+            shaft collar or pit-bottom, set <code>airway_type = "stopping"</code> (amber line), and enter a calibrated
+            <code>resistance_override</code>.
+          </li>
+          <li><strong>Overcasts (Air Crossings):</strong> Give the overcast junction a raised 3D elevation (e.g.,
+            <code>z = -176 m</code>, 4 m above seam RL) so the 3D ramp and slant length are realistic, and add
+            <code>shock_loss_factor</code> for the bends.
+          </li>
+          <li><strong>Regulators:</strong> On an active return or working branch, set <code>regulator_resistance</code>
+            (<code>N·s²/m⁸</code>) so the solver adds the regulator loss on top of gallery friction.</li>
         </ul>
-        <div class="formula">Field Calibration Formula: &nbsp; R = ΔP / Q² &nbsp; (enter R into resistance_override)</div>
+        <div class="formula">Field Calibration Formula: &nbsp; R = ΔP / Q² &nbsp; (enter R into resistance_override)
+        </div>
         <figure>
-          <img src="screenshots/04_model_shaft_leakage_overcast.png" alt="Shaft leakage, overcast ramp, and regulator model" />
-          <figcaption><strong>Figure 5:</strong> <code>bp_shaft_leakage_overcast.mv3d.json</code> — 4-heading × 5-crosscut B&amp;P panel (30 m × 30 m pillars) with pit-bottom &amp; surface airlock leakage (amber lines), a 4 m overcast ramp, and a return regulator.</figcaption>
+          <img src="screenshots/04_model_shaft_leakage_overcast.png"
+            alt="Shaft leakage, overcast ramp, and regulator model" />
+          <figcaption><strong>Figure 5:</strong> <code>bp_shaft_leakage_overcast.mv3d.json</code> — 4-heading ×
+            5-crosscut B&amp;P panel (30 m × 30 m pillars) with pit-bottom &amp; surface airlock leakage (amber lines),
+            a 4 m overcast ramp, and a return regulator.</figcaption>
         </figure>
 
         <h3 id="model-goaf">5.2 Goaf (Gob) Seepage, Bleeders &amp; Surface Subsidence</h3>
         <p>
-          A caved goaf is a porous zone where air seeps from higher-pressure intake borders toward lower-pressure return or bleeder airways.
+          A caved goaf is a porous zone where air seeps from higher-pressure intake borders toward lower-pressure return
+          or bleeder airways.
           You can model this either as a lumped leakage bridge or as a <strong>Goaf Fringe / Bleeder Matrix</strong>:
         </p>
         <ul>
-          <li>Keep perimeter isolation stoppings (<code>airway_type = "stopping"</code>, <code>R = 800–2500</code>) along gate roads.</li>
-          <li>Add internal diagonal/cross-grid virtual <code>stopping</code> branches inside the goaf: <code>50–300 N·s²/m⁸</code> for freshly caved rubble edges, <code>300–1,500</code> for partially consolidated goaf, and <code>1,500–5,000+</code> for tightly consolidated cores.</li>
-          <li>Model <strong>surface subsidence cracks or boreholes</strong> by placing a surface junction (<code>z = 0</code>, <code>is_surface = true</code>) connected to the underground goaf via a calibrated <code>stopping</code> branch.</li>
+          <li>Keep perimeter isolation stoppings (<code>airway_type = "stopping"</code>, <code>R = 800–2500</code>)
+            along gate roads.</li>
+          <li>Add internal diagonal/cross-grid virtual <code>stopping</code> branches inside the goaf:
+            <code>50–300 N·s²/m⁸</code> for freshly caved rubble edges, <code>300–1,500</code> for partially
+            consolidated goaf, and <code>1,500–5,000+</code> for tightly consolidated cores.
+          </li>
+          <li>Model <strong>surface subsidence cracks or boreholes</strong> by placing a surface junction
+            (<code>z = 0</code>, <code>is_surface = true</code>) connected to the underground goaf via a calibrated
+            <code>stopping</code> branch.
+          </li>
         </ul>
         <figure>
           <img src="screenshots/05_model_goaf_bleeder.png" alt="Goaf fringe and surface subsidence model" />
-          <figcaption><strong>Figure 6:</strong> <code>bp_goaf_bleeder_leakage.mv3d.json</code> — Active B&amp;P development panel alongside a sealed depillaring goaf with perimeter stoppings, internal caved-zone resistance matrix, and a surface subsidence crack.</figcaption>
+          <figcaption><strong>Figure 6:</strong> <code>bp_goaf_bleeder_leakage.mv3d.json</code> — Active B&amp;P
+            development panel alongside a sealed depillaring goaf with perimeter stoppings, internal caved-zone
+            resistance matrix, and a surface subsidence crack.</figcaption>
         </figure>
 
         <h3 id="model-aux">5.3 Auxiliary Fans &amp; Duct Loops (Blind Development Headings)</h3>
         <p>
-          In any steady-state network solver, a single dead-end heading (connected at only one end) always carries <code>0.00 m³/s</code>.
+          In any steady-state network solver, a single dead-end heading (connected at only one end) always carries
+          <code>0.00 m³/s</code>.
           To model a <strong>blind development heading ventilated by an auxiliary fan and duct</strong>:
         </p>
         <ol>
-          <li>Draw the main heading from the outbye junction <code>J_OUT</code> to the face <code>J_FACE</code> (<code>airway_type = "working"</code>).</li>
-          <li>Draw a <strong>parallel duct branch</strong> between <code>J_OUT</code> and <code>J_FACE</code> with the duct's <code>area_m2</code> (e.g., <code>0.28 m²</code> for 600 mm duct), duct <code>friction_k</code> (<code>0.003–0.005</code>), and <code>fan_id</code> pointing to your auxiliary fan curve.</li>
-          <li>Orient the duct branch <code>J_OUT → J_FACE</code> for a <strong>forcing</strong> duct or <code>J_FACE → J_OUT</code> for an <strong>exhausting</strong> duct.</li>
+          <li>Draw the main heading from the outbye junction <code>J_OUT</code> to the face <code>J_FACE</code>
+            (<code>airway_type = "working"</code>).</li>
+          <li>Draw a <strong>parallel duct branch</strong> between <code>J_OUT</code> and <code>J_FACE</code> with the
+            duct's <code>area_m2</code> (e.g., <code>0.28 m²</code> for 600 mm duct), duct <code>friction_k</code>
+            (<code>0.003–0.005</code>), and <code>fan_id</code> pointing to your auxiliary fan curve.</li>
+          <li>Orient the duct branch <code>J_OUT → J_FACE</code> for a <strong>forcing</strong> duct or
+            <code>J_FACE → J_OUT</code> for an <strong>exhausting</strong> duct.
+          </li>
         </ol>
         <figure>
           <img src="screenshots/06_model_aux_duct.png" alt="Auxiliary fan and duct loops in blind headings" />
-          <figcaption><strong>Figure 7:</strong> <code>bp_aux_duct_dev_heading.mv3d.json</code> — 4-heading × 4-crosscut B&amp;P panel with haulage door leakage plus forcing &amp; exhausting auxiliary fan + 600 mm duct loops in 60 m blind advance headings.</figcaption>
+          <figcaption><strong>Figure 7:</strong> <code>bp_aux_duct_dev_heading.mv3d.json</code> — 4-heading × 4-crosscut
+            B&amp;P panel with haulage door leakage plus forcing &amp; exhausting auxiliary fan + 600 mm duct loops in
+            60 m blind advance headings.</figcaption>
         </figure>
 
         <h3 id="model-multiseam">5.4 Full Multi-Seam Bord-and-Pillar Mine at Scale</h3>
         <p>
-          MineVent3D Studio handles full-scale multi-seam networks smoothly in the browser. The included <code>realistic_2seam_bp_30x30.xlsx</code>
-          model combines <strong>547 junctions and 934 branches</strong> across two seams (30 m × 30 m pillars, 4-heading pillar trunks, 90° overcast turn-offs,
+          MineVent3D Studio handles full-scale multi-seam networks smoothly in the browser. The included
+          <code>realistic_2seam_bp_30x30.xlsx</code>
+          model combines <strong>547 junctions and 934 branches</strong> across two seams (30 m × 30 m pillars,
+          4-heading pillar trunks, 90° overcast turn-offs,
           brattice/doors, pit-bottom airlocks, and 2 depillaring goaf panels) and converges in under a second.
         </p>
         <figure>
           <img src="screenshots/07_realistic_2seam_bp.png" alt="Realistic 2-Seam Bord-and-Pillar 30x30 Mine" />
-          <figcaption><strong>Figure 8:</strong> <code>realistic_2seam_bp_30x30.xlsx</code> — 547 junctions, 934 branches, 2-seam Bord-and-Pillar mine with 4-heading trunks and 2 goaf panels solved in 19 Newton-Raphson iterations.</figcaption>
+          <figcaption><strong>Figure 8:</strong> <code>realistic_2seam_bp_30x30.xlsx</code> — 547 junctions, 934
+            branches, 2-seam Bord-and-Pillar mine with 4-heading trunks and 2 goaf panels solved in 19 Newton-Raphson
+            iterations.</figcaption>
         </figure>
 
         <h3 id="model-regulator">5.5 Auto-Size Regulator (Direct &amp; Cross-Branch)</h3>
         <p>
-          Instead of guessing <code>regulator_resistance</code> by trial and error, the <strong>Property Inspector</strong> includes a
-          <strong>Suggest-First Auto-Size Regulator</strong> tool that calculates the exact regulator needed for a target airflow
+          Instead of guessing <code>regulator_resistance</code> by trial and error, the <strong>Property
+            Inspector</strong> includes a
+          <strong>Suggest-First Auto-Size Regulator</strong> tool that calculates the exact regulator needed for a
+          target airflow
           without modifying your network until you approve it:
         </p>
         <ul>
-          <li><strong>Case 1 — Direct Regulation (This Branch):</strong> Select the branch where you want to install a regulator, keep <em>This Branch (Direct Regulation)</em> selected, enter your reduced <strong>Target Flow Q (m³/s)</strong>, and click <strong>Calculate</strong>. The solver uses <code>fixed_flow_m3s</code> internally to compute the exact <code>R_reg</code> and estimated physical shutter opening area (<code>m²</code>).</li>
-          <li><strong>Case 2 — Cross-Branch Regulation (Boost Another Branch):</strong> Select the over-ventilated branch you want to restrict (e.g. <code>B_PANEL_NORTH</code>), choose the starved branch in <strong>Target Branch</strong> (e.g. <code>B_PANEL_SOUTH</code>), and enter the increased target flow you want there. The tool checks feasibility bounds (<code>Q₀</code> to <code>Q_max</code>) and runs a bounded search to find the exact <code>R_reg</code> on the first branch that pushes the desired flow into the second branch.</li>
-          <li><strong>Suggest First, Apply on Click:</strong> Your current model remains untouched while you review the recommended <code>R_reg</code>, opening area, and predicted flows. Click <strong>Apply R_reg &amp; Re-Solve</strong> only when you are ready to commit it. If the target flow is impossible with a passive regulator, the tool warns you and reports whether a booster fan is needed.</li>
+          <li><strong>Case 1 — Direct Regulation (This Branch):</strong> Select the branch where you want to install a
+            regulator, keep <em>This Branch (Direct Regulation)</em> selected, enter your reduced <strong>Target Flow Q
+              (m³/s)</strong>, and click <strong>Calculate</strong>. The solver uses <code>fixed_flow_m3s</code>
+            internally to compute the exact <code>R_reg</code> and estimated physical shutter opening area
+            (<code>m²</code>).</li>
+          <li><strong>Case 2 — Cross-Branch Regulation (Boost Another Branch):</strong> Select the over-ventilated
+            branch you want to restrict (e.g. <code>B_PANEL_NORTH</code>), choose the starved branch in <strong>Target
+              Branch</strong> (e.g. <code>B_PANEL_SOUTH</code>), and enter the increased target flow you want there. The
+            tool checks feasibility bounds (<code>Q₀</code> to <code>Q_max</code>) and runs a bounded search to find the
+            exact <code>R_reg</code> on the first branch that pushes the desired flow into the second branch.</li>
+          <li><strong>Suggest First, Apply on Click:</strong> Your current model remains untouched while you review the
+            recommended <code>R_reg</code>, opening area, and predicted flows. Click <strong>Apply R_reg &amp;
+              Re-Solve</strong> only when you are ready to commit it. If the target flow is impossible with a passive
+            regulator, the tool warns you and reports whether a booster fan is needed.</li>
         </ul>
         <figure>
-          <img src="screenshots/09_auto_size_regulator.png" alt="Auto-Size Regulator suggestion in Property Inspector" />
-          <figcaption><strong>Figure 9:</strong> Cross-branch <strong>Auto-Size Regulator</strong> in <code>simple_split_fan.mv3d.json</code> — calculating the exact <code>R_reg = 0.400 N·s²/m⁸</code> (<code>1.88 m²</code> opening) on <code>B_PANEL_NORTH</code> to raise <code>B_PANEL_SOUTH</code> from <code>29.26 m³/s</code> to <code>33.7 m³/s</code>, with one-click <strong>Apply R_reg &amp; Re-Solve</strong>.</figcaption>
+          <img src="screenshots/09_auto_size_regulator.png"
+            alt="Auto-Size Regulator suggestion in Property Inspector" />
+          <figcaption><strong>Figure 9:</strong> Cross-branch <strong>Auto-Size Regulator</strong> in
+            <code>simple_split_fan.mv3d.json</code> — calculating the exact <code>R_reg = 0.400 N·s²/m⁸</code>
+            (<code>1.88 m²</code> opening) on <code>B_PANEL_NORTH</code> to raise <code>B_PANEL_SOUTH</code> from
+            <code>29.26 m³/s</code> to <code>33.7 m³/s</code>, with one-click <strong>Apply R_reg &amp;
+              Re-Solve</strong>.
+          </figcaption>
         </figure>
       </section>
 
@@ -625,11 +783,16 @@
         <div class="callout tip">
           <div class="callout-title">The 5 Golden Rules of a Solvable Mine Network</div>
           <ol style="margin-bottom:0;">
-            <li><strong>At Least Two Surface Portals (<code>is_surface = true</code>):</strong> One intake portal and one exhaust portal at <code>0 Pa</code> atmospheric datum.</li>
-            <li><strong>No Dead-End Underground Junctions:</strong> Every underground junction must have degree &ge; 2 (use a parallel duct loop for blind headings).</li>
-            <li><strong>Never Seal Working Faces:</strong> Put stoppings (<code>R = 800–2500</code>) on isolation crosscuts, leaving the last open crosscut / face open.</li>
-            <li><strong>Realistic Dimensions:</strong> Main shafts/trunks <code>16–25 m²</code> (<code>k = 0.008–0.012</code>); panel headings <code>12–15 m²</code> (<code>k = 0.014–0.018</code>).</li>
-            <li><strong>Inter-Seam Connections:</strong> Multi-seam mines need both an intake connection and a return connection between seams.</li>
+            <li><strong>At Least Two Surface Portals (<code>is_surface = true</code>):</strong> One intake portal and
+              one exhaust portal at <code>0 Pa</code> atmospheric datum.</li>
+            <li><strong>No Dead-End Underground Junctions:</strong> Every underground junction must have degree &ge; 2
+              (use a parallel duct loop for blind headings).</li>
+            <li><strong>Never Seal Working Faces:</strong> Put stoppings (<code>R = 800–2500</code>) on isolation
+              crosscuts, leaving the last open crosscut / face open.</li>
+            <li><strong>Realistic Dimensions:</strong> Main shafts/trunks <code>16–25 m²</code>
+              (<code>k = 0.008–0.012</code>); panel headings <code>12–15 m²</code> (<code>k = 0.014–0.018</code>).</li>
+            <li><strong>Inter-Seam Connections:</strong> Multi-seam mines need both an intake connection and a return
+              connection between seams.</li>
           </ol>
         </div>
 
@@ -670,7 +833,9 @@
             <tr>
               <td>Auxiliary duct (600 mm / 800 mm)</td>
               <td><code>working</code> / <code>exhaust</code></td>
-              <td><code>area_m2 = 0.28</code> or <code>0.50</code>, <code>friction_k = 0.003–0.005</code>, <code>fan_id</code></td>
+              <td><code>area_m2 = 0.28</code> or <code>0.50</code>, <code>friction_k = 0.003–0.005</code>,
+                <code>fan_id</code>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -678,8 +843,12 @@
         <div class="callout warn">
           <div class="callout-title">Built-In AI Assistant &amp; Zero-Key Context Export</div>
           <p style="margin-bottom:0;">
-            Need help diagnosing a tricky circuit? Click <strong>AI Assistant</strong> in the bottom-right corner of Studio or Plan Digitizer.
-            You can also export a complete <strong>Get AI Context (.md)</strong> snapshot (with zero API key required) to share your network summary and solver log.
+            Need help diagnosing a tricky circuit? Click <strong>AI Assistant</strong> in the bottom-right corner of
+            Studio or Plan Digitizer.
+            Don&rsquo;t have an API key? You can still click <strong>Get AI Context</strong> inside the AI Assistant
+            drawer to download a complete <code>.md</code> snapshot containing your network summary and solver log and
+            attach that file to any regular AI chatbot (such as ChatGPT, Claude, or Gemini) to discuss and troubleshoot
+            your issues.
           </p>
         </div>
       </section>
@@ -705,5 +874,5 @@
     })();
   </script>
 </body>
-</html>
 
+</html>

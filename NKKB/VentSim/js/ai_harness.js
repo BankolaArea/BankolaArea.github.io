@@ -728,9 +728,9 @@ Rules:
       '## 1. How MineVent3D Studio Works (Software & Debugging Reference)',
       'MineVent3D Studio is a **100% client-side, zero-backend** static web app (GitHub Pages-ready) with two coupled pages sharing the canonical `.mv3d.json` schema:',
       '- **3D Studio (`index.html`):**',
-      '  - `assets/index-G0AvIqfp.js`: Three.js WebGL2 viewport, SheetJS `.xlsx/.xls` importer (`Junctions`, `Branches`, optional `Fans`), ASCII `.dxf` importer (`LINE`, `LWPOLYLINE`, `POLYLINE/VERTEX/SEQEND`), validator, and Physics/Solver Settings.',
+      '  - `assets/index-G0AvIqfp.js`: Three.js WebGL2 viewport, SheetJS `.xlsx/.xls` importer (`Junctions`, `Branches`, optional `Fans`/`Layers`), ASCII `.dxf` importer (`LINE`, `LWPOLYLINE`, `POLYLINE/VERTEX/SEQEND`), validator, and Physics/Solver Settings (including `formula_mode` / `custom_expr`).',
       '  - `assets/solver_worker-CGXXO3Gs.js`: Steady-state **Nodal Newton-Raphson** Web Worker solver. Uses Atkinson resistance $R = (k_{\\text{scale}} \\cdot k \\cdot P \\cdot L / A^m)(\\rho/\\rho_0) + X\\rho/(2A^2) + R_{\\text{reg}}$ (or `resistance_override + R_reg`), dense Gaussian elimination ($O(N_{\\text{free}}^3)$), $\\pm 2000\\text{ Pa}$ step clamp scaled by `damping` (default `0.8`), `tol` (default `1e-7 m³/s`), and `maxIter` (default `200`).',
-      '  - `assets/ui-enhancements.js`: Additive layer for collapsible sidebars, branch search, Velocity/Power readouts, **Auto-Size Regulator**, **Solver Log & Diagnostics** (`#solver-log-drawer`), and `MV3D_STUDIO_CONTEXT()`.',
+      '  - `assets/ui-enhancements.js`: Additive layer for collapsible sidebars, built-in **Sample Networks** loader, branch search, Velocity/Power readouts, **Auto-Size Regulator**, **Solver Log & Diagnostics** (`#solver-log-drawer`), and `MV3D_STUDIO_CONTEXT()`.',
       '- **Plan Digitizer (`plan_digitizer.html`):**',
       '  - `js/digitizer_app.js`: Multi-layer raster & ASCII `.dxf` canvas editor, Polyline (`P`) + Auto-Intersect (`L#_D#`, `Alt` bypasses for overcasts), Panel Stamp (`G`), Magic Wand (`W`), Hybrid RL Engine (`rl_locked`), Batch edit, TSV/Excel Data Table (`T`), persisted in `localStorage[\'mv3d_digitizer_session_v1\']`.',
       '  - `js/skeleton_worker.js`: Off-thread RGB flood-fill, Zhang-Suen thinning, and RDP vectorization (inline Blob Worker fallback on `file://`).',
@@ -742,6 +742,7 @@ Rules:
       '  4. **Float64 Residual Floor:** If `maxIter` is reached with `max_dP = 0.0 Pa` and `max_residual ~ 1e-8`, `tol` is likely set too tight (e.g. `1e-12`); reset `tol` to `1e-7`.',
       '  5. **Fan 2-Cycle Oscillation:** If fan branch `R < 5e-3` causes `max_dP >= 2000 Pa` oscillation, set `resistance_override >= 0.01` (or `shock_loss_factor`) on the fan branch or lower `damping` to `0.25–0.4`.',
       '  6. **Handoff / Import Issues:** If cross-tab handoff is blocked or `localStorage` is full, export `.mv3d.json` and load it manually. Binary `.dxf` is unsupported (ASCII `.dxf` only).',
+      '  7. **Interpreting `solver_telemetry` (Section 3):** Check `worst_junction` & `top_residuals` to locate failing mass-balance nodes; check `fan_operating_points` `status` (`in_range`, `above_max` = extrapolating past curve causing 200-iter plateaus, `below_min` = stall or reversed `from_junction -> to_junction`, `missing_curve`); check `trace` (oscillating `max_residual` with `max_dp_step >= 2000` → lower `damping` to `0.4–0.6` or fix `R < 1e-4` / off-curve fan; constant plateau → off-curve fan, conflicting `fixed_flow_m3s`, or sealed loop; slow monotonic decay → increase `max_iter` to `400–500`).',
       '',
       '## 2. Network Summary & Automated Diagnostics',
       '```json',
@@ -774,6 +775,22 @@ Rules:
         }
       } else {
         lines.push('', `> Network has ${net.branches.length} branches (>120); full tables omitted to keep context compact.`);
+        const hotIds = new Set();
+        const tel = env?.solver_telemetry;
+        if (tel?.worst_junction?.id) hotIds.add(tel.worst_junction.id);
+        for (const r of (tel?.top_residuals || []).slice(0, 5)) {
+          if (r?.id) hotIds.add(r.id);
+        }
+        if (hotIds.size) {
+          const localBranches = net.branches.filter(b => hotIds.has(b.from_junction) || hotIds.has(b.to_junction)).slice(0, 40);
+          if (localBranches.length) {
+            lines.push('', `### Local Branches Near High-Residual Junctions (${[...hotIds].join(', ')})`);
+            lines.push('| id | from | to | type | L(m) | A(m²) | k | R_ov | fan_id |', '|---|---|---|---|---:|---:|---:|---:|---|');
+            for (const b of localBranches) {
+              lines.push(`| ${b.id} | ${b.from_junction} | ${b.to_junction} | ${b.airway_type} | ${Number(b.length_m).toFixed(1)} | ${b.area_m2} | ${b.friction_k} | ${b.resistance_override ?? ''} | ${b.fan_id || ''} |`);
+            }
+          }
+        }
       }
     }
 
