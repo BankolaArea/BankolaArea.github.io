@@ -1,7 +1,7 @@
 (function () {
   const TELEMETRY_URL = "https://arpan-amp.duckdns.org/telemetry/v1/events";
   const APP_NAME = "nkkb-openmap";
-  const API_KEY = ""; // Leave empty when TELEMETRY_PUBLIC_INGEST=true on server
+  const API_KEY = "nkkbmap";
 
   function getSessionId() {
     const KEY = "nkkb_openmap_sid";
