@@ -25,6 +25,8 @@ const state = {
   dragMoved: false,
   scalePts: [],
   cam: { x: 80, y: 80, zoom: 1.0 },
+  viewMode: 'top', // 'top' | 'xz' | 'yz' | 'iso'
+  viewCams: { top: { x: 80, y: 80, zoom: 1.0 }, xz: null, yz: null, iso: null },
   panning: false,
   panLast: null,
   panStart: null,
@@ -189,6 +191,28 @@ function screenToWorld(sx, sy) {
   return { x: (sx - state.cam.x) / state.cam.zoom, y: (sy - state.cam.y) / state.cam.zoom };
 }
 
+function projectToPlane(wx, wy, z = 0) {
+  const mpp = state.metersPerPixel || 1.0;
+  const zPx = (Number(z) || 0) / mpp;
+  if (state.viewMode === 'xz') return { x: wx, y: -zPx };
+  if (state.viewMode === 'yz') return { x: -wy, y: -zPx };
+  if (state.viewMode === 'iso') {
+    const COS30 = 0.8660254037844386;
+    const SIN30 = 0.5;
+    return { x: (wx - wy) * COS30, y: (wx + wy) * SIN30 - zPx };
+  }
+  return { x: wx, y: wy };
+}
+
+function point3DToScreen(wx, wy, z = 0) {
+  const p = projectToPlane(wx, wy, z);
+  return worldToScreen(p.x, p.y);
+}
+
+function junctionToScreen(j) {
+  return point3DToScreen(j.wx, j.wy, j.z ?? 0);
+}
+
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
   canvas.width = rect.width;
@@ -201,7 +225,7 @@ function findNearestJunction(sx, sy, layerOnly = true, maxDistPx = 18) {
   let best = null, bestD = maxDistPx;
   for (const j of state.junctions) {
     if (layerOnly && j.layerId !== state.activeLayerId) continue;
-    const p = worldToScreen(j.wx, j.wy);
+    const p = junctionToScreen(j);
     const d = Math.hypot(p.x - sx, p.y - sy);
     if (d < bestD) { bestD = d; best = j; }
   }
@@ -219,15 +243,66 @@ function distToSegment(px, py, x1, y1, x2, y2) {
 function findNearestBranch(sx, sy, maxDistPx = 10) {
   const jMap = new Map(state.junctions.map(j => [j.id, j]));
   let best = null, bestD = maxDistPx;
+  const restrictLayer = state.viewMode === 'top';
   for (const b of state.branches) {
     const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
     if (!u || !v) continue;
-    if (u.layerId !== state.activeLayerId && v.layerId !== state.activeLayerId) continue;
-    const p1 = worldToScreen(u.wx, u.wy), p2 = worldToScreen(v.wx, v.wy);
+    if (restrictLayer && u.layerId !== state.activeLayerId && v.layerId !== state.activeLayerId) continue;
+    const p1 = junctionToScreen(u), p2 = junctionToScreen(v);
     const d = distToSegment(sx, sy, p1.x, p1.y, p2.x, p2.y);
     if (d < bestD) { bestD = d; best = b; }
   }
   return best;
+}
+
+function drawElevationGrid() {
+  const mpp = state.metersPerPixel || 1.0;
+  const topW = screenToWorld(0, 0);
+  const botW = screenToWorld(canvas.width, canvas.height);
+  const zMax = -topW.y * mpp;
+  const zMin = -botW.y * mpp;
+  const zSpan = Math.max(1, zMax - zMin);
+  const targetSteps = Math.max(3, Math.floor(canvas.height / 70));
+  const rawStep = zSpan / targetSteps;
+  const pow10 = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / pow10;
+  const niceStep = (norm <= 1.5 ? 1 : norm <= 3 ? 2 : norm <= 7 ? 5 : 10) * pow10;
+
+  ctx.save();
+  ctx.lineWidth = 1;
+  ctx.font = '11px monospace';
+  const startZ = Math.floor(zMin / niceStep) * niceStep;
+  for (let z = startZ; z <= zMax + niceStep * 0.01; z += niceStep) {
+    const sy = worldToScreen(0, -(z / mpp)).y;
+    if (sy < -10 || sy > canvas.height + 10) continue;
+    ctx.strokeStyle = Math.abs(z) < 1e-6 ? 'rgba(148, 163, 184, 0.35)' : 'rgba(148, 163, 184, 0.14)';
+    ctx.beginPath();
+    ctx.moveTo(0, sy);
+    ctx.lineTo(canvas.width, sy);
+    ctx.stroke();
+    ctx.fillStyle = '#8b949e';
+    ctx.fillText(`${Number(z.toFixed(1))} m`, 8, sy - 4);
+  }
+
+  for (const layer of state.layers) {
+    if (layer.visible === false || layer.z == null || !Number.isFinite(Number(layer.z))) continue;
+    const lz = Number(layer.z);
+    const sy = worldToScreen(0, -(lz / mpp)).y;
+    if (sy < -10 || sy > canvas.height + 10) continue;
+    const isCur = layer.id === state.activeLayerId;
+    ctx.strokeStyle = isCur ? 'rgba(56, 189, 248, 0.55)' : 'rgba(148, 163, 184, 0.3)';
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(0, sy);
+    ctx.lineTo(canvas.width, sy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = isCur ? '#38bdf8' : '#8b949e';
+    const label = `${layer.name} (${lz}m)`;
+    const tw = ctx.measureText(label).width;
+    ctx.fillText(label, Math.max(8, canvas.width - tw - 12), sy - 4);
+  }
+  ctx.restore();
 }
 
 function draw() {
@@ -236,11 +311,15 @@ function draw() {
   const curLayer = activeLayer();
   const visibleMap = new Map(state.layers.map(l => [l.id, l.visible !== false]));
 
+  if (state.viewMode === 'xz' || state.viewMode === 'yz') {
+    drawElevationGrid();
+  }
+
   for (const layer of state.layers) {
     if (layer.visible === false) continue;
     if (layer.id !== curLayer.id && !showGhost) continue;
     const alpha = layer.id === curLayer.id ? layer.opacity : Math.min(layer.opacity, 0.45);
-    if (layer.image) {
+    if (layer.image && state.viewMode === 'top') {
       ctx.save();
       ctx.globalAlpha = alpha;
       const p = worldToScreen(layer.ox || 0, layer.oy || 0);
@@ -249,6 +328,7 @@ function draw() {
     }
     if (Array.isArray(layer.dxfLines) && layer.dxfLines.length) {
       const mpp = state.metersPerPixel || 1.0;
+      const lz = Number.isFinite(Number(layer.z)) ? Number(layer.z) : 0;
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.strokeStyle = layer.id === curLayer.id ? '#64748b' : '#475569';
@@ -256,7 +336,7 @@ function draw() {
       for (const poly of layer.dxfLines) {
         ctx.beginPath();
         for (let i = 0; i < poly.length; i++) {
-          const sp = worldToScreen(poly[i][0] / mpp + (layer.ox || 0), -poly[i][1] / mpp + (layer.oy || 0));
+          const sp = point3DToScreen(poly[i][0] / mpp + (layer.ox || 0), -poly[i][1] / mpp + (layer.oy || 0), lz);
           if (i === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
         }
         ctx.stroke();
@@ -274,7 +354,7 @@ function draw() {
     const isActiveLayer = (u.layerId === curLayer.id || v.layerId === curLayer.id);
     if (!isActiveLayer && !showGhost) continue;
 
-    const p1 = worldToScreen(u.wx, u.wy), p2 = worldToScreen(v.wx, v.wy);
+    const p1 = junctionToScreen(u), p2 = junctionToScreen(v);
     const isSelB = (state.selected?.kind === 'branch' && state.selected.id === b.id) || state.multiSelected.branches.has(b.id);
     ctx.save();
     ctx.globalAlpha = isActiveLayer ? 0.95 : 0.22;
@@ -283,7 +363,7 @@ function draw() {
     if (u.layerId !== v.layerId) ctx.setLineDash([6, 4]);
     ctx.beginPath();
     ctx.moveTo(p1.x, p1.y);
-    if (Array.isArray(b.visual_waypoints) && b.visual_waypoints.length > 2) {
+    if (state.viewMode === 'top' && Array.isArray(b.visual_waypoints) && b.visual_waypoints.length > 2) {
       const mpp = state.metersPerPixel || 1.0;
       for (let i = 1; i < b.visual_waypoints.length - 1; i++) {
         const wp = b.visual_waypoints[i];
@@ -309,7 +389,7 @@ function draw() {
 
   if ((state.mode === 'edge' && state.dragStartJ && state.dragMouse) || (state.mode === 'polyline' && state.polyPrevJ && state.dragMouse)) {
     const startJ = state.mode === 'edge' ? state.dragStartJ : state.polyPrevJ;
-    const p1 = worldToScreen(startJ.wx, startJ.wy);
+    const p1 = junctionToScreen(startJ);
     ctx.save();
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2;
@@ -362,7 +442,7 @@ function draw() {
     if (visibleMap.get(j.layerId) === false) continue;
     const isCur = j.layerId === curLayer.id;
     if (!isCur && !showGhost) continue;
-    const p = worldToScreen(j.wx, j.wy);
+    const p = junctionToScreen(j);
     const isSel = (state.selected?.kind === 'junction' && state.selected.id === j.id) || state.multiSelected.junctions.has(j.id);
     ctx.save();
     ctx.globalAlpha = isCur ? 1 : 0.25;
@@ -383,7 +463,10 @@ function draw() {
     if (isCur) {
       ctx.fillStyle = '#e6edf3';
       ctx.font = '11px sans-serif';
-      ctx.fillText(j.rl_locked ? `${j.id} [RL]` : j.id, p.x + 8, p.y - 6);
+      const label = (state.draggingJ?.id === j.id && (state.viewMode === 'xz' || state.viewMode === 'yz'))
+        ? `${j.id} (RL ${j.z}m)`
+        : (j.rl_locked ? `${j.id} [RL]` : j.id);
+      ctx.fillText(label, p.x + 8, p.y - 6);
     }
     ctx.restore();
   }
@@ -981,6 +1064,11 @@ canvas.addEventListener('pointerdown', e => {
   }
   const w = screenToWorld(sx, sy);
 
+  if (state.viewMode !== 'top' && (state.mode === 'junction' || state.mode === 'polyline' || state.mode === 'panel' || state.mode === 'wand' || state.mode === 'scale')) {
+    showToast('Switch to Top (X-Y) view to place or trace', 'err');
+    return;
+  }
+
   if (state.mode === 'junction') {
     pushHistory();
     const res = resolveOrCreateJunctionAtScreen(sx, sy, w.x, w.y);
@@ -1009,7 +1097,7 @@ canvas.addEventListener('pointerdown', e => {
   } else if (state.mode === 'wand') {
     runMagicWandAt(w.x, w.y);
   } else if (state.mode === 'edge') {
-    const hitJ = findNearestJunction(sx, sy, true);
+    const hitJ = findNearestJunction(sx, sy, state.viewMode === 'top');
     if (hitJ) { state.dragStartJ = hitJ; state.dragMouse = { x: sx, y: sy }; }
   } else if (state.mode === 'select') {
     const additive = e.ctrlKey || e.metaKey || !!state.multiSelectTouch;
@@ -1025,8 +1113,10 @@ canvas.addEventListener('pointerdown', e => {
         state.multiSelected.junctions.clear();
         state.multiSelected.branches.clear();
         state.selected = { kind: 'junction', id: hitJ.id };
-        state.draggingJ = hitJ;
-        state.dragMoved = false;
+        if (state.viewMode !== 'iso') {
+          state.draggingJ = hitJ;
+          state.dragMoved = false;
+        }
       }
     } else {
       const hitB = findNearestBranch(sx, sy);
@@ -1090,13 +1180,33 @@ window.addEventListener('pointermove', e => {
     draw();
   }
   if (state.mode === 'select' && state.draggingJ) {
+    if (state.viewMode === 'iso') return;
     if (!state.dragMoved) { pushHistory(); state.dragMoved = true; }
     const rect = canvas.getBoundingClientRect();
     const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
     const j = state.draggingJ;
-    j.wx = w.x; j.wy = w.y;
-    j.x = Number((w.x * state.metersPerPixel).toFixed(2));
-    j.y = Number((-w.y * state.metersPerPixel).toFixed(2));
+    const mpp = state.metersPerPixel || 1.0;
+    if (state.viewMode === 'top') {
+      j.wx = w.x; j.wy = w.y;
+      j.x = Number((w.x * mpp).toFixed(2));
+      j.y = Number((-w.y * mpp).toFixed(2));
+    } else if (state.viewMode === 'xz') {
+      j.z = Number((-w.y * mpp).toFixed(2));
+      j.is_surface = j.z === 0;
+      j.rl_locked = true;
+      if (e.shiftKey) {
+        j.wx = w.x;
+        j.x = Number((w.x * mpp).toFixed(2));
+      }
+    } else if (state.viewMode === 'yz') {
+      j.z = Number((-w.y * mpp).toFixed(2));
+      j.is_surface = j.z === 0;
+      j.rl_locked = true;
+      if (e.shiftKey) {
+        j.wy = -w.x;
+        j.y = Number((w.x * mpp).toFixed(2));
+      }
+    }
     recomputeConnectedBranchLengths(new Set([j.id]));
     renderInspector();
     draw();
@@ -1142,14 +1252,14 @@ window.addEventListener('pointerup', e => {
       const jMap = new Map(state.junctions.map(j => [j.id, j]));
       for (const j of state.junctions) {
         if (visMap.get(j.layerId) === false) continue;
-        const p = worldToScreen(j.wx, j.wy);
+        const p = junctionToScreen(j);
         if (p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY) state.multiSelected.junctions.add(j.id);
       }
       for (const b of state.branches) {
         const u = jMap.get(b.from_junction), v = jMap.get(b.to_junction);
         if (!u || !v) continue;
         if (visMap.get(u.layerId) === false && visMap.get(v.layerId) === false) continue;
-        const p1 = worldToScreen(u.wx, u.wy), p2 = worldToScreen(v.wx, v.wy);
+        const p1 = junctionToScreen(u), p2 = junctionToScreen(v);
         const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
         if ((mx >= minX && mx <= maxX && my >= minY && my <= maxY) ||
             (state.multiSelected.junctions.has(u.id) && state.multiSelected.junctions.has(v.id))) {
@@ -1171,8 +1281,8 @@ window.addEventListener('pointerup', e => {
   if (state.mode === 'edge' && state.dragStartJ) {
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-    let targetJ = findNearestJunction(sx, sy, true, 14);
-    if (!targetJ) {
+    let targetJ = findNearestJunction(sx, sy, state.viewMode === 'top', 14);
+    if (!targetJ && state.viewMode === 'top') {
       const split = findBranchSplitCandidate(sx, sy, new Set([state.dragStartJ.id]), 10);
       if (split) {
         pushHistory();
@@ -1194,13 +1304,7 @@ window.addEventListener('pointerup', e => {
   }
 });
 
-function setMode(mode) {
-  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-  state.mode = mode;
-  state.polyPrevJ = null;
-  state.panelPts = [];
-  document.getElementById('panel-popover').classList.add('hidden');
-  document.getElementById('wand-tol-wrap').classList.toggle('hidden', mode !== 'wand');
+function updateStatusPill() {
   const labels = {
     pan: 'Mode: Pan / Move View (1-finger drag to pan; 2-finger pinch to zoom)',
     junction: 'Mode: + Junction (Click to place; snaps 12px or splits branch 10px)',
@@ -1211,7 +1315,25 @@ function setMode(mode) {
     select: 'Mode: Select / Move (Click or drag junction, click branch)',
     scale: 'Mode: Calibrate Scale (Click 2 known points on raster plan)',
   };
-  statusPill.textContent = labels[state.mode] || '';
+  if (state.viewMode === 'xz') {
+    statusPill.textContent = 'Front (X–Z): Drag Z only (Shift+Drag for X+Z) • Branch connect OK • Placement locked';
+  } else if (state.viewMode === 'yz') {
+    statusPill.textContent = 'Side (Y–Z): Drag Z only (Shift+Drag for Y+Z) • Branch connect OK • Placement locked';
+  } else if (state.viewMode === 'iso') {
+    statusPill.textContent = 'Isometric: Movement locked • Select & Branch connect OK';
+  } else {
+    statusPill.textContent = labels[state.mode] || '';
+  }
+}
+
+function setMode(mode) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  state.mode = mode;
+  state.polyPrevJ = null;
+  state.panelPts = [];
+  document.getElementById('panel-popover').classList.add('hidden');
+  document.getElementById('wand-tol-wrap').classList.toggle('hidden', mode !== 'wand');
+  updateStatusPill();
   if (typeof updateMobileDigitizerPills === 'function') updateMobileDigitizerPills();
   draw();
 }
@@ -1503,12 +1625,14 @@ document.getElementById('ib-del').addEventListener('click', () => {
   showToast(`Deleted ${id}`);
 });
 
-document.getElementById('btn-fit-view').addEventListener('click', () => {
-  const pts = state.junctions.map(j => ({ x: j.wx, y: j.wy }));
-  const layer = activeLayer();
-  if (layer.image) {
-    const ox = layer.ox || 0, oy = layer.oy || 0;
-    pts.push({ x: ox, y: oy }, { x: ox + layer.image.width, y: oy + layer.image.height });
+function fitViewForCurrentMode() {
+  const pts = state.junctions.map(j => projectToPlane(j.wx, j.wy, j.z ?? 0));
+  if (state.viewMode === 'top') {
+    const layer = activeLayer();
+    if (layer.image) {
+      const ox = layer.ox || 0, oy = layer.oy || 0;
+      pts.push({ x: ox, y: oy }, { x: ox + layer.image.width, y: oy + layer.image.height });
+    }
   }
   if (!pts.length) { state.cam = { x: 80, y: 80, zoom: 1.0 }; draw(); return; }
   const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
@@ -1520,7 +1644,37 @@ document.getElementById('btn-fit-view').addEventListener('click', () => {
   state.cam.x = (canvas.width - w * state.cam.zoom) / 2 - minX * state.cam.zoom;
   state.cam.y = (canvas.height - h * state.cam.zoom) / 2 - minY * state.cam.zoom;
   draw();
+}
+
+function setViewMode(nextView) {
+  if (!['top', 'xz', 'yz', 'iso'].includes(nextView) || nextView === state.viewMode) return;
+  state.viewCams[state.viewMode] = { ...state.cam };
+  state.viewMode = nextView;
+  state.dragStartJ = null;
+  state.dragMouse = null;
+  state.polyPrevJ = null;
+  state.panelPts = [];
+  state.draggingJ = null;
+  state.marquee = null;
+  document.querySelectorAll('#view-switcher .view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === nextView));
+  if (nextView !== 'top' && !['select', 'edge', 'pan'].includes(state.mode)) {
+    setMode('select');
+  } else {
+    updateStatusPill();
+  }
+  if (state.viewCams[nextView]) {
+    state.cam = { ...state.viewCams[nextView] };
+    draw();
+  } else {
+    fitViewForCurrentMode();
+  }
+}
+
+document.querySelectorAll('#view-switcher .view-btn').forEach(btn => {
+  btn.addEventListener('click', () => setViewMode(btn.dataset.view));
 });
+
+document.getElementById('btn-fit-view').addEventListener('click', fitViewForCurrentMode);
 
 document.getElementById('btn-save-proj').addEventListener('click', () => {
   const blob = new Blob([snapshotData()], { type: 'application/json' });

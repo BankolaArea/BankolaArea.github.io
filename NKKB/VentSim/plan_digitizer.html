@@ -295,6 +295,39 @@
       color: var(--text);
     }
 
+    .view-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: #161b22;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .view-btn:hover {
+      color: var(--text);
+      background: #21262d;
+    }
+
+    .view-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    }
+
     .muted {
       color: var(--muted);
       font-size: 11px;
@@ -811,6 +844,12 @@
             <div class="status-pill" id="status-pill">Mode: + Junction (Click on raster plan to place)</div>
           </div>
           <div class="canvas-controls">
+            <div class="view-switcher" id="view-switcher" title="Switch projection view (Top X-Y, Front X-Z, Side Y-Z, Isometric)">
+              <button type="button" class="view-btn active" data-view="top" title="Top-down plan view (full editing)">Top X-Y</button>
+              <button type="button" class="view-btn" data-view="xz" title="Front elevation X-Z (drag Z only; Shift+Drag for X+Z; branch connect)">Front X-Z</button>
+              <button type="button" class="view-btn" data-view="yz" title="Side elevation Y-Z (drag Z only; Shift+Drag for Y+Z; branch connect)">Side Y-Z</button>
+              <button type="button" class="view-btn" data-view="iso" title="Isometric view (movement locked; select & branch connect)">Iso</button>
+            </div>
             <button id="btn-tool-pan" class="btn mode-btn m-only" data-mode="pan" title="1-Finger Pan View">&#9995; Pan</button>
             <button id="btn-auto-intersect" class="btn active"
               title="Auto-split crossing galleries into junctions (Hold Alt while drawing to create an overcast/air-crossing)">Auto-Intersect:
